@@ -118,6 +118,7 @@ const world = new THREE.Group(); scene.add(world);
 const dangerDots = []; for (let x = WALL + 2; x < LW - WALL; x += 4) dangerDots.push(rect(x, DANGER, 2, 1, '#ff5a6e', 3, 0.35, world));
 const inkRect = rect(WALL, TOP, LW - WALL * 2, DANGER - TOP + 6, '#2b1d3a', 26, 0, world);
 const aimDots = Array.from({ length: 22 }, () => rect(0, 0, 1, 1, '#fffcf0', 25, 1, world));
+const aimOut = aimDots.map(() => rect(0, 0, 1, 1, '#1a1224', 24, 1, world));
 const bossBarBg = rect(30, TOP + 4, 120, 4, '#2b1d3a', 40, 1, world), bossBar = rect(31, TOP + 5, 118, 2, '#ff5a6e', 41, 1, world);
 bossBarBg.visible = bossBar.visible = false;
 
@@ -1565,18 +1566,18 @@ function aimDir(px, py, b) {
 function aimUpdate() {
   const Rm = G.room; const b = Rm && mainBall();
   const show = Rm && b && b.caught && Rm.state === 'aim' && (Rm.aiming || G.keys.aimMode || G.auto);
-  if (!show) { for (const d of aimDots) d.visible = false; return; }
+  if (!show) { for (const d of aimDots) d.visible = false; for (const d of aimOut) d.visible = false; return; }
   let x = b.x, y = b.y, vx = Math.cos(Rm.aimA), vy = Math.sin(Rm.aimA);
   let i = 0; const step = 5;
   for (let s = 0; s < 140 && i < aimDots.length; s += 1) {
     x += vx; y += vy;
     if (x < WALL + b.r) { x = WALL + b.r; vx = -vx; } if (x > LW - WALL - b.r) { x = LW - WALL - b.r; vx = -vx; }
     if (y < TOP + b.r) break;
-    if (s % step === 0 && s > 6) { const d = aimDots[i++]; d.visible = true; placeRect(d, x, y, 1, 1); d.material.opacity = (Math.floor(G.t * 8) + i) % 3 === 0 ? 1 : 0.6; }
+    if (s % step === 0 && s > 6) { const o = aimOut[i], d = aimDots[i++]; o.visible = true; placeRect(o, x - 1, y - 1, 4, 4); d.visible = true; placeRect(d, x, y, 2, 2); d.material.opacity = (Math.floor(G.t * 8) + i) % 3 === 0 ? 1 : 0.6; }
     let hitE = false; for (const e of Rm.enemies) if (!e.dead && !e.ghost && dist(x, y, e.x, e.y) < e.r + b.r - 1) { hitE = true; break; }
     if (hitE) break;
   }
-  for (; i < aimDots.length; i++) aimDots[i].visible = false;
+  for (; i < aimDots.length; i++) { aimDots[i].visible = false; aimOut[i].visible = false; }
 }
 
 // ---------------------------------------------------------------- Eingabe
