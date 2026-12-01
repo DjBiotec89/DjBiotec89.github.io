@@ -4,11 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#1b2a1c" />
+  <meta http-equiv="Cache-Control" content="no-cache" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Sherwood Survival</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet" />
-  <script type="module" crossorigin src="./build/index-JeRUJMQi.js"></script>
+  <script type="module" crossorigin src="./build/index-CReybKeU.js"></script>
   <link rel="stylesheet" crossorigin href="./build/index-DzlIkgmT.css">
 </head>
 <body>
@@ -29,6 +30,17 @@
     <button id="btn-roll" class="btn action" aria-label="Rolle"><span class="ico">🌀</span><span class="cd"></span></button>
   </div>
   <div id="screen" class="ui-block"></div>
+  <div id="boot" style="position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#1b2a1c;color:#f4ead2;font:800 16px Nunito,sans-serif;text-align:center;padding:20px">
+    <div style="font:32px 'Lilita One',sans-serif;color:#ffd04a">SHERWOOD SURVIVAL</div>
+    <div id="boot-msg">Lade die Figuren …</div>
+    <div style="width:200px;height:8px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden"><div id="boot-bar" style="width:5%;height:100%;background:#ffd04a;transition:width .2s"></div></div>
+    <div id="boot-err" style="display:none;max-width:340px;font-size:12px;color:#ff9a8a;word-break:break-word"></div>
+  </div>
+  <script>
+    window.__bootErr = function (m) { var e = document.getElementById('boot-err'); if (!e) return; document.getElementById('boot').style.display = 'flex'; e.style.display = 'block'; e.textContent = 'Fehler: ' + m + ' – bitte Seite neu laden. Wenn es bleibt: Screenshot an Ony Labs.'; };
+    window.addEventListener('error', function (ev) { window.__bootErr((ev.message || 'unbekannt') + (ev.filename ? ' @ ' + ev.filename.split('/').pop() + ':' + ev.lineno : '')); });
+    window.addEventListener('unhandledrejection', function (ev) { window.__bootErr(String(ev.reason && ev.reason.message || ev.reason)); });
+  </script>
   <div id="fade"></div>
 </body>
 </html>
