@@ -1,0 +1,546 @@
+{
+ "leaf_orange": {
+  "hex": "#E8892B",
+  "uv_base": [
+   0.03125,
+   0.03125
+  ],
+  "uv_light": [
+   0.09375,
+   0.03125
+  ],
+  "uv_dark": [
+   0.15625,
+   0.03125
+  ],
+  "emissive": false,
+  "source": "PALETTE.md"
+ },
+ "leaf_gold": {
+  "hex": "#F2B33D",
+  "uv_base": [
+   0.21875,
+   0.03125
+  ],
+  "uv_light": [
+   0.28125,
+   0.03125
+  ],
+  "uv_dark": [
+   0.34375,
+   0.03125
+  ],
+  "emissive": false,
+  "source": "PALETTE.md"
+ },
+ "leaf_rust": {
+  "hex": "#B8442A",
+  "uv_base": [
+   0.40625,
+   0.03125
+  ],
+  "uv_light": [
+   0.46875,
+   0.03125
+  ],
+  "uv_dark": [
+   0.53125,
+   0.03125
+  ],
+  "emissive": false,
+  "source": "PALETTE.md"
+ },
+ "leaf_darkred": {
+  "hex": "#7A2E22",
+  "uv_base": [
+   0.59375,
+   0.03125
+  ],
+  "uv_light": [
+   0.65625,
+   0.03125
+  ],
+  "uv_dark": [
+   0.71875,
+   0.03125
+  ],
+  "emissive": false,
+  "source": "PALETTE.md"
+ },
+ "moss": {
+  "hex": "#3E5A2E",
+  "uv_base": [
+   0.78125,
+   0.03125
+  ],
+  "uv_light": [
+   0.84375,
+   0.03125
+  ],
+  "uv_dark": [
+   0.90625,
+   0.03125
+  ],
+  "emissive": false,
+  "source": "PALETTE.md"
+ },
+ "olive": {
+  "hex": "#5F7A38",
+  "uv_base": [
+   0.96875,
+   0.03125
+  ],
+  "uv_light": [
+   0.03125,
+   0.09375
+  ],
+  "uv_dark": [
+   0.09375,
+   0.09375
+  ],
+  "emissive": false,
+  "source": "PALETTE.md"
+ },
+ "pine": {
+  "hex": "#263A24",
+  "uv_base": [
+   0.15625,
+   0.09375
+  ],
+  "uv_light": [
+   0.21875,
+   0.09375
+  ],
+  "uv_dark": [
+   0.28125,
+   0.09375
+  ],
+  "emissive": false,
+  "source": "PALETTE.md"
+ },
+ "earth": {
+  "hex": "#5A3E28",
+  "uv_base": [
+   0.34375,
+   0.09375
+  ],
+  "uv_light": [
+   0.40625,
+   0.09375
+  ],
+  "uv_dark": [
+   0.46875,
+   0.09375
+  ],
+  "emissive": false,
+  "source": "PALETTE.md"
+ },
+ "wood_light": {
+  "hex": "#8A6440",
+  "uv_base": [
+   0.53125,
+   0.09375
+  ],
+  "uv_light": [
+   0.59375,
+   0.09375
+  ],
+  "uv_dark": [
+   0.65625,
+   0.09375
+  ],
+  "emissive": false,
+  "source": "PALETTE.md"
+ },
+ "bark": {
+  "hex": "#3A2A1E",
+  "uv_base": [
+   0.71875,
+   0.09375
+  ],
+  "uv_light": [
+   0.78125,
+   0.09375
+  ],
+  "uv_dark": [
+   0.84375,
+   0.09375
+  ],
+  "emissive": false,
+  "source": "PALETTE.md"
+ },
+ "rock": {
+  "hex": "#7C7A72",
+  "uv_base": [
+   0.90625,
+   0.09375
+  ],
+  "uv_light": [
+   0.96875,
+   0.09375
+  ],
+  "uv_dark": [
+   0.03125,
+   0.15625
+  ],
+  "emissive": false,
+  "source": "PALETTE.md"
+ },
+ "steel": {
+  "hex": "#A8A9A6",
+  "uv_base": [
+   0.09375,
+   0.15625
+  ],
+  "uv_light": [
+   0.15625,
+   0.15625
+  ],
+  "uv_dark": [
+   0.21875,
+   0.15625
+  ],
+  "emissive": false,
+  "source": "PALETTE.md"
+ },
+ "steel_dark": {
+  "hex": "#4A4C50",
+  "uv_base": [
+   0.28125,
+   0.15625
+  ],
+  "uv_light": [
+   0.34375,
+   0.15625
+  ],
+  "uv_dark": [
+   0.40625,
+   0.15625
+  ],
+  "emissive": false,
+  "source": "PALETTE.md"
+ },
+ "sun": {
+  "hex": "#FFD9A0",
+  "uv_base": [
+   0.46875,
+   0.15625
+  ],
+  "uv_light": [
+   0.53125,
+   0.15625
+  ],
+  "uv_dark": [
+   0.59375,
+   0.15625
+  ],
+  "emissive": false,
+  "source": "PALETTE.md"
+ },
+ "fog": {
+  "hex": "#F0C890",
+  "uv_base": [
+   0.65625,
+   0.15625
+  ],
+  "uv_light": [
+   0.71875,
+   0.15625
+  ],
+  "uv_dark": [
+   0.78125,
+   0.15625
+  ],
+  "emissive": false,
+  "source": "PALETTE.md"
+ },
+ "dusk": {
+  "hex": "#3E3A6A",
+  "uv_base": [
+   0.84375,
+   0.15625
+  ],
+  "uv_light": [
+   0.90625,
+   0.15625
+  ],
+  "uv_dark": [
+   0.96875,
+   0.15625
+  ],
+  "emissive": false,
+  "source": "PALETTE.md"
+ },
+ "fire": {
+  "hex": "#FF9A3C",
+  "uv_base": [
+   0.03125,
+   0.21875
+  ],
+  "uv_light": [
+   0.09375,
+   0.21875
+  ],
+  "uv_dark": [
+   0.15625,
+   0.21875
+  ],
+  "emissive": true,
+  "source": "PALETTE.md"
+ },
+ "robin_green": {
+  "hex": "#4F6B2E",
+  "uv_base": [
+   0.21875,
+   0.21875
+  ],
+  "uv_light": [
+   0.28125,
+   0.21875
+  ],
+  "uv_dark": [
+   0.34375,
+   0.21875
+  ],
+  "emissive": false,
+  "source": "PALETTE.md"
+ },
+ "leather": {
+  "hex": "#6B4428",
+  "uv_base": [
+   0.40625,
+   0.21875
+  ],
+  "uv_light": [
+   0.46875,
+   0.21875
+  ],
+  "uv_dark": [
+   0.53125,
+   0.21875
+  ],
+  "emissive": false,
+  "source": "PALETTE.md"
+ },
+ "guard_blue": {
+  "hex": "#2E4A8A",
+  "uv_base": [
+   0.59375,
+   0.21875
+  ],
+  "uv_light": [
+   0.65625,
+   0.21875
+  ],
+  "uv_dark": [
+   0.71875,
+   0.21875
+  ],
+  "emissive": false,
+  "source": "PALETTE.md"
+ },
+ "gold": {
+  "hex": "#C9A24A",
+  "uv_base": [
+   0.78125,
+   0.21875
+  ],
+  "uv_light": [
+   0.84375,
+   0.21875
+  ],
+  "uv_dark": [
+   0.90625,
+   0.21875
+  ],
+  "emissive": false,
+  "source": "PALETTE.md"
+ },
+ "orient_red": {
+  "hex": "#9A2E3A",
+  "uv_base": [
+   0.96875,
+   0.21875
+  ],
+  "uv_light": [
+   0.03125,
+   0.28125
+  ],
+  "uv_dark": [
+   0.09375,
+   0.28125
+  ],
+  "emissive": false,
+  "source": "PALETTE.md"
+ },
+ "orient_gold": {
+  "hex": "#D4A64A",
+  "uv_base": [
+   0.15625,
+   0.28125
+  ],
+  "uv_light": [
+   0.21875,
+   0.28125
+  ],
+  "uv_dark": [
+   0.28125,
+   0.28125
+  ],
+  "emissive": false,
+  "source": "PALETTE.md"
+ },
+ "orient_teal": {
+  "hex": "#2F6E6A",
+  "uv_base": [
+   0.34375,
+   0.28125
+  ],
+  "uv_light": [
+   0.40625,
+   0.28125
+  ],
+  "uv_dark": [
+   0.46875,
+   0.28125
+  ],
+  "emissive": false,
+  "source": "PALETTE.md"
+ },
+ "skin": {
+  "hex": "#C98E6A",
+  "uv_base": [
+   0.53125,
+   0.28125
+  ],
+  "uv_light": [
+   0.59375,
+   0.28125
+  ],
+  "uv_dark": [
+   0.65625,
+   0.28125
+  ],
+  "emissive": false,
+  "source": "extra"
+ },
+ "string": {
+  "hex": "#E6DCC2",
+  "uv_base": [
+   0.71875,
+   0.28125
+  ],
+  "uv_light": [
+   0.78125,
+   0.28125
+  ],
+  "uv_dark": [
+   0.84375,
+   0.28125
+  ],
+  "emissive": false,
+  "source": "extra"
+ },
+ "feather": {
+  "hex": "#EDE6D6",
+  "uv_base": [
+   0.90625,
+   0.28125
+  ],
+  "uv_light": [
+   0.96875,
+   0.28125
+  ],
+  "uv_dark": [
+   0.03125,
+   0.34375
+  ],
+  "emissive": false,
+  "source": "extra"
+ },
+ "black": {
+  "hex": "#1E1A18",
+  "uv_base": [
+   0.09375,
+   0.34375
+  ],
+  "uv_light": [
+   0.15625,
+   0.34375
+  ],
+  "uv_dark": [
+   0.21875,
+   0.34375
+  ],
+  "emissive": false,
+  "source": "extra"
+ },
+ "plaster": {
+  "hex": "#D9C7A3",
+  "uv_base": [
+   0.28125,
+   0.34375
+  ],
+  "uv_light": [
+   0.34375,
+   0.34375
+  ],
+  "uv_dark": [
+   0.40625,
+   0.34375
+  ],
+  "emissive": false,
+  "source": "extra"
+ },
+ "thatch": {
+  "hex": "#A07A3E",
+  "uv_base": [
+   0.46875,
+   0.34375
+  ],
+  "uv_light": [
+   0.53125,
+   0.34375
+  ],
+  "uv_dark": [
+   0.59375,
+   0.34375
+  ],
+  "emissive": false,
+  "source": "extra"
+ },
+ "glow": {
+  "hex": "#FFE7A8",
+  "uv_base": [
+   0.65625,
+   0.34375
+  ],
+  "uv_light": [
+   0.71875,
+   0.34375
+  ],
+  "uv_dark": [
+   0.78125,
+   0.34375
+  ],
+  "emissive": true,
+  "source": "extra"
+ },
+ "target_white": {
+  "hex": "#E9DFC8",
+  "uv_base": [
+   0.84375,
+   0.34375
+  ],
+  "uv_light": [
+   0.90625,
+   0.34375
+  ],
+  "uv_dark": [
+   0.96875,
+   0.34375
+  ],
+  "emissive": false,
+  "source": "extra"
+ }
+}
