@@ -9,7 +9,7 @@
   <title>Sherwood Survival</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet" />
-  <script type="module" crossorigin src="./build/index-CKUsDsJa.js"></script>
+  <script type="module" crossorigin src="./build/index-D_ad33hd.js"></script>
   <link rel="stylesheet" crossorigin href="./build/index-BNoDmkTk.css">
 </head>
 <body>
@@ -37,7 +37,7 @@
     <div id="boot-err" style="display:none;max-width:340px;font-size:12px;color:#ff9a8a;word-break:break-word"></div>
   </div>
   <script>
-    window.__bootErr = function (m) { var e = document.getElementById('boot-err'); if (!e) return; document.getElementById('boot').style.display = 'flex'; e.style.display = 'block'; e.textContent = 'Fehler: ' + m + ' – bitte Seite neu laden. Wenn es bleibt: Screenshot an Ony Labs.'; };
+    window.__bootErr = function (m) { var e = document.getElementById('boot-err'); if (!e) { var b = document.getElementById('rt-err'); if (!b) { b = document.createElement('div'); b.id = 'rt-err'; b.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:99999;background:#3a0e0e;color:#ffb0a0;font:700 12px Nunito,sans-serif;padding:8px 10px;border:2px solid #ff6a5a;word-break:break-word'; b.onclick = function () { b.remove(); }; document.body.appendChild(b); } b.textContent = 'Fehler: ' + m + ' (antippen zum Schliessen)'; return; } document.getElementById('boot').style.display = 'flex'; e.style.display = 'block'; e.textContent = 'Fehler: ' + m + ' – bitte Seite neu laden. Wenn es bleibt: Screenshot an Ony Labs.'; };
     window.addEventListener('error', function (ev) { window.__bootErr((ev.message || 'unbekannt') + (ev.filename ? ' @ ' + ev.filename.split('/').pop() + ':' + ev.lineno : '')); });
     window.addEventListener('unhandledrejection', function (ev) { window.__bootErr(String(ev.reason && ev.reason.message || ev.reason)); });
   </script>
