@@ -7,11 +7,18 @@
   <meta name="theme-color" content="#1b2a1c" />
   <meta http-equiv="Cache-Control" content="no-cache" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+    <script>
+      (function () { // real screen height for the iOS home-screen app (its viewport is short by the status bar)
+        var st = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+        function fit() { if (!st) return; var a = screen.width, b = screen.height, land = innerWidth > innerHeight, h = land ? Math.min(a, b) : Math.max(a, b); document.documentElement.style.setProperty('--fullh', Math.max(h, innerHeight) + 'px'); }
+        fit(); addEventListener('resize', fit); addEventListener('orientationchange', function () { setTimeout(fit, 300); });
+      })();
+    </script>
   <title>Sherwood Survival</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet" />
-  <script type="module" crossorigin src="./build/index-B0hGK7n8.js"></script>
-  <link rel="stylesheet" crossorigin href="./build/index-Bd5DeIUx.css">
+  <script type="module" crossorigin src="./build/index-DjZMxdqK.js"></script>
+  <link rel="stylesheet" crossorigin href="./build/index-C2S_G-lh.css">
 </head>
 <body>
   <canvas id="c"></canvas>
