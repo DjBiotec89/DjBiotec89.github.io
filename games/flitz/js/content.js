@@ -1,0 +1,220 @@
+// FLITZ – all game content as data: worlds, stages, enemies, power-ups, pilots, planes, workshop upgrades.
+// Texts are Hochdeutsch with Swiss spelling (ss). Sizes (w/h) are hit boxes in game units (1 unit = 2 sprite px).
+(function () {
+  'use strict';
+  const WORLDS = [
+    { id: 0, name: 'Blumengarten', theme: 'garden', boss: 'queen', ceil: false, intro: ['moth', 'dandy'], desc: 'Sonne, Blüten und brummende Bienen.' },
+    { id: 1, name: 'Küchenflug', theme: 'kitchen', boss: 'beetle', ceil: false, intro: ['mosq', 'snail'], desc: 'Zwischen Tassen, Töpfen und Krümeln.' },
+    { id: 2, name: 'Spielzimmer', theme: 'toys', boss: 'robot', ceil: false, intro: ['ufo', 'firework'], desc: 'Bauklötze, Raketen und Aufziehfiguren.' },
+    { id: 3, name: 'Kellergewölbe', theme: 'cellar', boss: 'spider', ceil: true, intro: ['bat', 'frog'], desc: 'Dunkel, feucht und voller Augen.' },
+    { id: 4, name: 'Dächermeer', theme: 'roofs', boss: 'crow', ceil: false, intro: ['storm', 'armor'], desc: 'Hoch über der Stadt im Abendrot.' }
+  ];
+  const STAGE_NAMES = [
+    ['Morgentau', 'Bienenwiese', 'Pusteblumenfeld', 'Die Brummkönigin'],
+    ['Frühstückstisch', 'Krümelpfad', 'Dampf und Töpfe', 'Der Käferkönig'],
+    ['Bauklotzstadt', 'Raketenstart', 'Murmelbahn', 'Der Aufzieh-Roboter'],
+    ['Kellertreppe', 'Tropfsteingang', 'Flatterhöhle', 'Die Riesenspinne'],
+    ['Schornsteinwald', 'Gewitterfront', 'Abendsturm', 'Die freche Krähe']
+  ];
+  // Difficulty tables, one value per stage (1-1 .. 5-4). They are tuned, not derived: test/tune.js searches per stage for the values at
+  // which the sloppy "kid" test bot wins about 90% (1-1) down to 35% (late boss stages) of its attempts with the upgrades it can afford
+  // at that point; test/economy.js then plays the whole game with real purchases. The irregular steps mirror the stage scripts
+  // (which enemies a stage mixes in), boss stages keep their waves light because the boss is the test.
+  // Enemy HP scale at the start (HP0) and at the end (HP1) of a stage's waves. The build resets every stage, so every stage starts
+  // soft and ramps up; HP0 only follows the workshop upgrades, HP1 is what the in-flight build has to keep up with.
+  const HP0 = [1.0, 1.1, 1.15, 1.2,   1.25, 1.3, 1.35, 1.4,   1.45, 1.5, 1.55, 1.6,   1.6, 1.65, 1.7, 1.75,   1.8, 1.85, 1.9, 2.0];
+  const HP1 = [4.8, 9.0, 10.8, 5.4,   13.8, 8.4, 12.6, 6.0,   22.2, 26.4, 28.8, 8.4,   38.4, 31.2, 32.4, 12.0,   36.0, 36.0, 36.0, 31.2];
+  const DENS = [0.10, 0.44, 0.50, 0.54,   0.44, 0.48, 0.52, 0.56,   0.54, 0.58, 0.62, 0.66,   0.60, 0.63, 0.66, 0.70,   0.78, 0.82, 0.86, 0.90];
+  const FIRE = [0.54, 0.33, 0.31, 0.53,   0.32, 0.44, 0.35, 0.62,   0.30, 0.30, 0.30, 0.58,   0.30, 0.30, 0.30, 0.49,   0.30, 0.30, 0.30, 0.30];
+  const BUL =  [1.10, 1.16, 1.19, 1.15,   1.24, 1.18, 1.22, 1.18,   1.27, 1.31, 1.31, 1.22,   1.35, 1.28, 1.29, 1.25,   1.43, 1.48, 1.43, 1.45];
+  const SPD =  [1.00, 1.01, 1.02, 1.04,   1.05, 1.06, 1.07, 1.08,   1.10, 1.11, 1.12, 1.13,   1.15, 1.16, 1.17, 1.18,   1.21, 1.22, 1.24, 1.25];
+  const BHP = [1, 1, 1, 1, 1], BFIRE = [1.32, 1.45, 1.4, 1.32, 0.62];      // per world: boss HP scale, boss reload scale (lower = more bullets)
+  const STAGES = [];
+  for (let i = 0; i < 20; i++) {
+    const w = Math.floor(i / 4), k = i % 4, W = WORLDS[w];
+    STAGES.push({
+      id: i, world: w, idx: k, code: (w + 1) + '-' + (k + 1), name: STAGE_NAMES[w][k], theme: W.theme, ceil: W.ceil,
+      boss: k === 3 ? W.boss : null,
+      len: k === 3 ? 44 : 62 + k * 3,              // seconds of waves before the elite rush / boss
+      // ---- difficulty knobs (tuned with test/economy.js)
+      hp0: HP0[i], hp1: HP1[i],                    // enemy HP scale at the start / end of the waves
+      spdMul: SPD[i],                              // enemy speed scale
+      fireMul: FIRE[i],                            // enemy reload scale (lower = more bullets)
+      dens: DENS[i],                               // wave intensity at the stage start (0..1.2; +0.3 by the end of the stage)
+      bul: BUL[i],                                 // enemy bullet speed scale
+      bhp: BHP[w], bfire: BFIRE[w],                // boss stages: boss HP scale and boss reload scale (lower = more bullets)
+      sting: [0.1, 0.4, 0.5, 0.5][i] || +Math.min(0.6, 0.25 + i * 0.02).toFixed(2),   // chance that a bee fires a stinger
+      reward: 10 + i * 2,                          // acorns for every clear
+      fail: 30 + i * 10,                           // consolation on a crash, scaled by the distance flown
+      first: (k === 3 ? 60 : 20) + i * 6,          // first-clear bonus (boss stages pay big)
+      star3: 30 + w * 10                           // bonus for collecting all 3 gold acorns the first time
+    });
+  }
+
+  // cx/cy: body centre in px inside the sprite frame (cy1: for frame 1), foot: feet y in px (ground enemies)
+  // speed: horizontal units per second (ground types ride with the scroll); xp: gems dropped
+  const ENEMIES = {
+    wasp: { name: 'Biene', hp: 2, xp: 1, speed: 76, w: 12, h: 8, f: 'wasp', ox: -10.5, oy: -15.5, small: true },
+    pplane: { name: 'Papierflieger', hp: 1, xp: 1, speed: 165, w: 14, h: 6, f: 'pplane', frames: 1, ox: -5, oy: -4, small: true },
+    balloon: { name: 'Ballon-Träger', hp: 5, xp: 2, speed: 38, w: 14, h: 30, f: 'carrier', ox: -5, oy: -6 },
+    hogc: { name: 'Wolken-Igel', hp: 11, xp: 4, speed: 58, w: 20, h: 18, f: 'hogc', ox: -12, oy: -8 },
+    turret: { name: 'Stachel-Igel', hp: 6, xp: 3, speed: 0, w: 12, h: 9, f: 'hog', ox: -10, oy: -22.5, ground: true },
+    spider: { name: 'Spinne', hp: 4, xp: 2, speed: 0, w: 12, h: 8, f: 'spider', ox: -6, oy: -6 },
+    moth: { name: 'Motte', hp: 1, xp: 1, speed: 104, w: 12, h: 9, f: 'moth', cx: 20, cy: 24, small: true },
+    mosq: { name: 'Mücke', hp: 1, xp: 1, speed: 62, w: 8, h: 7, f: 'mosq', cx: 14, cy: 15, small: true },
+    snail: { name: 'Schnecke', hp: 14, xp: 5, speed: 8, w: 20, h: 14, f: 'snail', cx: 34, cy: 28, foot: 46, ground: true },
+    frog: { name: 'Frosch', hp: 7, xp: 3, speed: 0, w: 16, h: 14, f: 'frog', cx: 26, cy: 34, cy1: 26, foot: 51, ground: true },
+    ufo: { name: 'Spielzeug-UFO', hp: 9, xp: 4, speed: 120, w: 22, h: 12, f: 'ufo', cx: 32, cy: 26 },
+    firework: { name: 'Feuerwerksrakete', hp: 3, xp: 2, speed: 340, w: 22, h: 7, f: 'firework', cx: 26, cy: 14, small: true },
+    dandy: { name: 'Pusteblume', hp: 4, xp: 2, speed: 34, w: 14, h: 14, f: 'dandy', cx: 26, cy: 24 },
+    bat: { name: 'Fledermaus', hp: 5, xp: 3, speed: 72, w: 16, h: 11, f: 'bat', cx: 28, cy: 25 },
+    storm: { name: 'Gewitterwolke', hp: 10, xp: 5, speed: 40, w: 24, h: 15, f: 'storm', cx: 32, cy: 26 },
+    armor: { name: 'Panzerkäfer', hp: 11, xp: 5, speed: 46, w: 22, h: 16, f: 'armor', cx: 36, cy: 28 }
+  };
+  // w/h: hit box; cx/cy: body centre inside the 128x112 px sprite
+  const BOSSES = {
+    queen: { name: 'die Brummkönigin', f: 'bossQ', w: 44, h: 24, cx: 66, cy: 66, hp: 230, xp: 30 },
+    beetle: { name: 'der Käferkönig', f: 'bossB', w: 44, h: 26, cx: 66, cy: 66, hp: 620, xp: 40 },
+    robot: { name: 'der Aufzieh-Roboter', f: 'bossR', w: 30, h: 40, cx: 68, cy: 58, hp: 1500, xp: 50 },
+    spider: { name: 'die Riesenspinne', f: 'bossS', w: 32, h: 30, cx: 64, cy: 58, hp: 590, xp: 60 },
+    crow: { name: 'die freche Krähe', f: 'bossC', w: 46, h: 26, cx: 64, cy: 60, hp: 550, xp: 80 }
+  };
+
+  // cat: w = weapon, p = passive, i = instant/timed. max: highest level. weight: card draw weight (0 = capsule only).
+  // drop: weight for balloon capsules (0 = never dropped).
+  const P = (name, desc, cat, max, weight, drop) => ({ name: name, desc: desc, cat: cat, max: max, weight: weight, drop: drop });
+  const POWERUPS = {
+    // ---- weapons (one active at a time; taking another one switches and keeps the level)
+    nut: P('Nuss-Schuss', 'Schnelle Nüsse geradeaus. Solide und treu.', 'w', 5, 5, 1),
+    spread: P('Streuschuss', 'Fächer aus Nüssen deckt den halben Himmel ab.', 'w', 5, 5, 2),
+    laser: P('Laser', 'Dünner Strahl, der durch alle Gegner geht.', 'w', 5, 5, 2),
+    wave: P('Wellen-Schuss', 'Dicke Kugeln schlängeln sich in Wellen vorwärts.', 'w', 5, 5, 2),
+    boom: P('Bumerang', 'Fliegt hinaus, kommt zurück und trifft doppelt.', 'w', 5, 5, 2),
+    fire: P('Chili-Flamme', 'Kurze, heisse Flamme mit enormem Schaden.', 'w', 5, 5, 2),
+    double: P('Doppel-Schuss', 'Schiesst geradeaus und schräg nach oben und unten.', 'w', 5, 5, 2),
+    bubble: P('Seifenblasen', 'Langsame, grosse Blasen mit viel Wumms.', 'w', 5, 5, 2),
+    star: P('Sternen-Schuss', 'Sterne sprühen in alle Richtungen.', 'w', 5, 5, 2),
+    cherry: P('Kirsch-Bomben', 'Kirschen fallen im Bogen und explodieren.', 'w', 5, 5, 2),
+    ice: P('Eiszapfen', 'Eisige Spitzen verlangsamen jeden Getroffenen.', 'w', 5, 5, 2),
+    lightning: P('Kettenblitz', 'Der Blitz springt auf Gegner in der Nähe über.', 'w', 5, 5, 2),
+    saw: P('Sägeblatt', 'Langsam, gross, sägt sich durch ganze Reihen.', 'w', 5, 5, 2),
+    shotgun: P('Konfetti-Kanone', 'Viele Schnipsel auf kurze Distanz. Peng!', 'w', 5, 5, 2),
+    beam: P('Regenbogen-Strahl', 'Dauerstrahl, der ununterbrochen Schaden macht.', 'w', 5, 5, 2),
+    // ---- passives
+    mis: P('Eichel-Raketen', 'Zielsuchende Raketen starten von selbst.', 'p', 3, 8, 2),
+    opt: P('Glühwürmchen-Freund', 'Ein Freund fliegt hinterher und schiesst mit.', 'p', 3, 8, 2),
+    rate: P('Schnellfeuer', 'Alle Waffen feuern 15% schneller.', 'p', 4, 9, 2),
+    shield: P('Schutzblase', 'Fängt den nächsten Treffer ab.', 'p', 1, 6, 3),
+    magnet: P('Magnet', 'Zieht Eicheln und Kapseln aus der Ferne an.', 'p', 3, 5, 2),
+    turbo: P('Turbo', 'Das Flugzeug wird flinker.', 'p', 3, 5, 1),
+    rear: P('Rückschuss', 'Feuert zusätzlich nach hinten.', 'p', 2, 5, 1),
+    orbit: P('Kreisel-Nüsse', 'Nüsse kreisen ums Flugzeug und zerstören Kugeln.', 'p', 3, 8, 2),
+    power: P('Mehr Wumms', 'Jeder Schuss macht 25% mehr Schaden.', 'p', 4, 9, 2),
+    big: P('Riesen-Schüsse', 'Grössere Schüsse treffen leichter und härter.', 'p', 2, 6, 1),
+    crit: P('Glückstreffer', 'Chance auf dreifachen Schaden.', 'p', 3, 8, 1),
+    vamp: P('Naschkatze', 'Nach vielen Abschüssen gibt es ein Herz zurück.', 'p', 3, 6, 1),
+    thorns: P('Stachelrumpf', 'Rammen tut Gegnern weh, kleine prallen einfach ab.', 'p', 2, 6, 1),
+    drone: P('Wach-Drohne', 'Eine Drohne schiesst nach oben, unten und hinten.', 'p', 2, 7, 1),
+    pierce: P('Durchschuss', 'Alle Schüsse durchschlagen einen Gegner mehr.', 'p', 2, 7, 1),
+    ricochet: P('Abpraller', 'Schüsse prallen von Boden, Decke und Rand ab.', 'p', 2, 6, 1),
+    aura: P('Funkenkreis', 'Ein Funkenring schadet allem, was zu nahe kommt.', 'p', 3, 7, 1),
+    xpup: P('Schlaukopf', 'Gegner geben 20% mehr Erfahrung.', 'p', 3, 6, 0),
+    luck: P('Glücksklee', 'Eine vierte Karte zur Auswahl und bessere Beute.', 'p', 2, 5, 0),
+    reshield: P('Dauer-Schutzblase', 'Die Schutzblase kommt alle 20 Sekunden zurück.', 'p', 2, 5, 0),
+    // ---- instant / timed
+    bomb: P('Spezial-Ladung +1', 'Lädt die Spezialfähigkeit deines Flugzeugs sofort auf.', 'i', 1, 4, 3),
+    maxhp: P('Extra-Herz', 'Ein zusätzliches Herz, sofort gefüllt.', 'i', 1, 4, 1),
+    inv: P('Unverwundbar!', '7 Sekunden lang kann dir nichts etwas anhaben.', 'i', 1, 0, 2),
+    slow: P('Zeitlupe', 'Gegner und Kugeln bewegen sich 6 Sekunden träge.', 'i', 1, 0, 2),
+    zap: P('Blitzschlag!', 'Ein Blitz trifft alles auf dem Bildschirm.', 'i', 1, 0, 3),
+    rain: P('Eichel-Regen', 'Es regnet Eicheln!', 'i', 1, 0, 3),
+    x2: P('Doppelte Eicheln', '12 Sekunden zählt jede Eichel doppelt.', 'i', 1, 0, 3),
+    mini: P('Mini-Flieger', '12 Sekunden winzig und schwer zu treffen.', 'i', 1, 0, 2),
+    wing: P('Flügel-Freunde', 'Zwei Begleiter feuern 12 Sekunden mit.', 'i', 1, 0, 3),
+    freeze: P('Eiszeit', 'Gegner und ihre Kugeln erstarren für 4 Sekunden.', 'i', 1, 0, 3),
+    fury: P('Raserei', '8 Sekunden doppelte Feuerrate.', 'i', 1, 0, 3),
+    clone: P('Doppelgänger', 'Ein Spiegelflugzeug kämpft 10 Sekunden mit.', 'i', 1, 0, 3),
+    picnic: P('Picknick', 'Füllt bis zu 3 Herzen auf.', 'i', 1, 3, 1),
+    goldrush: P('Goldrausch', '10 Sekunden lässt jeder Abschuss Eicheln fallen.', 'i', 1, 0, 3),
+    heart: P('Herz', 'Füllt ein Herz auf.', 'i', 1, 0, 0)
+  };
+  Object.keys(POWERUPS).forEach(k => { POWERUPS[k].id = k; });
+
+  const PILOTS = [
+    { id: 0, name: 'Flitz', animal: 'Eichhörnchen', cost: 0, desc: 'Eine Spezial-Ladung mehr im Gepäck.', perk: { charge: 1 } },
+    { id: 1, name: 'Mimi', animal: 'Maus', cost: 300, desc: 'Kleinere Trefferfläche und flinker.', perk: { small: true, speed: 0.15 } },
+    { id: 2, name: 'Bruno', animal: 'Bär', cost: 600, desc: '2 Herzen mehr, feuert etwas langsamer.', perk: { hp: 2, rate: -0.1 } },
+    { id: 3, name: 'Pips', animal: 'Küken', cost: 1000, desc: 'Startet mit Glühwürmchen-Freund, 15% mehr Erfahrung.', perk: { opt: 1, xp: 0.15 } },
+    { id: 4, name: 'Kiki', animal: 'Katze', cost: 1500, desc: '15% Glückstreffer, startet mit Schutzblase.', perk: { crit: 0.15, shield: true } }
+  ];
+  // Each plane keeps a small passive perk (init) and owns one active signature skill (B button / key X).
+  const PLANES = [
+    { id: 0, name: 'Roter Flitzer', stars: 0, desc: 'Der Allrounder.', init: {},
+      skill: { id: 'sk_storm', name: 'Nuss-Sturm', icon: 'skill0', sound: 'skill0', dur: 2.5, desc: 'Ein Fächer aus Riesennüssen und Nussregen von oben fegt Gegner und Kugeln weg.' } },
+    { id: 1, name: 'Blaue Hummel', stars: 6, desc: 'Ein Herz mehr und eine Schutzblase.', init: { hp: 1, shield: true },
+      skill: { id: 'sk_bubble', name: 'Blubber-Schild', icon: 'skill1', sound: 'skill1', dur: 5, desc: 'Eine Riesenblase schluckt 5 Sekunden lang Kugeln und platzt dann in 16 Blasen.' } },
+    { id: 2, name: 'Grüner Hüpfer', stars: 14, desc: 'Startet mit Schnellfeuer und Turbo.', init: { rate: 1, turbo: 1 },
+      skill: { id: 'sk_dash', name: 'Klee-Dash', icon: 'skill2', sound: 'skill2', dur: 1.1, desc: 'Unverwundbarer Sprint quer über den Bildschirm und zurück, mit einer Spur aus Kleeblättern.' } },
+    { id: 3, name: 'Goldpfeil', stars: 24, desc: 'Startet mit Glühwürmchen und Magnet.', init: { opt: 1, magnet: 1 },
+      skill: { id: 'sk_stars', name: 'Sternschnuppen', icon: 'skill3', sound: 'skill3', dur: 4, desc: 'Sternschnuppen regnen 4 Sekunden lang herab. Ihre Opfer lassen Extra-Eicheln fallen.' } },
+    { id: 4, name: 'Sternenjäger', stars: 36, desc: 'Startet mit Laser Stufe 2 und voller Spezial-Ladung.', init: { weapon: 'laser', wl: 2, charge: 1 },
+      skill: { id: 'sk_rainbow', name: 'Regenbogen-Kanone', icon: 'skill4', sound: 'skill4', dur: 3, desc: 'Ein riesiger Regenbogenstrahl brennt 3 Sekunden lang quer über den Bildschirm.' } }
+  ];
+  // Workshop upgrades. One source of truth for numbers AND texts:
+  //   lv[l]  – cumulative effect at level l (0..5); js/game.js reads these numbers (makePlayer / loadStage / flyHurt),
+  //   say(l) – what buying level l adds, built from the same numbers; js/meta.js shows it in the Werkstatt.
+  const COST = [80, 200, 400, 700, 1100];
+  const pc = v => Math.round(v * 100) + '%';
+  const U = (id, name, desc, icon, lv, say) => ({ id: id, name: name, desc: desc, icon: icon, max: 5, cost: COST.slice(), lv: lv, say: function (l) { return say(lv[l], lv[l - 1], l); } });
+  const lin = (key, step) => [0, 1, 2, 3, 4, 5].map(l => { const o = {}; o[key] = +(step * l).toFixed(2); return o; });
+  const UPGRADES = [
+    U('hull', 'Rumpf', '+1 Herz auf Stufe 1, 3 und 5. Stufe 2 und 4: Notreparatur.', 'ic_hull',
+      [{ hp: 0, repair: 0 }, { hp: 1, repair: 0 }, { hp: 1, repair: 1 }, { hp: 2, repair: 1 }, { hp: 2, repair: 2 }, { hp: 3, repair: 2 }],
+      (n, o) => n.hp > o.hp ? '+1 Herz (gesamt +' + n.hp + ')' : 'Notreparatur: ' + n.repair + '× pro Flug gibt es beim letzten Herz eines zurück'),
+    U('power', 'Wumms', '+8% Schaden pro Stufe.', 'ic_power', lin('dmg', 0.08), n => '+8% Schaden (gesamt +' + pc(n.dmg) + ')'),
+    U('rate', 'Schnellfeuer', '+5% Feuerrate pro Stufe.', 'ic_rate', lin('rate', 0.05), n => '+5% Feuerrate (gesamt +' + pc(n.rate) + ')'),
+    U('magnet', 'Magnet', 'Grössere Sammelreichweite pro Stufe.', 'ic_magnet', lin('mag', 0.45), n => '+45% Sammelreichweite (gesamt +' + pc(n.mag) + ')'),
+    U('bombs', 'Spezial-Lager', '+1 Spezial-Ladung auf Stufe 2 und 4, schnelleres Aufladen auf 1, 3 und 5.', 'ic_bombs',
+      [{ cap: 0, charge: 0 }, { cap: 0, charge: 0.15 }, { cap: 1, charge: 0.15 }, { cap: 1, charge: 0.3 }, { cap: 2, charge: 0.3 }, { cap: 2, charge: 0.45 }],
+      (n, o) => n.cap > o.cap ? '+1 Spezial-Ladung (gesamt +' + n.cap + ')' : 'Spezial lädt 15% schneller (gesamt +' + pc(n.charge) + ')'),
+    U('xp', 'Schlaukopf', '+8% Erfahrung pro Stufe.', 'ic_xp', lin('xp', 0.08), n => '+8% Erfahrung (gesamt +' + pc(n.xp) + ')'),
+    U('luck', 'Glück', '+1 Karten-Neumischen auf Stufe 1, 3 und 5, dazwischen mehr Eicheln.', 'ic_luck',
+      [{ reroll: 0, drop: 0 }, { reroll: 1, drop: 0 }, { reroll: 1, drop: 0.12 }, { reroll: 2, drop: 0.12 }, { reroll: 2, drop: 0.24 }, { reroll: 3, drop: 0.24 }],
+      (n, o) => n.reroll > o.reroll ? '+1 Karten-Neumischen pro Flug (gesamt ' + n.reroll + ')' : 'Kleine Gegner lassen öfter Eicheln fallen (gesamt +' + pc(n.drop) + ' Chance)'),
+    U('revive', 'Schutzengel', 'Längerer Schutz nach Treffern. Stufe 3: 1 Wiederbelebung pro Flug, Stufe 5: 2.', 'ic_revive',
+      [{ inv: 0, revives: 0, hearts: 0 }, { inv: 0.3, revives: 0, hearts: 0 }, { inv: 0.6, revives: 0, hearts: 0 }, { inv: 0.6, revives: 1, hearts: 2 }, { inv: 0.6, revives: 1, hearts: 3 }, { inv: 0.6, revives: 2, hearts: 3 }],
+      (n, o) => n.revives > o.revives ? (n.revives === 1 ? '1 Wiederbelebung pro Flug (mit ' + n.hearts + ' Herzen)' : '2 Wiederbelebungen pro Flug') : n.hearts > o.hearts ? 'Wiederbelebung mit ' + n.hearts + ' Herzen' : '+0,3 s Schutz nach Treffern (gesamt +' + String(n.inv).replace('.', ',') + ' s)')
+  ];
+  const UPG = {}; UPGRADES.forEach(u => { UPG[u.id] = u; });
+
+  // Missions ("Aufträge"): stat = key in save.stats (or the derived keys stars / clears), goal, acorn reward.
+  const M = (id, name, desc, stat, goal, reward) => ({ id: id, name: name, desc: desc, stat: stat, goal: goal, reward: reward });
+  const MISSIONS = [
+    M('kills1', 'Erste Abschüsse', 'Besiege 50 Gegner.', 'kills', 50, 40),
+    M('kills2', 'Schädlingsjäger', 'Besiege 400 Gegner.', 'kills', 400, 120),
+    M('kills3', 'Himmelsfeger', 'Besiege 2000 Gegner.', 'kills', 2000, 400),
+    M('wasp', 'Bienenschreck', 'Besiege 80 Bienen.', 'k_wasp', 80, 60),
+    M('moth', 'Mottenkiste', 'Besiege 120 Motten.', 'k_moth', 120, 80),
+    M('snail', 'Schneckentempo', 'Besiege 25 Schnecken.', 'k_snail', 25, 120),
+    M('ufo', 'Unbekannte Flugobjekte', 'Besiege 30 Spielzeug-UFOs.', 'k_ufo', 30, 150),
+    M('armor', 'Dosenöffner', 'Besiege 25 Panzerkäfer.', 'k_armor', 25, 200),
+    M('elite', 'Elitejäger', 'Besiege 15 Elite-Gegner.', 'elites', 15, 150),
+    M('clear1', 'Abgehoben', 'Schaffe deine erste Stufe.', 'clears', 1, 50),
+    M('clear2', 'Weltenbummler', 'Schaffe 8 verschiedene Stufen.', 'clears', 8, 200),
+    M('clear3', 'Kleiner Held', 'Schaffe alle 20 Stufen.', 'clears', 20, 800),
+    M('boss1', 'Königinnensturz', 'Besiege deinen ersten Endgegner.', 'bosses', 1, 100),
+    M('boss2', 'Endgegner-Schreck', 'Besiege 5 Endgegner.', 'bosses', 5, 400),
+    M('stars1', 'Goldsucher', 'Sammle 6 Goldeicheln.', 'stars', 6, 80),
+    M('stars2', 'Goldrausch', 'Sammle 24 Goldeicheln.', 'stars', 24, 250),
+    M('stars3', 'Schatzmeister', 'Sammle alle 60 Goldeicheln.', 'stars', 60, 1000),
+    M('combo1', 'In Fahrt', 'Erreiche eine 30er-Kombo.', 'maxCombo', 30, 50),
+    M('combo2', 'Nicht zu stoppen', 'Erreiche eine 120er-Kombo.', 'maxCombo', 120, 200),
+    M('nohit', 'Ohne Kratzer', 'Besiege einen Endgegner, ohne im Flug getroffen zu werden.', 'noHitBoss', 1, 250),
+    M('cards', 'Kartenhai', 'Wähle 60 Karten.', 'cards', 60, 120),
+    M('skill', 'Spezialist', 'Setze 25 Mal deine Spezialfähigkeit ein.', 'skills', 25, 100),
+    M('level', 'Überflieger', 'Erreiche Flug-Stufe 12 in einem Flug.', 'maxLevel', 12, 150),
+    M('acorns', 'Eichhörnchen-Vorrat', 'Sammle insgesamt 3000 Eicheln.', 'acornsTotal', 3000, 300)
+  ];
+
+  window.CONTENT = { WORLDS: WORLDS, STAGES: STAGES, ENEMIES: ENEMIES, BOSSES: BOSSES, POWERUPS: POWERUPS, PILOTS: PILOTS, PLANES: PLANES, UPGRADES: UPGRADES, UPG: UPG, MISSIONS: MISSIONS };
+})();
