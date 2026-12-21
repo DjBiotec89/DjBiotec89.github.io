@@ -67,9 +67,23 @@ img{image-rendering:pixelated}
   #boss{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:46%;height:12px;border:3px solid var(--ink);background:rgba(18,13,34,.7);display:none}
   #boss.on{display:block}
   #bossbar{display:block;height:100%;width:100%;background:var(--red)}
-  #toast{position:absolute;left:50%;top:26%;transform:translate(-50%,-6px);background:rgba(18,13,34,.86);border:3px solid var(--gold);padding:9px 12px;font-size:9px;line-height:1.6;max-width:86%;text-align:center;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
+  /* toast sits right under the HUD row, away from the flying band in the middle */
+  #toast{position:absolute;left:50%;top:44px;transform:translate(-50%,-6px);background:rgba(18,13,34,.86);border:3px solid var(--gold);padding:7px 11px;font-size:9px;line-height:1.6;max-width:70%;text-align:center;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
   #toast.on{opacity:1;transform:translate(-50%,0)}
   @media (max-width:520px){#lvlname{display:none}#hud{font-size:10px}#hud .rw{gap:6px}}
+  /* phones in landscape (short viewport): slimmer HUD and toast */
+  @media (max-height:500px){
+    #hud{padding-top:10px;font-size:10px}
+    #hud .rw,#hud .r{gap:7px}
+    #hearts img{width:18px;height:16px}
+    #hud .cnt img{width:19px;height:19px}
+    #golds img{width:17px;height:17px}
+    #xplvl{font-size:8px}
+    #btnPause{width:30px;height:30px}
+    #skbar{width:44px;height:7px}
+    #combo{font-size:11px}
+    #toast{top:34px;padding:4px 9px;font-size:7px;line-height:1.5;border-width:2px;max-width:60%}
+  }
   </style>
   <div id="hud">
     <div id="xpbar"><i id="xpfill"></i></div>
@@ -102,6 +116,7 @@ img{image-rendering:pixelated}
 @keyframes rdy{0%{box-shadow:0 0 0 0 rgba(246,205,60,.7)}100%{box-shadow:0 0 0 8px rgba(246,205,60,0)}}
 .tb.dn{background:rgba(253,241,214,.6);color:var(--ink);transform:scale(.94)}
 #hint{display:none}
+@media (max-height:500px) and (orientation:landscape){.tb{width:62px;height:62px;font-size:6px}.tb img{width:32px;height:32px}}
 @media (orientation:portrait){
   #touch{position:relative;flex:1;align-items:center;justify-content:space-between;padding:0 24px max(24px,env(safe-area-inset-bottom));background:linear-gradient(#241a44,#120d22)}
   .tb{width:96px;height:96px}.tb img{width:48px;height:48px}

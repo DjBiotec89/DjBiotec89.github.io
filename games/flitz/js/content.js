@@ -22,10 +22,11 @@
   // (which enemies a stage mixes in), boss stages keep their waves light because the boss is the test.
   // Enemy HP scale at the start (HP0) and at the end (HP1) of a stage's waves. The build resets every stage, so every stage starts
   // soft and ramps up; HP0 only follows the workshop upgrades, HP1 is what the in-flight build has to keep up with.
+  // (worlds 2-3 lowered after the playfield was zoomed out: the taller band spreads enemies, so straight shots hit less often)
   const HP0 = [1.0, 1.1, 1.15, 1.2,   1.25, 1.3, 1.35, 1.4,   1.45, 1.5, 1.55, 1.6,   1.6, 1.65, 1.7, 1.75,   1.8, 1.85, 1.9, 2.0];
-  const HP1 = [4.8, 9.0, 10.8, 5.4,   13.8, 8.4, 12.6, 6.0,   22.2, 26.4, 28.8, 8.4,   38.4, 31.2, 32.4, 12.0,   36.0, 36.0, 36.0, 31.2];
-  const DENS = [0.10, 0.44, 0.50, 0.54,   0.44, 0.48, 0.52, 0.56,   0.54, 0.58, 0.62, 0.66,   0.60, 0.63, 0.66, 0.70,   0.78, 0.82, 0.86, 0.90];
-  const FIRE = [0.54, 0.33, 0.31, 0.53,   0.32, 0.44, 0.35, 0.62,   0.30, 0.30, 0.30, 0.58,   0.30, 0.30, 0.30, 0.49,   0.30, 0.30, 0.30, 0.30];
+  const HP1 = [4.8, 9.0, 10.8, 5.4,   12.6, 7.8, 11.4, 6.0,   16.0, 19.4, 21.2, 8.4,   38.4, 31.2, 32.4, 12.0,   36.0, 36.0, 36.0, 31.2];
+  const DENS = [0.10, 0.44, 0.50, 0.54,   0.44, 0.48, 0.52, 0.56,   0.52, 0.55, 0.59, 0.66,   0.60, 0.63, 0.66, 0.70,   0.78, 0.82, 0.86, 0.90];
+  const FIRE = [0.54, 0.33, 0.31, 0.53,   0.32, 0.44, 0.35, 0.62,   0.34, 0.33, 0.33, 0.58,   0.30, 0.30, 0.30, 0.49,   0.30, 0.30, 0.30, 0.30];
   const BUL =  [1.10, 1.16, 1.19, 1.15,   1.24, 1.18, 1.22, 1.18,   1.27, 1.31, 1.31, 1.22,   1.35, 1.28, 1.29, 1.25,   1.43, 1.48, 1.43, 1.45];
   const SPD =  [1.00, 1.01, 1.02, 1.04,   1.05, 1.06, 1.07, 1.08,   1.10, 1.11, 1.12, 1.13,   1.15, 1.16, 1.17, 1.18,   1.21, 1.22, 1.24, 1.25];
   const BHP = [1, 1, 1, 1, 1], BFIRE = [1.32, 1.45, 1.4, 1.32, 0.62];      // per world: boss HP scale, boss reload scale (lower = more bullets)
