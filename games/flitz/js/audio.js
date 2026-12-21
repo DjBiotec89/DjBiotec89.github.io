@@ -4,11 +4,11 @@
 // Signal path:  voices -> sfxBus / (songBus -> musicBus) -> compressor (limiter) -> master (mute) -> destination
 (function () {
   let ac = null, master = null, comp = null, sfxBus = null, musicBus = null, songBus = null, noiseBuf = null;
-  let muted = false, timer = null, song = null, songName = null, wanted = null, step = 0, nextT = 0;
+  let muted = false, musicMuted = false, timer = null, song = null, songName = null, wanted = null, step = 0, nextT = 0;
   let ends = [];                      // stop times of live sfx voices (for the voice cap)
   const last = {};                    // sfx name -> last play time (rate limiting)
   const vol = { master: 0.4, sfx: 1, music: 0.34 };
-  try { muted = localStorage.getItem('flitz_mute') === '1'; } catch (e) {}
+  try { muted = localStorage.getItem('flitz_mute') === '1'; musicMuted = localStorage.getItem('flitz_music_mute') === '1'; } catch (e) {}
 
   function init() {
     if (ac) { try { if (ac.state === 'suspended') ac.resume(); } catch (e) {} return; }
@@ -24,7 +24,7 @@
         comp.connect(master); bus = comp;
       }
       sfxBus = ac.createGain(); sfxBus.gain.value = vol.sfx; sfxBus.connect(bus);
-      musicBus = ac.createGain(); musicBus.gain.value = vol.music; musicBus.connect(bus);
+      musicBus = ac.createGain(); musicBus.gain.value = musicMuted ? 0 : vol.music; musicBus.connect(bus);
       // one second of white noise, shared by every noise voice
       const n = Math.floor(ac.sampleRate) || 44100;
       noiseBuf = ac.createBuffer(1, n, ac.sampleRate || 44100);
@@ -92,7 +92,7 @@
       T(196, 40, 0.5, 'sawtooth', 0.16, 0.48); Z(0.5, 0.26, 0.48, 'lowpass', 2200, 120); T(120, 30, 0.5, 'sine', 0.4, 0.48);
     },
     throw() { T(760, 420, 0.08, 'square', 0.07); },
-    hit() { Z(0.04, 0.1, 0, 'highpass', 3000); T(240, 150, 0.045, 'square', 0.07); },
+    hit() { Z(0.035, 0.065, 0, 'bandpass', 2500, 1100); T(280, 120, 0.062, 'triangle', 0.13); },
     spring() { T(180, 900, 0.22, 'square', 0.12); },
     cp() { seq([523, 659, 784], 0.08, 0.12, 'square', 0.12); },
     win() {
@@ -102,7 +102,7 @@
     },
     ui() { T(660, 880, 0.06, 'square', 0.08); },
 
-    shoot() { T(980, 520, 0.045, 'triangle', 0.035); },
+    shoot() { T(760, 430, 0.038, 'triangle', 0.027); },
     laser() { T(1800, 300, 0.16, 'sawtooth', 0.06); T(1200, 200, 0.16, 'square', 0.035); },
     zap() { seq([1400, 700, 1700, 500, 1100], 0.022, 0.025, 'square', 0.07); Z(0.1, 0.08, 0, 'highpass', 5000); },
     freeze() { seq([2093, 1760, 1568, 1319, 1047], 0.05, 0.11, 'triangle', 0.12); Z(0.3, 0.07, 0, 'highpass', 6500); },
@@ -121,7 +121,7 @@
       seq([330, 311, 294, 247], 0.17, 0.2, 'triangle', 0.16);
       T(392, 330, 0.5, 'triangle', 0.2, 0.7); T(196, 165, 0.5, 'triangle', 0.18, 0.7);
     },
-    warn() { T(880, 880, 0.09, 'square', 0.11); T(880, 880, 0.09, 'square', 0.11, 0.16); T(660, 660, 0.09, 'triangle', 0.14); T(660, 660, 0.09, 'triangle', 0.14, 0.16); },
+    warn() { T(440, 660, 0.09, 'triangle', 0.22); T(720, 940, 0.1, 'triangle', 0.23, 0.13); T(240, 240, 0.14, 'square', 0.045, 0.13); },
     bossdie() {
       [0, 0.17, 0.33, 0.5, 0.68, 0.84].forEach(function (d, i) { boom(d, 0.25 + (i % 3) * 0.12); T(700 - i * 70, 180, 0.08, 'square', 0.06, d); });
       Z(1.0, 0.36, 1.0, 'lowpass', 3600, 90); T(170, 26, 1.0, 'sine', 0.5, 1.0); T(85, 30, 0.8, 'triangle', 0.3, 1.0); Z(0.06, 0.25, 1.0, 'highpass', 3000);
@@ -304,7 +304,7 @@
       const sd = 15 / song.bpm, S = song.S, now = ac.currentTime;   // sd = one sixteenth
       if (nextT < now - 0.05) nextT = now + 0.03;                  // woke up after a stall: skip, never burst
       while (nextT < now + 0.12) {
-        if (!muted) {
+        if (!muted && !musicMuted) {
           const sec = song.form[Math.floor(step / 64) % song.form.length], i = step % 64, d = songBus, t = nextT;
           const l = sec.lead[i], a = sec.arp[i], b = sec.bass[i], k = sec.drum[i];
           if (l) {
@@ -342,7 +342,19 @@
   function setMuted(m) {
     muted = !!m;
     try { localStorage.setItem('flitz_mute', muted ? '1' : '0'); } catch (e) {}
-    if (master) master.gain.value = muted ? 0 : vol.master;
+    if (master) rampGain(master, muted ? 0 : vol.master);
+  }
+  function rampGain(node, value) {
+    const t = ac.currentTime;
+    if (typeof node.gain.setTargetAtTime === 'function' && typeof node.gain.cancelScheduledValues === 'function') {
+      node.gain.cancelScheduledValues(t);
+      node.gain.setTargetAtTime(value, t, 0.012);
+    } else node.gain.value = value;
+  }
+  function setMusicMuted(m) {
+    musicMuted = !!m;
+    try { localStorage.setItem('flitz_music_mute', musicMuted ? '1' : '0'); } catch (e) {}
+    if (musicBus) rampGain(musicBus, musicMuted ? 0 : vol.music);
   }
   function pause(p) { if (ac) { try { if (p) ac.suspend(); else ac.resume(); } catch (e) {} } }
   // setVolume('sfx'|'music'|'master', 0..1) – 1 = default mix level of that bus
@@ -353,12 +365,12 @@
     vol[kind] = BASE[kind] * v;
     if (kind === 'master') { if (master && !muted) master.gain.value = vol.master; }
     else if (kind === 'sfx') { if (sfxBus) sfxBus.gain.value = vol.sfx; }
-    else if (musicBus) musicBus.gain.value = vol.music;
+    else if (musicBus) musicBus.gain.value = musicMuted ? 0 : vol.music;
   }
 
   window.SND = {
     init: init, sfx: sfx, music: music, setMuted: setMuted, isMuted: function () { return muted; }, pause: pause,
-    setVolume: setVolume, current: function () { return songName; },
+    setVolume: setVolume, setMusicMuted, isMusicMuted: () => musicMuted, current: function () { return songName; },
     list: { sfx: Object.keys(SFX), music: Object.keys(SONGS) }
   };
 })();

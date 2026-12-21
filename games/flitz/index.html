@@ -2,13 +2,13 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FLITZ – Kleiner Held, grosse Welt (Testbuild)</title>
-<meta name="robots" content="noindex">
-<meta name="theme-color" content="#120d22">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<style>@font-face{font-family:'Press Start 2P';font-style:normal;font-weight:400;font-display:swap;src:url(../vendor/fonts/press-start-2p-latin-400-normal.woff2) format('woff2')}</style>
+<meta name="flitz-build" content="20261221-neui-crew">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="FLITZ ist ein Pixelart-Arcade-Shooter mit einem Eichhörnchen im Propellerflugzeug.">
 <style>
+@font-face{font-family:'Press Start 2P';src:url('../vendor/fonts/press-start-2p-latin-400-normal.woff2') format('woff2');font-display:swap}
 :root{--night:#1a1430;--violet:#3a2a6a;--gold:#f6cd3c;--gold-d:#c98f1a;--cream:#fdf1d6;--ink:#120d22;--red:#d8372f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--ink);color:var(--cream);overflow:hidden;overscroll-behavior:none}
@@ -17,6 +17,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 img{image-rendering:pixelated}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="assets/flight-deck.css?v=20261221-neui-crew">
 </head>
 <body>
 
@@ -28,7 +29,7 @@ img{image-rendering:pixelated}
 </style>
 <div id="app">
 <div id="stage">
-  <canvas id="game" aria-label="Spielfeld"></canvas>
+  <canvas id="game" aria-label="Spielfeld"></canvas><p id="startupError" hidden role="alert">Das Spiel konnte nicht starten. Prüfe, ob WebGL in deinem Browser aktiviert ist.</p>
 
   <style>
   #hud{position:absolute;left:0;right:0;top:0;display:none;justify-content:space-between;align-items:flex-start;padding:12px max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));pointer-events:none;font-size:11px;text-shadow:2px 2px 0 var(--ink)}
@@ -99,7 +100,7 @@ img{image-rendering:pixelated}
         <span id="combo">x0</span>
       </div>
     </div>
-    <div class="r"><span id="lvlname"></span><span id="xplvl">Lv 1</span><button id="btnPause" aria-label="Pause">II</button></div>
+    <div class="r"><div class="flightReadout"><span id="flightStatus"></span><progress id="flightProgress" max="100" value="0" aria-label="Streckenfortschritt"></progress></div><span id="lvlname"></span><span id="xplvl">Lv 1</span><button id="btnPause" aria-label="Pause">II</button></div>
   </div>
   <div id="flash"></div>
   <div id="boss" aria-label="Endgegner"><i id="bossbar"></i></div>
@@ -125,7 +126,7 @@ img{image-rendering:pixelated}
 </style>
 <div id="touch">
   <p id="hint">Hier oder im Spielfeld ziehen: fliegen</p>
-  <div class="tb" id="bb"><img id="bbIcon" alt=""><span>Spezial</span></div>
+  <button type="button" class="tb" id="bb" aria-label="Spezialfähigkeit einsetzen"><img id="bbIcon" alt=""><span>Spezial</span></button>
 </div>
 
 <style>
@@ -417,13 +418,13 @@ body.lowfx .rv{opacity:1}
     </header>
 
     <div class="scr on" id="scr-home"><div class="wrap home">
-      <div class="hLogo"><h1 class="logo">FLITZ</h1><p class="sub">KLEINER HELD, GROSSE WELT</p></div>
+      <div class="hLogo"><p class="dispatch">FLUGPOST · ARCADE</p><h1 class="logo">FLITZ</h1><p class="sub">Kleiner Held, grosse Welt</p></div>
       <button class="hero" type="button" id="hero" aria-label="Zum Hangar"></button>
       <button class="btn" id="btnPlay" type="button"><span id="playTxt">Losfliegen</span><small id="playSub"></small></button>
       <div class="goals" id="goal"></div>
       <div class="hFoot">
-        <div class="row"><button class="btn ghost" id="btnCodex" type="button">Sammlung</button><button class="btn ghost" id="btnMute" type="button">Ton: an</button><button class="btn ghost" id="btnFx" type="button">Effekte: voll</button><button class="btn ghost" id="btnFull" type="button">Vollbild</button></div>
-        <p class="help">Finger ziehen: fliegen · Flitz schiesst von selbst · Spezial-Knopf: Spezialfähigkeit<br>Tastatur: Pfeile oder WASD · X oder Leertaste: Spezial · 1–4: Karte wählen · P: Pause</p>
+        <div class="row"><button class="btn ghost" id="btnCodex" type="button">Sammlung</button><button class="btn ghost" id="btnMute" type="button">Ton: an</button><button class="btn ghost" id="btnMusic" type="button">Musik: an</button><button class="btn ghost" id="btnFx" type="button">Effekte: voll</button><button class="btn ghost" id="btnFull" type="button">Vollbild</button></div>
+        <p class="help">Ziehen oder Pfeiltasten: Fliegen · Flitz schiesst automatisch<br>Spezial: X, Leertaste oder Spezialknopf</p>
       </div>
     </div></div>
 
@@ -454,7 +455,7 @@ body.lowfx .rv{opacity:1}
       <div id="codex"></div>
     </div></div>
 
-    <div id="sheet" role="dialog" aria-modal="true">
+    <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
       <div class="panel">
         <h2 id="sheetTitle"></h2>
         <div class="pbody" id="sheetBody"></div>
@@ -470,13 +471,13 @@ body.lowfx .rv{opacity:1}
     <div class="pbody" id="build"></div>
     <div class="pfoot">
       <button class="btn" id="btnResume" type="button">Weiter</button>
-      <button class="btn ghost" id="btnRestart" type="button">Neustart</button><button class="btn ghost" id="btnMute2" type="button">Ton: an</button><button class="btn ghost" id="btnFx2" type="button">Effekte: voll</button><button class="btn ghost" id="btnMenu" type="button">Menü</button>
+      <button class="btn ghost" id="btnRestart" type="button">Neustart</button><button class="btn ghost" id="btnMute2" type="button">Ton: an</button><button class="btn ghost" id="btnMusic2" type="button">Musik: an</button><button class="btn ghost" id="btnFx2" type="button">Effekte: voll</button><button class="btn ghost" id="btnMenu" type="button">Menü</button>
     </div>
   </div>
 </section>
 
 <section class="ov" id="lvlup">
-  <h2 id="lvTitle">Stufe erreicht!</h2>
+  <h2 id="lvTitle">Level-up!</h2>
   <p class="sub">Wähle ein Power-up</p>
   <div id="pcards"></div>
   <button class="btn ghost" id="btnReroll" type="button">Neu mischen</button>
@@ -506,10 +507,17 @@ body.lowfx .rv{opacity:1}
 </div>
 
 <script src="../vendor/three-r128.min.js"></script>
-<script src="js/sprites.js"></script>
-<script src="js/content.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/game.js"></script>
-<script src="js/meta.js"></script>
+<script src="js/crew-art.js?v=20261221-neui-crew"></script>
+<script src="js/sprites.js?v=20261221-neui-crew"></script>
+<script src="js/content.js?v=20261221-neui-crew"></script>
+<script src="js/audio.js?v=20261221-neui-crew"></script>
+<script src="js/game.js?v=20261221-neui-crew"></script>
+<script src="js/meta.js?v=20261221-neui-crew"></script>
+<script>
+if (!window.FLITZ || !window.META) {
+  document.getElementById('title').classList.remove('on');
+  document.getElementById('startupError').hidden = false;
+}
+</script>
 </body>
 </html>

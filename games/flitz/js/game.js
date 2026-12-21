@@ -670,8 +670,11 @@
   function loadStage(i) {
     clearWorld();
     const def = STG[i], th = THEMES[def.theme];
+    const waves = buildWaves(i);
+    const finale = waves.find(w => w.type === 'msg' || w.type === 'boss');
     L = { i: i, def: def, th: th, w: 32, h: VH / T, grid: [], busy: {}, chunks: [], items: [], enemies: [], nuts: [], shots: [], parts: [], clouds: [], haz: [],
-      acorns: 0, gold: [false, false, false], time: 0, deaths: 0, kills: 0, combo: 0, comboT: 0, maxCombo: 0, scroll: 0, ft: 0, wi: 0, waves: buildWaves(i), boss: null, endT: 0, final: 0,
+      acorns: 0, gold: [false, false, false], time: 0, deaths: 0, kills: 0, combo: 0, comboT: 0, maxCombo: 0, scroll: 0, ft: 0, wi: 0, waves: waves, boss: null, endT: 0, final: 0,
+      flightGoal: finale ? finale.t : def.len, flightLabel: '',
       slow: 0, x2: 0, freeze: 0, fury: 0, rush: 0, trauma: 0, stop: 0, exh: 0, snd: 0,
       xp: 0, lvl: 1, need: 10 * (1 + 0.02 * i), pending: 0, picks: [], offer: null, rerolls: upg('luck').reroll, revives: upg('revive').revives, repairs: upg('hull').repair,
       skill: null, st: {}, hitBy: {}, banked: false, hudD: true, D: i / 19, aval: 1 };
@@ -699,6 +702,9 @@
     if (pp.opt) P.pw.opt = (P.pw.opt || 0) + pp.opt;
     P.fr = hasFrame('pl_' + pk + '_' + pi + '_0') ? 'pl_' + pk + '_' + pi + '_' : 'plane' + pk + '_';
     P.frn = [P.fr + '0', P.fr + '1'];                    // cached frame names (no string building per frame)
+    if (hasFrame(P.fr + 'pose1_0') && hasFrame(P.fr + 'pose2_0')) {
+      P.frn.push(P.fr + 'pose1_0', P.fr + 'pose1_1', P.fr + 'pose2_0', P.fr + 'pose2_1');
+    }
     P.spr = Spr.get(P.fr + '0', 30); P.bub = Spr.get('bubble', 31);
     P.buds = [0, 1, 2, 3, 4].map(() => Spr.get('buddy0', 29)); P.orbs = [0, 1, 2, 3].map(() => Spr.get('nut', 31));
     P.drone = Spr.get('drone0', 29); P.ghost = Spr.get('ghostplane', 28); P.aura = Spr.get('aura', 27);
@@ -1299,7 +1305,10 @@
   function syncFly(dt, time) {
     const p = P, c0 = Math.round(L.scroll * S) / S, off = c0 % 512, mini = p.tMini > 0, sc = mini ? 0.66 : 1, cx = pcx(), cy = pcy(), alive = !p.dead;
     for (let k = 0; k < 3; k++) L.chunks[k].position.set(c0 - off + 256 + k * 512, -VH / 2, 0);
-    p.spr.set(p.frn[Math.floor(time * 22) % 2]); p.spr.sc = sc;
+    const prop = Math.floor(time * 22) % 2;
+    const beat = time % 2.1;
+    const pose = p.frn.length > 2 && !fxLow() ? (L.skill ? 2 : beat > 1.48 && beat < 1.63 ? 1 : 0) : 0;
+    p.spr.set(p.frn[pose * 2 + prop]); p.spr.sc = sc;
     const blink = (p.inv > 0 && Math.floor(p.inv * 16) % 2 === 0) || (p.tInv > 0 && Math.floor(time * 20) % 3 === 0);
     p.spr.mesh.visible = !alive || !!L.skill ? true : !(blink && state === 'play' && L.endT <= 0);
     popOf(p, dt, 0.25);
@@ -1335,10 +1344,10 @@
       if (def.ox !== undefined) s.pos(c0 + ex + def.ox * e.sc, e.y + def.oy * e.sc);
       else if (def.cx !== undefined) s.pos(c0 + ecx - def.cx / S * e.sc, ecy - (fr && def.cy1 !== undefined ? def.cy1 : def.cy) / S * e.sc);   // body centre on the hit box centre
       else s.mid(c0 + ecx, ecy);
-      if (type === 'firework') { s.mesh.visible = e.st === 1; if (e.spr2) { e.spr2.sc = 1 + Math.sin(time * 26) * 0.18; e.spr2.mid(c0 + VW - 12, ecy); e.spr2.mesh.visible = Math.floor(time * 12) % 3 !== 0; } }
+      if (type === 'firework') { s.mesh.visible = e.st === 1; if (e.spr2) { e.spr2.sc = fxLow() ? 1.4 : 1.2 + 0.55 * (1 - clamp(e.shoot / 0.9, 0, 1)); e.spr2.mid(c0 + VW - 15, ecy); e.spr2.mesh.visible = true; } }
       else s.mesh.visible = !(e.flash > 0 && Math.floor(time * 40) % 2 === 0);
       if (type === 'spider' && e.spr2) { const t0 = L.def.ceil ? T : 0, len = Math.max(1, e.y + 1 - t0); e.spr2.sy = len / (e.spr2.h / S); e.spr2.mid(c0 + ex + 6, t0 + len / 2); }      // the thread always reaches up to the ceiling / top edge
-      if (type === 'storm' && e.spr2) { e.spr2.mesh.visible = e.st === 1 && Math.floor(time * 16) % 2 === 0; e.spr2.sc = e.elite ? 2.6 : 1; e.spr2.mid(c0 + ecx, GROUND_Y - (e.elite ? 14 : 8)); }      // elite: three bolts, so a much bigger warning
+      if (type === 'storm' && e.spr2) { e.spr2.mesh.visible = e.st === 1; e.spr2.sc = e.elite ? 2.6 : 1.3; e.spr2.mid(c0 + ecx, GROUND_Y - (e.elite ? 14 : 10)); }      // elite: three bolts, so a much bigger warning
       if (e.slowT > 0 || froz) s.mesh.rotation.z = Math.sin(time * 30 + i) * 0.04; else if (s.mesh.rotation.z) s.mesh.rotation.z = 0;
     }
     for (const n of L.nuts) {
@@ -1404,8 +1413,26 @@
   }
   let toastT = 0;
   function toast(text, dur) { const t = $('toast'); t.textContent = text; t.classList.add('on'); toastT = dur || 2; }
+  const flightProgress = $('flightProgress'), flightStatus = $('flightStatus');
+  function flightReadout(won) {
+    const pct = Math.min(100, Math.floor(L.ft / L.flightGoal * 100));
+    if (won || L.endT > 0) return { progress: 100, phase: 'finish' };
+    if (L.boss && !L.boss.gone) return { progress: pct, phase: 'boss' };
+    return { progress: pct, phase: pct === 100 ? 'finale' : 'route' };
+  }
+  function drawFlightProgress() {
+    if (!flightProgress || !flightStatus || !L || state === 'menu') return;
+    const { progress, phase } = flightReadout(state === 'done');
+    const label = phase === 'finish' ? 'Ziellinie' : phase === 'boss' ? 'Bosskampf'
+      : phase === 'finale' ? 'Finale' : 'Strecke · ' + progress + ' %';
+    if (label === L.flightLabel) return;
+    L.flightLabel = label;
+    flightProgress.value = progress;
+    flightStatus.textContent = label;
+  }
   const SCREENS = ['title', 'pause', 'lvlup', 'done', 'fail'];
   function show(id) {
+    if (id !== null) resetInput();
     SCREENS.forEach(k => $(k).classList.toggle('on', k === id));
     $('hud').classList.toggle('on', id !== 'title'); $('touch').classList.toggle('on', id === null);
     document.body.classList.toggle('playing', id === null);
@@ -1424,6 +1451,11 @@
   function drawCards() {
     const n = 3 + (lv('luck') > 0 ? 1 : 0), ids = [], ws = [], out = [];
     for (const id in PU) { const w = cardWeight(id); if (w > 0) { ids.push(id); ws.push(w); } }
+    // In the first lesson always offer the simple choice alongside new discoveries.
+    if (L.i === 0 && L.picks.length === 0 && !save.stages[0]?.done) {
+      const k = ids.indexOf(P.weapon);
+      if (k >= 0) { out.push(ids.splice(k, 1)[0]); ws.splice(k, 1); }
+    }
     let otherW = false;
     while (out.length < n && ids.length) {
       let tot = 0; for (let i = 0; i < ws.length; i++) tot += ws[i];
@@ -1456,7 +1488,7 @@
   }
   function openCards() {
     if (state !== 'play') return;
-    state = 'cards'; inp.left = inp.right = inp.up = inp.down = false; dragId = null;
+    state = 'cards';
     L.offer = drawCards(); renderCards(); show('lvlup'); SND.sfx('levelup'); flashFx('quick'); P.pop = 0.18; hud();
   }
   function choose(k) {
@@ -1540,8 +1572,10 @@
     C.PLANES.forEach(pl => { if (!planesBefore[pl.id] && planeOpen(pl.id)) newUnlocks.push({ kind: 'plane', id: pl.id, name: pl.name }); });
     const newMissions = C.MISSIONS.filter(m => !doneBefore[m.id] && !save.missions[m.id] && missionValue(m) >= m.goal).map(m => ({ id: m.id, name: m.name, reward: m.reward }));
     persist();
+    const flight = flightReadout(win);
     const res = { stage: L.i, win: win, quit: mode === 'quit', acorns: total, stars: stars, bestStars: save.stages[L.i] ? save.stages[L.i].stars : 0, gold: L.gold.slice(), time: Math.round(L.time), kills: L.kills, newUnlocks: newUnlocks,
-      rewards: rewards, missions: newMissions, next: nextGoals(), level: L.lvl, maxCombo: L.maxCombo, cards: L.picks.slice(), firstClear: first, hitless: win && P.hitless, balance: save.acorns, hasNext: win && L.i + 1 < STG.length, wind: win ? 0 : tailWind(L.i) };
+      rewards: rewards, missions: newMissions, next: nextGoals(), level: L.lvl, maxCombo: L.maxCombo, cards: L.picks.slice(), firstClear: first, hitless: win && P.hitless, balance: save.acorns, hasNext: win && L.i + 1 < STG.length, wind: win ? 0 : tailWind(L.i),
+      progress: flight.progress, phase: flight.phase, skillUses: L.st.skills || 0, hits: L.st.hits || 0 };
     L.result = res; emit('stageEnd', res); return res;
   }
   function finish() {
@@ -1573,7 +1607,7 @@
     i = typeof i === 'string' && i !== '' ? +i : i; if (!Number.isInteger(i) || !STG[i] || (!force && !stageOpen(i))) { SND.sfx('deny'); return false; }
     if (state === 'play' || state === 'pause' || state === 'cards') endStage('quit');
     SND.init(); SND.pause(false);
-    loadStage(i); state = 'play'; hudKey = ''; show(null);
+    resetInput(); loadStage(i); state = 'play'; hudKey = ''; show(null); drawFlightProgress();
     save.stats.runs = (save.stats.runs || 0) + 1;
     $('lvlname').textContent = L.def.code + ' ' + L.def.name;
     toast(L.def.code + ' – ' + L.def.name + (P.wind ? '  ·  Rückenwind: +' + P.wind + (P.wind === 1 ? ' Herz' : ' Herzen') : ''), P.wind ? 3 : 2.4);
@@ -1591,30 +1625,49 @@
 
   // ---------------------------------------------------------------- input
   const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down' };
+  const downKeys = new Set();
   const SKILL_KEYS = { KeyX: 1, Space: 1, KeyK: 1, KeyJ: 1, KeyB: 1 };
   function highestOpen() { let i = 0; while (i + 1 < STG.length && stageOpen(i + 1)) i++; return i; }
   addEventListener('keydown', e => {
     const k = KEYS[e.code];
-    if (k || (SKILL_KEYS[e.code] && state === 'play')) e.preventDefault();
-    if (k) inp[k] = true;
+    if (state === 'play' && (k || SKILL_KEYS[e.code])) e.preventDefault();
     if (e.repeat) return;
+    if (k && state === 'play') { downKeys.add(e.code); inp[k] = true; }
     if (state === 'cards') { const d = e.code.indexOf('Digit') === 0 ? +e.code.slice(5) : e.code.indexOf('Numpad') === 0 ? +e.code.slice(6) : 0; if (d >= 1 && d <= 4) choose(d - 1); else if (e.code === 'KeyR') reroll(); return; }
     if (e.code === 'Escape' || e.code === 'KeyP') { if (state === 'play') setPause(true); else if (state === 'pause') setPause(false); return; }
     if (e.code === 'Enter') { if (e.target && e.target.closest && e.target.closest('button')) return;   // a focused button handles Enter itself
       if (state === 'menu') startStage(highestOpen()); else if (state === 'done' && L.result && L.result.hasNext) startStage(L.i + 1); else if (state === 'fail') startStage(L.i, true); else if (state === 'pause') setPause(false); return; }
     if (SKILL_KEYS[e.code] && state === 'play') { SND.init(); useSkill(); }
   });
-  addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) inp[k] = false; });
-  addEventListener('blur', () => { inp.left = inp.right = inp.up = inp.down = false; if (state === 'play') setPause(true); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') setPause(true); });
+  addEventListener('keyup', e => {
+    const k = KEYS[e.code]; if (!k) return;
+    downKeys.delete(e.code);
+    inp[k] = [...downKeys].some(code => KEYS[code] === k);
+  });
+  addEventListener('blur', () => { resetInput(); if (state === 'play') setPause(true); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { resetInput(); if (state === 'play') setPause(true); } });
   const bb = $('bb');
   bb.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); bb.classList.add('dn'); SND.init(); if (state === 'play') useSkill(); });
+  bb.addEventListener('click', e => { if (e.detail === 0 && state === 'play') { SND.init(); useSkill(); } });
   const bbUp = () => bb.classList.remove('dn'); bb.addEventListener('pointerup', bbUp); bb.addEventListener('pointercancel', bbUp); bb.addEventListener('pointerleave', bbUp);
   document.addEventListener('touchstart', e => { if (state === 'play' && e.target.closest && !e.target.closest('button')) e.preventDefault(); }, { passive: false });
   // drag anywhere to move the plane (relative, so the finger never hides it)
   let dragId = null, dragX = 0, dragY = 0;
   const app = $('app');
-  app.addEventListener('pointerdown', e => { if (state !== 'play' || (e.target.closest && e.target.closest('button,.tb'))) return; dragId = e.pointerId; dragX = e.clientX; dragY = e.clientY; SND.init(); });
+  function dropDrag() {
+    const id = dragId; dragId = null;
+    if (id !== null && app.hasPointerCapture?.(id)) app.releasePointerCapture(id);
+  }
+  function resetInput() {
+    downKeys.clear(); inp.left = inp.right = inp.up = inp.down = false;
+    dropDrag(); bbUp();
+  }
+  app.addEventListener('pointerdown', e => {
+    if (state !== 'play' || P.dead || dragId !== null || e.button !== 0 || (e.target.closest && e.target.closest('button,.tb'))) return;
+    dragId = e.pointerId; dragX = e.clientX; dragY = e.clientY;
+    try { app.setPointerCapture(e.pointerId); } catch (_) {}    // window release handlers also cover synthetic and uncaptured pointers
+    SND.init();
+  });
   app.addEventListener('pointermove', e => {
     if (e.pointerId !== dragId || state !== 'play' || P.dead) return;
     const k = VW / ($('stage').clientWidth || VW) * 1.15 * (1 + lv('turbo') * 0.1) * P.spd;
@@ -1622,8 +1675,9 @@
     P.y = clamp(P.y + (e.clientY - dragY) * k, topY(), GROUND_Y - 11);
     dragX = e.clientX; dragY = e.clientY;
   });
-  const dragEnd = e => { if (e.pointerId === dragId) dragId = null; };
-  app.addEventListener('pointerup', dragEnd); app.addEventListener('pointercancel', dragEnd);
+  const dragEnd = e => { if (e.pointerId === dragId) dropDrag(); };
+  addEventListener('pointerup', dragEnd); addEventListener('pointercancel', dragEnd);
+  app.addEventListener('lostpointercapture', e => { if (e.target === app) dragEnd(e); });
   document.addEventListener('contextmenu', e => e.preventDefault());
 
   const click = (id, fn) => $(id).addEventListener('click', fn);
@@ -1678,6 +1732,7 @@
     if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
     if (state !== 'pause' && state !== 'cards') { syncFly(dt, clock); updCamera(dt); }
     if (L.hudD && state !== 'menu') hud();
+    drawFlightProgress();
     if (!window.__flitz.norender) renderer.render(scene, cam);
   }
 

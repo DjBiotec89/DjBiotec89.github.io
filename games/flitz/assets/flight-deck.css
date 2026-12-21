@@ -1,0 +1,79 @@
+/* Flight-deck skin: no external requests. Keep arena visuals clear of the flying band. */
+body {--ink:#131a22;--night:#191e29;--violet:#384553;--gold:#ffce70;--gold-d:#a96a39;--cream:#fff1cf;--panel:#242c38;--panel2:#303c48;--line:#65796d;--green:#b8ed95;--red:#ad434b}
+body,#title {touch-action:auto}
+#app #stage,#app #touch {touch-action:none}
+#app #title {background:
+ radial-gradient(ellipse at 17% 40%,#49645659,transparent 55%),
+ radial-gradient(ellipse at 85% 60%,#a56f4b22,transparent 48%),
+ repeating-linear-gradient(0deg,transparent 0 3px,#131a221a 3px 4px),#1c2630}
+#app #nav {background:#121b24;border-color:#a96a39}
+#app #hubTop {border-bottom:1px solid #65796d66;margin-bottom:4px}
+#app .tab {background:#273441;box-shadow:0 3px #141b22,inset 0 0 0 1px #65796d;line-height:1.4}
+#app .tab.on {background:#ffce70;box-shadow:0 3px #a96a39,inset 0 0 0 1px #ffeab6}
+#app .btn:focus-visible,#app .tab:focus-visible,#app .hero:focus-visible,#app .node:focus-visible,#app .goal:focus-visible,#app .card:focus-visible,#app .pcard:focus-visible,#app .tb:focus-visible,
+#app button:focus-visible {outline:3px solid #a7eee0;outline-offset:2px;z-index:1}
+#app .btn.ghost {background:#364556;box-shadow:0 4px #141b22,0 4px 0 2px #131a22}
+#app .hero {min-height:172px;padding:6px;border:2px solid #9c7650;box-shadow:0 4px 0 #111920,inset 0 0 0 2px #1b262c;
+ background:linear-gradient(0deg,#152027 0%,#152027 26%,transparent 63%),url('hangar-window.svg?v=20261221-neui-crew') center 47% / cover no-repeat}
+#app .hero .pl {flex:none;filter:drop-shadow(0 5px 0 #14192266);max-width:100%;object-fit:contain}
+#app .hero b {color:#fff1cf;text-shadow:2px 2px #131a22}
+#app .hero .tx {font:600 11px/1.3 ui-monospace,monospace}
+#app .dispatch {font:700 10px/1.4 ui-monospace,monospace;letter-spacing:.18em;color:#b8ed95;margin:0 0 7px}
+#app .hLogo .logo {letter-spacing:.01em;color:#ffdc89;text-shadow:0 .08em #dc8e4e,0 .16em #583c31,.06em .19em #11191e}
+#app .hLogo .sub {font:700 clamp(11px,2.4vmin,17px)/1.4 ui-monospace,monospace;color:#fff1cf;letter-spacing:.04em;margin-top:7px}
+#app #btnPlay {animation:none;border-color:#11191e;box-shadow:0 4px #a96a39,0 4px 0 3px #11191e,inset 0 2px 0 #ffe4a8}
+#app #playSub,#app .help {font:600 11px/1.5 ui-monospace,monospace}
+#app .help {color:#e7d8ba}
+#app .goal,#app .pcard .ds,#app .res .tx {font:600 11px/1.4 ui-monospace,monospace}
+#app .goal {background:#202d36;border-color:#141d25;box-shadow:inset 0 0 0 1px #7f927c}
+#app .goal.rdy {box-shadow:inset 0 0 0 1px #ffce70}
+#app .pcard .ds {font-size:13px;color:#f4ead8}
+#app .pcard .pt {gap:5px}
+#app .flightReadout {display:flex;flex-direction:column;gap:3px;align-items:flex-end;padding:4px 5px;background:#131a22e8;border:1px solid #8d8267;font-size:7px;line-height:1.25;white-space:nowrap;color:#fff1cf;min-width:76px}
+#app .flightReadout progress {appearance:none;display:block;width:100%;height:4px;border:0;background:#414d55}
+#app .flightReadout progress::-webkit-progress-bar {background:#414d55}
+#app .flightReadout progress::-webkit-progress-value {background:#ffce70}
+#app .flightReadout progress::-moz-progress-bar {background:#ffce70}
+#app #touch .tb {padding:0}
+#app #touch .tb.rdy {background:#503d22;color:#fff1cf;box-shadow:0 0 0 2px #131a22}
+#startupError {position:absolute;left:12px;right:12px;top:20%;background:#131a22;color:#fff1cf;padding:20px;z-index:10;font:16px/1.5 system-ui,sans-serif}
+@media (orientation:landscape) and (max-height:460px){
+  #app .home {gap:6px 16px}
+  #app .hero .pl {width:156px;height:104px}
+  #app .hero {min-height:150px}
+  #app .goal {min-height:39px}
+  #app #hubTop {min-height:41px}
+  #app .hFoot {gap:4px}
+}
+@media (orientation:portrait){
+  #app .hero {width:min(100%,365px);justify-self:center;min-height:130px}
+  #app .hero .pl {width:184px;height:120px}
+  #app .home {gap:10px}
+  #app .tab {font:700 clamp(8px,2.45vw,11px)/1.15 ui-monospace,monospace}
+  #app #btnPlay {min-width:min(100%,252px)}
+  #app .flightReadout {min-width:66px;font-size:6px}
+}
+@media (min-width:1000px) and (min-height:600px){
+  #app .hero {min-height:274px;padding-bottom:14px}
+}
+#app .rTip,#app .rRoute {display:grid;gap:5px;text-align:left;background:#1d2a34;border:1px solid #687a70;padding:8px 10px;color:#fff1cf;font:600 12px/1.4 ui-monospace,monospace}
+#app .rTip b {color:#b8ed95}
+
+/* Flight crew: roster art stays legible outside the tiny cockpit. */
+#app .crewDisplay {width:100%;position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr);align-items:end;justify-items:center;gap:0;isolation:isolate}
+#app .crewDisplay .pilotFig {display:block;width:100%;height:auto;aspect-ratio:1;max-width:146px;max-height:146px;object-fit:contain;z-index:1;filter:drop-shadow(0 4px 0 #14192290)}
+#app .crewDisplay .pl {display:block;width:100%;height:auto;aspect-ratio:4/3;max-width:179px;max-height:142px;object-fit:contain;align-self:center;animation:none}
+#app .hprev .plate {width:100%;padding:5px;border:2px solid #8e7452;background:linear-gradient(0deg,#152027b0,transparent),url('hangar-window.svg?v=20261221-neui-crew') center / cover}
+@media (orientation:landscape) and (max-height:460px) {
+  #app .crewDisplay .pilotFig {max-width:90px;max-height:90px}
+  #app .crewDisplay .pl {max-width:130px;max-height:97px}
+}
+@media (orientation:portrait) {
+  #app .crewDisplay {width:min(100%,310px)}
+  #app .crewDisplay .pilotFig {max-width:115px;max-height:115px}
+  #app .crewDisplay .pl {max-width:159px;max-height:119px}
+  #app .hprev .plate .crewDisplay {margin:auto}
+}
+/* The sprite files carry motion; keep controls and the airframe stable. */
+#app .pilotFig,#app .crewCard {image-rendering:pixelated;object-fit:contain;}
+#app .hprev .crewDisplay .pilotFig {animation:none}

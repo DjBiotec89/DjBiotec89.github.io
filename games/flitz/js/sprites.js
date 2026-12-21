@@ -71,69 +71,6 @@
     RED = '#e5423c', REDD = '#b32b30', REDL = '#ff7a66', EYE = '#2b1a20', WHT = '#ffffff', BAG = '#94602f', BAGD = '#6e4321', BAGL = '#b98146',
     GLD = '#ffd54a', GLDD = '#dc9b1c', GLDL = '#fff3a6', NOSE = '#5c2a22';
 
-  // ---------- the hero ----------
-  // pose: by body bob, hy head bob, fa/fb foot x offsets, la/lb foot lift, tw tail sway, tl tail lift, arm, eyes, sq tail spread
-  function squirrel(p) {
-    p = p || {};
-    const f = B(), by = p.by || 0, hy = (p.hy || 0) + by, tw = p.tw || 0, tl = p.tl || 0;
-    // tail
-    const t = B(), sp = p.sq || 0;
-    const pts = [[29, 53 + by, 5], [19 - sp, 51 + by - tl * 0.3, 8], [13 - sp + tw * 0.4, 41 - tl * 0.6, 10], [13 + tw * 0.8, 28 - tl, 11], [20 + tw * 1.2, 18 - tl * 1.2, 10], [28 + tw * 1.5, 16 - tl * 1.3, 6.5]];
-    for (let i = 0; i < pts.length - 1; i++) t.cap(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], pts[i][2], pts[i + 1][2], FUR);
-    t.rim(FUR, -1, 1, FURD, 3);
-    for (let i = 1; i < pts.length - 1; i++) t.cap(pts[i][0] + 2, pts[i][1] - 1, pts[i + 1][0] + 2, pts[i + 1][1] - 1, pts[i][2] * 0.42, pts[i + 1][2] * 0.42, FURL, [FUR]);
-    t.ell(pts[5][0] + 1, pts[5][1] + 1, 5, 4, CRM, [FUR, FURL]); t.ell(pts[5][0] - 1, pts[5][1] + 2, 2, 1.5, CRMD, [CRM]);
-    for (let i = 0; i < 4; i++) { const a = pts[2 + (i % 3)]; t.rect(Math.round(a[0] - a[2] + 1 + i), Math.round(a[1] + i * 2 - 3), 2, 1, FUR, [FURD]); }
-    t.outline(O); f.blit(t);
-    // back leg
-    const lb = B(); lb.ell(35, 55 + by * 0.5, 5.5, 5.5, FURD); lb.ell(35 + (p.fb || 0), 60 - (p.lb || 0), 6, 2.7, FURD); lb.ell(37 + (p.fb || 0), 59.4 - (p.lb || 0), 3, 1.2, FUR, [FURD]); lb.outline(O); f.blit(lb);
-    // body + bag
-    const b = B(); b.ell(40, 48 + by, 9.5, 10.5, FUR); b.rim(FUR, -1, 0, FURD, 2); b.ell(44, 50 + by, 6.5, 8, CRM, [FUR, FURD]); b.rim(CRM, -1, 1, CRMD, 1, [FUR, FURD]);
-    b.cap(30, 46 + by, 47, 39 + by, 1.3, 1.3, BAGD, [FUR, FURD, CRM, CRMD]);
-    b.outline(O); f.blit(b);
-    const g = B(); g.rect(26, 47 + by, 11, 10, BAG); g.rect(27, 46 + by, 9, 1, BAG); g.rect(27, 57 + by, 9, 1, BAG);
-    g.rect(26, 47 + by, 11, 4, BAGD); g.rect(27, 51 + by, 9, 1, BAGL); g.rect(30, 49 + by, 3, 4, GLD); g.rect(31, 50 + by, 1, 2, GLDD); g.rect(27, 47 + by, 8, 1, BAGL);
-    g.outline(O); f.blit(g);
-    // front leg
-    const lf = B(); lf.ell(44, 55.5 + by * 0.5, 5, 5, FUR); lf.ell(45 + (p.fa || 0), 60.3 - (p.la || 0), 6, 2.7, FUR); lf.ell(47 + (p.fa || 0), 59.6 - (p.la || 0), 3, 1.2, FURL, [FUR]); lf.rim(FUR, 0, 1, FURD, 1); lf.outline(O); f.blit(lf);
-    // bandana
-    const n = B(); n.cap(31, 39 + by, 27.5 - tw * 0.3, 36.5 + by, 1.9, 1.1, RED); n.cap(31, 40 + by, 27 - tw * 0.3, 43 + by, 1.9, 1.1, RED); n.ell(31.5, 39.5 + by, 2.2, 2.2, REDD);
-    n.cap(33, 39.5 + by, 49, 39.5 + by, 2, 2, RED); n.poly([[36, 40 + by], [50, 40 + by], [44, 48 + by]], RED);
-    n.rim(RED, 0, -1, REDL, 1, [REDD]); n.rim(RED, -1, 1, REDD, 1, [REDL]); n.rect(42, 42 + by, 1, 1, REDL); n.rect(45, 43 + by, 1, 1, REDL); n.rect(43, 45 + by, 1, 1, REDL);
-    n.outline(O); f.blit(n);
-    // back arm (only visible in some poses)
-    // head
-    const h = B(), hx = p.hx || 0;
-    h.ell(33 + hx, 10 + hy, 4.2, 6.5, FUR, null, -0.32); h.ell(50 + hx, 9 + hy, 4.2, 6.5, FUR, null, 0.28);
-    h.ell(33.6 + hx, 11 + hy, 2, 4, PNK, [FUR], -0.32); h.ell(49.6 + hx, 10 + hy, 2, 4, PNK, [FUR], 0.28);
-    h.ell(42 + hx, 24 + hy, 14.5, 12.5, FUR); h.ell(29.5 + hx, 29 + hy, 3, 3.2, FUR);
-    h.poly([[38 + hx, 12 + hy], [40 + hx, 8 + hy], [42 + hx, 12 + hy], [44 + hx, 9 + hy], [45 + hx, 13 + hy]], FUR);
-    h.rim(FUR, -1, 1, FURD, 2, [PNK]); h.ell(40 + hx, 16 + hy, 6, 2.5, FURL, [FUR]);
-    h.ell(46 + hx, 31 + hy, 11, 6.5, CRM, [FUR, FURD]); h.ell(52 + hx, 29 + hy, 5.5, 4.2, CRM, [FUR, FURD, FURL]);
-    h.ell(41 + hx, 23.5 + hy, 4.6, 5.4, CRM, [FUR, FURL]); h.ell(50.5 + hx, 23.5 + hy, 3.8, 5.2, CRM, [FUR, FURL]);
-    h.ell(45.5 + hx, 31 + hy, 2.4, 1.4, PNK, [CRM]);
-    const ex = hx, ey = hy;
-    if (p.eyes === 'blink') { h.rect(38 + ex, 24 + ey, 6, 1, EYE); h.rect(39 + ex, 25 + ey, 4, 1, EYE); h.rect(48 + ex, 24 + ey, 5, 1, EYE); h.rect(49 + ex, 25 + ey, 3, 1, EYE); }
-    else if (p.eyes === 'hurt') { h.cap(38 + ex, 21 + ey, 43 + ex, 24 + ey, 0.8, 0.8, EYE); h.cap(38 + ex, 27 + ey, 43 + ex, 24 + ey, 0.8, 0.8, EYE); h.cap(53 + ex, 21 + ey, 49 + ex, 24 + ey, 0.8, 0.8, EYE); h.cap(53 + ex, 27 + ey, 49 + ex, 24 + ey, 0.8, 0.8, EYE); }
-    else if (p.eyes === 'happy') { h.cap(38.5 + ex, 25 + ey, 41 + ex, 22 + ey, 0.9, 0.9, EYE); h.cap(41 + ex, 22 + ey, 43.5 + ex, 25 + ey, 0.9, 0.9, EYE); h.cap(48.5 + ex, 25 + ey, 50.5 + ex, 22 + ey, 0.9, 0.9, EYE); h.cap(50.5 + ex, 22 + ey, 52.5 + ex, 25 + ey, 0.9, 0.9, EYE); }
-    else {
-      h.ell(41.5 + ex, 24 + ey, 3.1, 4.3, EYE); h.ell(51 + ex, 24 + ey, 2.6, 4.1, EYE);
-      h.rect(40 + ex, 21 + ey, 2, 2, WHT); h.rect(42 + ex, 26 + ey, 1, 1, WHT); h.rect(50 + ex, 21 + ey, 2, 2, WHT); h.rect(52 + ex, 26 + ey, 1, 1, WHT);
-      h.rect(40 + ex, 27 + ey, 3, 1, '#6b3a34'); h.rect(50 + ex, 27 + ey, 2, 1, '#6b3a34');
-    }
-    h.ell(55.5 + hx, 27.5 + hy, 1.9, 1.4, NOSE); h.rect(55 + hx, 27 + hy, 1, 1, '#a8645c');
-    if (p.eyes === 'hurt') h.ell(52 + hx, 32 + hy, 2, 1.8, NOSE); else { h.rect(52 + hx, 31 + hy, 1, 1, NOSE); h.rect(53 + hx, 32 + hy, 2, 1, NOSE); h.rect(55 + hx, 31 + hy, 1, 1, NOSE); if (p.eyes === 'happy') h.rect(53 + hx, 33 + hy, 2, 1, PNK); }
-    h.outline(O); f.blit(h);
-    // arm
-    const a = B(), ay = by;
-    if (p.arm === 'throw') { a.cap(41, 43 + ay, 52, 41 + ay, 2.6, 2.3, FUR); a.ell(53, 41 + ay, 2.5, 2.4, FURL); }
-    else if (p.arm === 'up') { a.cap(41, 44 + ay, 49, 37 + ay, 2.6, 2.3, FUR); a.ell(50, 36 + ay, 2.5, 2.4, FURL); }
-    else if (p.arm === 'out') { a.cap(41, 43 + ay, 51, 45 + ay, 2.6, 2.3, FUR); a.ell(52, 45.5 + ay, 2.5, 2.4, FURL); }
-    else { const s = p.as || 0; a.cap(41, 43 + ay, 44 + s, 50 + ay, 2.6, 2.3, FUR); a.ell(44.5 + s, 51 + ay, 2.4, 2.3, FURL); }
-    a.rim(FUR, 0, 1, FURD, 1, [FURL]); a.outline(O); f.blit(a);
-    return f;
-  }
-
   // ---------- enemies (64x64 frames, feet on y=62, centred on x=32) ----------
   const VIO = '#8d6be0', VIOD = '#6449b4', VIOL = '#b79cf7', DRK = '#3d2f52';
   function beetle(ph, flat) {
@@ -168,17 +105,26 @@
   }
   const YEL = '#ffd23e', YELD = '#e3a116', YELL = '#fff09a', STR = '#4a3020';
   function bee(wing) {
-    const f = B();
-    const w = B(); if (wing) { w.ell(26, 27, 9, 4.5, '#e9f6ff', null, 0.25); w.ell(36, 26, 8, 4, '#ffffff', null, -0.2); w.rim('#e9f6ff', 0, 1, '#b9d8f2', 1); }
-    else { w.ell(23, 22, 5.5, 10, '#e9f6ff', null, -0.5); w.ell(36, 20, 5, 9.5, '#ffffff', null, 0.35); w.rim('#e9f6ff', -1, 0, '#b9d8f2', 1); w.rim('#ffffff', 1, 0, '#cfe6f8', 1); }
-    w.outline('#7a9cc0'); f.blit(w);
-    const s = B(); s.poly([[13, 38], [19, 35], [19, 42]], STR); s.ell(31, 39, 14, 11, YEL);
-    s.rect(20, 26, 4, 28, STR, [YEL]); s.rect(28, 26, 4, 28, STR, [YEL]); s.rim(YEL, 0, 1, YELD, 2, [STR]); s.ell(34, 32, 6, 2.4, YELL, [YEL]);
-    s.cap(38, 29, 41, 22, 0.8, 0.8, STR); s.ell(41.5, 21.5, 1.8, 1.8, STR); s.cap(42, 30, 47, 24, 0.8, 0.8, STR); s.ell(47.5, 23.5, 1.8, 1.8, STR);
-    s.ell(39, 38, 3, 4, EYE, [YEL, YELD, YELL]); s.rect(38, 35, 2, 2, WHT, [EYE]); s.ell(43.5, 38, 1.5, 3.4, EYE, [YEL, YELD]); s.ell(37, 44, 2.4, 1.4, PNK, [YEL, YELD]); s.rect(41, 44, 3, 1, STR, [YEL, YELD]);
-    s.cap(24, 49, 23, 53, 1, 0.8, STR); s.cap(32, 50, 32, 54, 1, 0.8, STR);
-    s.outline(O); f.blit(s);
-    return f;
+    const f = B(), w = B(), amber='#ffca56', low='#bd6b43', pale='#fff0a4', soft='#5e4554', frost='#e3fbef', ice='#8bbac6', edge='#3d354a';
+    if (wing) {
+      w.ell(25,28,12,5.2,frost,null,.24); w.ell(34,28,11,4.4,frost,null,-.34);
+      w.cap(19,27,25,29,.55,.55,ice,[frost]); w.cap(34,28,41,24,.55,.55,ice,[frost]);
+    } else {
+      w.ell(23,23,5.8,10.5,frost,null,-.55); w.ell(35,21,5.8,10.5,frost,null,.35);
+      w.cap(20,17,24,26,.55,.55,ice,[frost]); w.cap(37,15,35,24,.55,.55,ice,[frost]);
+    }
+    w.rim(frost,0,1,ice,1); w.outline('#576985'); f.blit(w);
+    const s = B(); s.poly([[12,38],[20,34],[20,44]],soft);
+    s.ell(30,39,13.2,10.4,amber); s.rim(amber,0,1,low,3); s.rim(amber,0,-1,pale,2,[low]);
+    s.poly([[20,28],[25,28],[28,50],[24,50]],soft,[amber,low,pale]);
+    s.poly([[28,28],[33,28],[35,49],[31,49]],soft,[amber,low,pale]);
+    s.ell(39,39,8.2,9.2,amber); s.rim(amber,0,1,low,2,[soft,pale]); s.ell(37,32,4,1.2,pale,[amber]);
+    s.cap(37,31,36,25,1,1,soft); s.cap(43,31,47,24,1,1,soft);
+    s.ell(36,24.5,1.8,1.7,pale); s.ell(47,24,1.9,1.7,pale);
+    s.ell(38.5,39,2.2,3.3,EYE); s.rect(38,37,1,1,WHT); s.ell(44,39,1.4,2.6,EYE);
+    s.ell(36,44,2,1.15,'#f0a174',[amber]); s.rect(42,44,2,1,soft,[amber,low]);
+    s.cap(25,47,24,51,1,1,soft); s.cap(34,47,35,52,1,1,soft);
+    s.outline(edge); f.blit(s); return f;
   }
 
   // ---------- items ----------
@@ -242,24 +188,92 @@
   function starPts(cx, cy, R1, R2, n, rot) { const p = []; for (let i = 0; i < n * 2; i++) { const a = (rot || -Math.PI / 2) + i * Math.PI / n, r = i % 2 ? R2 : R1; p.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } return p; }
   const MET = '#b9b6ca', METD = '#84809a', METL = '#ecebf5';
 
-  const PLANECOL = [['#e5423c', '#ff7a66', '#b32b30', '#ffeccb', '#f3cd98'], ['#3f86e8', '#8fc4ff', '#2a5aa8', '#ffeccb', '#f3cd98'], ['#55b84e', '#a4ea78', '#35803a', '#fff3a6', '#e8c860'], ['#f2b62c', '#ffe88a', '#b9801a', '#ffffff', '#dfe5f2'], ['#9463e0', '#c9a8ff', '#5f3ea0', '#ffd54a', '#dc9b1c']];
-  function plane(c, prop, pilot) {
-    const f = B(96, 72), C = c[0], CL = c[1], CD = c[2], W = c[3], WD = c[4];
-    const t = B(96, 72); t.poly([[5, 20], [17, 20], [27, 42], [9, 44]], C); t.rim(C, -1, 0, CL, 2); t.rim(C, 1, 0, CD, 2, [CL]); t.rect(9, 26, 8, 3, W, [C, CL, CD]); t.outline(O); f.blit(t);
-    const t2 = B(96, 72); t2.poly([[2, 44], [20, 40], [24, 49], [4, 52]], CD); t2.rim(CD, 0, -1, C, 2); t2.outline(O); f.blit(t2);
-    f.blit(pilotHead(pilot || 0, prop ? 0 : 1), 6, 0);
-    const b = B(96, 72); b.cap(24, 49, 68, 49, 14, 13, C); b.rim(C, 0, 1, CD, 5); b.rim(C, 0, -1, CL, 2, [CD]);
-    b.ell(46, 37, 17, 3.2, '#3a2a30', [C, CL]); b.rect(20, 50, 46, 3, W, [C, CD]); b.rect(20, 53, 46, 1, WD, [C, CD]);
-    b.poly(starPts(31, 45, 4.5, 2, 5), W, [C, CL]);
-    b.outline(O); f.blit(b);
-    const g = B(96, 72); g.poly([[62, 25], [72, 37], [58, 37]], '#bfe8ff'); g.rect(62, 28, 2, 6, WHT, ['#bfe8ff']); g.outline('#5a8ab8'); f.blit(g);
-    const w = B(96, 72); w.ell(44, 57, 21, 6.5, W); w.rim(W, 0, 1, WD, 2); w.rect(34, 52, 4, 12, C, [W, WD]); w.rect(50, 52, 4, 12, C, [W, WD]); w.outline(O); f.blit(w);
-    const wh = B(96, 72); wh.cap(38, 60, 36, 65, 1.6, 1.6, METD); wh.ell(36, 66.5, 5, 5, '#4a4458'); wh.ell(36, 66.5, 2, 2, MET); wh.outline(O); f.blit(wh);
-    const n = B(96, 72); n.ell(73, 49, 9, 13, MET); n.rim(MET, 0, 1, METD, 4); n.ell(71, 41, 4, 2, METL, [MET]); n.poly([[81, 43], [90, 49], [81, 55]], C); n.rim(C, 0, 1, CD, 2); n.outline(O); f.blit(n);
-    const p = B(96, 72);
-    if (prop) { p.ell(88, 49, 2.6, 21, '#7a4a26'); p.rect(87, 30, 1, 38, '#b98146', ['#7a4a26']); p.outline(O); }
-    else { p.ell(88, 49, 4, 22, '#eaf6ff'); p.ell(88, 49, 1.6, 20, '#ffffff', ['#eaf6ff']); p.outline('#a8cdee'); }
+  const PLANECOL = [['#df5548', '#ff9a6e', '#87354a', '#fff0c8', '#deb17e'], ['#468fca', '#8bdaee', '#284f82', '#c5f3ee', '#75b2d3'], ['#62ae62', '#b5dc75', '#365d54', '#fff0b0', '#d1a35e'], ['#e7a43f', '#ffe389', '#a95c41', '#fff4cc', '#e3ac67'], ['#8963d1', '#c9a7ff', '#4c407f', '#9dece5', '#569fbd']];
+  // A common pivot keeps the original sight line/hitboxes; geometry and trim identify each airframe.
+  const FRAMES = [
+    { tail: [[4,27],[15,22],[23,26],[30,44],[8,49]], body: [[10,44],[26,40],[34,38],[67,37],[79,44],[79,56],[72,61],[29,62],[14,56]], wing: [[34,50],[66,50],[57,59],[47,64],[27,63],[23,58]], nose: 11, mark: 'acorn' },
+    { tail: [[5,32],[14,27],[22,30],[28,43],[8,48]], body: [[9,45],[25,40],[32,37],[67,37],[81,43],[84,49],[79,59],[67,64],[30,63],[15,58]], wing: [[31,51],[69,53],[68,59],[56,65],[31,65],[24,61]], nose: 13, mark: 'shield' },
+    { tail: [[5,33],[9,22],[16,25],[29,45],[11,49]], body: [[8,45],[25,42],[37,39],[68,38],[78,43],[81,49],[74,56],[56,59],[30,59],[15,54]], wing: [[41,47],[66,51],[61,57],[39,65],[18,64],[31,57]], nose: 8, mark: 'leaf' },
+    { tail: [[5,35],[9,26],[18,27],[31,44],[10,48]], body: [[9,45],[30,41],[42,38],[67,38],[79,42],[83,47],[79,54],[70,57],[32,58],[15,54]], wing: [[44,47],[70,48],[60,55],[24,64],[17,60],[20,56]], nose: 8, mark: 'bolt' },
+    { tail: [[4,34],[10,21],[20,25],[28,44],[8,48]], body: [[7,46],[23,42],[35,38],[66,36],[78,41],[86,47],[81,56],[70,61],[31,61],[15,57]], wing: [[38,47],[71,49],[64,60],[53,65],[20,65],[26,57]], nose: 10, mark: 'star' }
+  ];
+  const INK = '#291d32', STEEL = '#a9bfd0', STEELD = '#536780', STEELL = '#ebf6ed', GLASS = '#9cdee1', GLASSD = '#426c88';
+  function airMark(b, k, x, y, light, dark) {
+    if (k === 'acorn') {
+      b.ell(x, y + 1, 3, 3.2, light); b.ell(x, y - 1.6, 4, 1.6, dark);
+      b.rect(x - 3, y - 2, 6, 1, light); b.rect(x, y - 4, 1, 1, light);
+    } else if (k === 'shield') {
+      b.poly([[x,y-4],[x+4,y-3],[x+4,y+1],[x,y+5],[x-4,y+1],[x-4,y-3]],light);
+      b.rect(x - 1, y - 2, 2, 5, dark); b.rect(x - 2, y, 4, 1, dark);
+    } else if (k === 'leaf') {
+      b.ell(x,y,5,2.4,light,null,-0.58); b.cap(x-4,y+3,x+4,y-3,.5,.5,dark);
+    } else if (k === 'bolt') {
+      b.poly([[x-1,y-5],[x+3,y-5],[x+1,y-1],[x+5,y-1],[x-2,y+5],[x,y+1],[x-4,y+1]],light);
+    } else b.poly(starPts(x, y, 5, 2, 4), light);
+  }
+  function plane(c, prop, pilot, model, pose = 0) {
+    const f = B(96, 72), C = c[0], CL = c[1], CD = c[2], W = c[3], WD = c[4], d = FRAMES[model];
+    const t = B(96, 72);
+    t.poly(d.tail, C); t.rim(C, 0, -1, CL, 2); t.rim(C, 1, 1, CD, 2, [CL]);
+    t.poly([[5,31],[13,31],[22,47],[7,49]], CD, [C,CL]); t.cap(9,32,20,32,1,1,W,[C,CL,CD]);
+    t.poly([[3,42],[20,40],[27,45],[13,49],[3,48]], CD); t.cap(6,43,19,42,.7,.7,CL,[CD]);
+    t.outline(INK); f.blit(t);
+    const gear = B(96,72);
+    if (model === 1) {
+      gear.cap(28,53,38,63,2,2,STEELD); gear.cap(62,54,58,62,2,2,STEELD);
+      gear.cap(27,65,58,65,3.8,4.1,CD); gear.cap(27,64,57,64,1.8,1.8,CL);
+      gear.rect(27,66,29,1,W,[CD]);
+    } else if (model === 4) {
+      gear.poly([[26,55],[52,55],[61,62],[51,66],[24,65],[19,61]],CD);
+      gear.cap(23,62,46,63,1.6,1.6,W); gear.rect(28,65,18,1,WD,[CD]);
+    } else {
+      gear.cap(42,55,38,63,1.8,1.8,STEELD); gear.ell(37,65.8,5.2,4.8,INK);
+      gear.ell(37,65.4,3.6,3.3,STEELD); gear.ell(36.5,65,1.5,1.5,STEELL);
+    }
+    gear.outline(INK); f.blit(gear);
+    const lip = B(96,72); lip.cap(32,39,64,38,4,3,INK);
+    lip.cap(34,37,62,37,1.5,1.5,WD); f.blit(lip);
+    if (!pilot) f.blit(crewTail(0, false));
+    const flightCrew = window.CREW_ART;
+    f.blit(flightCrew?.cockpitBuf ? flightCrew.cockpitBuf(pilot || 0, pose, Buf) : pilotHead(pilot || 0, prop ? 0 : 1), 6, 0);
+    const glass = B(96,72);
+    glass.poly(model === 4 ? [[62,27],[72,33],[75,40],[57,40]] : [[62,26],[68,29],[73,40],[57,40]], GLASSD);
+    glass.poly([[62,29],[66,30],[70,38],[59,38]], GLASS);
+    glass.cap(64,31,62,36,.8,.8,STEELL,[GLASS]); glass.outline(INK); f.blit(glass);
+    const b = B(96,72); b.poly(d.body,C);
+    b.rim(C,0,1,CD,5); b.rim(C,0,-1,CL,2,[CD]); b.rim(C,-1,1,CD,1,[CL]);
+    b.cap(17,48,76,46,1.7,1.7,W,[C,CL,CD]); b.cap(18,50,75,48,.75,.75,WD,[C,CL,CD,W]);
+    b.ell(34,46,7,7,CD,[C,CL,CD,W,WD]); b.ell(34,45,6.6,6.3,INK,[C,CL,CD,W,WD]); b.ell(34,45,5.7,5.1,CD,[INK]);
+    airMark(b,d.mark,34,45,W,CL);
+    b.rect(55,42,3,2,STEELL,[C,CL]); b.rect(60,42,2,2,WD,[C,CL]);
+    b.rect(64,54,3,1,WD,[C,CD]); b.rect(69,54,2,1,WD,[C,CD]);
+    b.outline(INK); f.blit(b);
+    const wing = B(96,72); wing.poly(d.wing, W); wing.rim(W,0,1,WD,3); wing.rim(W,0,-1,STEELL,1,[WD]);
+    const stripe = model === 0 ? [[40,48],[47,48],[44,65],[37,65]] : model === 1 ? [[34,50],[39,50],[38,67],[32,67]] : [[41,49],[46,49],[32,66],[25,66]];
+    wing.poly(stripe,C,[W,WD,STEELL]); wing.poly(stripe,CL,[C]);
+    wing.cap(44,56,56,55,.65,.65,WD,[W,STEELL]);
+    if (model === 4) wing.cap(48,62,57,59,1,1,STEELL,[W,WD]);
+    if (model === 2 || model === 3) wing.ell(28,60,1.4,1.4,CD,[W,WD]);
+    wing.outline(INK); f.blit(wing);
+    const nose = B(96,72);
+    nose.ell(76,49,6.8,d.nose,STEELD); nose.ell(75,48,5.4,d.nose - 1,STEEL);
+    nose.rim(STEEL,0,1,STEELD,3); nose.ell(74,44,2,3.4,STEELL,[STEEL]);
+    nose.rect(77,44,2,2,STEELD,[STEEL]); nose.rect(77,51,2,2,STEELD,[STEEL]);
+    nose.outline(INK); f.blit(nose);
+    const p = B(96,72);
+    if (prop) {
+      p.poly([[85,48],[83,35],[84,27],[88,27],[89,34],[89,48]], '#af704f');
+      p.poly([[87,50],[92,61],[92,68],[88,70],[86,64],[85,50]], '#af704f');
+      p.rect(85,27,3,4, W, ['#af704f']); p.rect(89,65,3,4,W,['#af704f']);
+      p.cap(85,33,86,46,.6,.6,'#eab681',['#af704f']); p.cap(88,53,91,64,.6,.6,'#6e4350',['#af704f']);
+      p.outline(INK);
+    } else {
+      p.cap(87,28,89,41,1.2,1.2,STEEL); p.cap(88,56,90,68,1.2,1.2,STEEL);
+      p.cap(85,35,85,46,.7,.7,STEELL); p.cap(91,51,91,61,.7,.7,STEELL);
+    }
     f.blit(p);
+    const hub = B(96,72); hub.ell(86.5,49,4.9,4.3,C); hub.ell(86.7,48,3.6,2.4,CL,[C]);
+    hub.rect(87,47,2,1,STEELL,[CL]); hub.outline(INK); f.blit(hub);
     return f;
   }
   function paperPlane() {
@@ -298,88 +312,241 @@
     const f = B(88, 76); f.blit(hog(ph), 12, -16);
     const c = cloudBuf(84, 30, 1); f.blit(c, 2, 42); return f;
   }
-  // ---- bosses (128x112, facing left)
+  // ---- Boss cast: draw into the original hit-box-aligned 128x112 frames.
+  // Each pair has the same central mass; wings, limbs and costume move around it.
   function bossQueen(fr) {
-    const f = B(128, 112), w = B(128, 112);
-    if (fr) { w.ell(70, 22, 22, 13, '#eaf6ff', null, -0.3); w.ell(98, 26, 19, 11, '#ffffff', null, 0.2); } else { w.ell(74, 34, 26, 7, '#eaf6ff', null, -0.1); w.ell(100, 36, 21, 6, '#ffffff', null, 0.1); }
-    w.rim('#eaf6ff', 0, 1, '#b9d8f2', 2); w.outline('#7a9cc0'); f.blit(w);
-    const l = B(128, 112); [[60, 0], [78, 1], [96, 0]].forEach((q, i) => { l.cap(q[0], 88, q[0] - 3 + (fr && i % 2 ? 2 : 0), 100 + q[1], 2, 1.6, STR); }); l.outline(O); f.blit(l);
-    const b = B(128, 112); b.poly([[108, 60], [125, 66], [108, 74]], STR); b.ell(76, 66, 36, 26, YEL);
-    [58, 78, 98].forEach(x => b.rect(x, 36, 10, 62, STR, [YEL])); b.rim(YEL, 0, 1, YELD, 5, [STR]); b.ell(70, 46, 18, 4, YELL, [YEL]);
+    const f = B(128, 112), w = B(128, 112), O = '#47303a', amber = '#f1ad43', gold = '#ffd17b', honey = '#bb6633', plum = '#713d67', cream = '#fff0bf';
+    // Petal-like wings on distinct up/down strokes, with amber veins.
+    const wings = fr
+      ? [[[74,48],[68,15],[86,7],[99,16],[93,38]], [[91,51],[103,17],[117,15],[124,24],[115,44]]]
+      : [[[77,46],[79,25],[100,21],[112,33],[98,47]], [[92,49],[108,33],[121,37],[123,49],[111,56]]];
+    wings.forEach((wing,i) => { const tip=wing[2], tint=i?'#cbf0df':'#f3fff0'; w.poly(wing,tint); w.cap(wing[0][0]+2,wing[0][1]-2,tip[0]-2,tip[1]+3,1.2,.75,'#84c4b2',[tint]); w.ell(tip[0]+3,tip[1]+5,3,1.3,'#ffffff',[tint],.3); });
+    w.outline('#527c70'); f.blit(w);
+    const b=B(128,112);
+    b.poly([[63,63],[82,38],[104,40],[118,51],[125,72],[109,91],[80,94],[62,83]],plum);
+    b.poly([[70,55],[88,42],[106,47],[118,62],[109,78],[87,84],[72,74]],'#b76078'); 
+    b.poly([[82,48],[94,45],[105,51],[103,66],[92,72],[81,64]],amber);
+    b.ell(91,54,7,3,gold,[amber],-.4);
+    b.poly([[101,76],[112,66],[121,71],[113,82],[104,87]],'#e69383');
+    b.cap(70,85,fr?62:66,fr?100:96,3,2,honey); b.cap(91,87,fr?91:96,fr?97:101,3,2,honey);
+    b.ell(66,75,20,19,honey); b.ell(61,71,16,14,amber); b.ell(57,66,7,3,gold,null,-.4);
+    b.poly([[75,75],[82,80],[75,86],[69,81]],cream);
     b.outline(O); f.blit(b);
-    const h = B(128, 112); h.cap(30, 44, 22, 28, 1.4, 1.4, STR); h.ell(21, 26, 3.4, 3.4, STR); h.cap(42, 42, 44, 26, 1.4, 1.4, STR); h.ell(44, 24, 3.4, 3.4, STR);
-    h.ell(34, 64, 23, 23, YEL); h.rim(YEL, 0, 1, YELD, 4); h.ell(30, 48, 10, 3, YELL, [YEL]);
-    h.ell(24, 60, 8, 10, WHT); h.ell(21, 62, 4.4, 6.5, EYE); h.rect(19, 58, 2, 2, WHT); h.ell(42, 60, 5, 8, WHT, [YEL, YELD, YELL]); h.ell(40, 62, 2.8, 5, EYE);
-    h.cap(12, 46, 30, 52, 2.2, 2.2, STR); h.cap(36, 51, 48, 47, 2, 2, STR);
-    h.ell(38, 76, 5, 3, PNK, [YEL, YELD]); h.cap(18, 76, 28, 79, 1.2, 1.2, STR); h.rect(21, 78, 3, 3, WHT);
-    h.outline(O); f.blit(h);
-    const c = B(128, 112); c.poly([[22, 42], [24, 28], [30, 37], [35, 25], [40, 37], [46, 28], [48, 42]], GLD); c.rim(GLD, 0, 1, GLDD, 2); c.rect(34, 37, 3, 3, RED); c.rect(26, 38, 2, 2, '#7fd6f6'); c.rect(43, 38, 2, 2, '#7fd6f6'); c.rect(25, 32, 1, 3, GLDL, [GLD]); c.outline(O); f.blit(c);
-    return f;
+    const h=B(128,112), y=fr?1:0;
+    h.cap(31,47+y,17,28-y,2,2,plum); h.ell(16,26-y,4,4,plum); h.cap(48,42+y,52,21+y,2,1.8,plum); h.ell(52,19+y,3.5,3.5,plum);
+    h.ell(39,65+y,25,24,amber); h.rim(amber,0,1,honey,4);
+    h.ell(32,71+y,18,13,gold,[amber,honey]); h.ell(19,73+y,5,3,'#ef9979'); 
+    h.poly([[20,46+y],[21,35+y],[29,41+y],[35,29+y],[42,39+y],[50,32+y],[50,45+y]],cream);
+    h.ell(33,41+y,4,4,'#e68877'); h.rect(30,39+y,3,2,'#ffcdab');
+    h.ell(30,62+y,8,10,'#fff7df'); h.ell(27,63+y,4.7,6.8,O); h.rect(25,58+y,2,3,'#ffffff');
+    h.ell(48,62+y,7,9,'#fff7df'); h.ell(45,63+y,4,5.7,O); h.rect(43,59+y,2,2,'#ffffff');
+    h.cap(23,53+y,37,55+y,1.7,1.7,plum); h.cap(44,55+y,53,51+y,1.5,1.5,plum);
+    if(fr){h.ell(36,77+y,7,4,O); h.ell(35,79+y,3.5,1.7,'#ea8b85',[O]);}else{h.cap(31,74,42,77,1.4,1.2,O); h.rect(33,75,5,2,cream,[O]);}
+    h.outline(O); f.blit(h); return f;
   }
+
   function bossBeetle(fr) {
-    const f = B(128, 112), w = B(128, 112);
-    if (fr) { w.ell(72, 24, 22, 12, '#eaf6ff', null, -0.3); w.ell(98, 28, 18, 10, '#ffffff', null, 0.2); } else { w.ell(78, 34, 26, 6, '#eaf6ff'); }
-    w.rim('#eaf6ff', 0, 1, '#b9d8f2', 2); w.outline('#7a9cc0'); f.blit(w);
-    const l = B(128, 112); [56, 76, 96].forEach((x, i) => { const o = fr && i % 2 ? 3 : 0; l.cap(x, 86, x - 4 + o, 100, 2.4, 2, DRK); l.ell(x - 5 + o, 101, 4, 2, DRK); }); l.outline(O); f.blit(l);
-    const s = B(128, 112); s.ell(78, 64, 38, 29, VIO); s.rim(VIO, 0, 1, VIOD, 5); s.rim(VIO, 1, 0, VIOD, 3);
-    s.ell(64, 44, 14, 5, VIOL, [VIO], -0.4); s.ell(84, 40, 5, 2, VIOL, [VIO]);
-    [[62, 62, 6], [84, 56, 7], [98, 72, 5], [74, 78, 4.5], [104, 54, 4]].forEach(q => s.ell(q[0], q[1], q[2], q[2], VIOD, [VIO]));
-    s.cap(52, 40, 58, 90, 0.8, 0.8, VIOD, [VIO, VIOL]); s.outline(O); f.blit(s);
-    const h = B(128, 112); h.poly([[18, 66], [4, 36], [13, 38], [30, 60]], DRK); h.ell(32, 70, 20, 20, DRK); h.rim(DRK, 0, -1, '#5a4874', 2); h.rect(8, 40, 2, 8, '#5a4874', [DRK]);
-    h.ell(24, 66, 8, 10, WHT); h.ell(21, 68, 4.4, 6.5, EYE); h.rect(19, 64, 2, 2, WHT); h.cap(12, 54, 30, 58, 2.2, 2.2, O);
-    h.ell(40, 80, 4.5, 2.6, PNK, [DRK]); h.rect(18, 82, 8, 2, WHT); h.rect(20, 84, 2, 2, WHT);
-    h.outline(O); f.blit(h);
-    const c = B(128, 112); c.poly([[26, 52], [27, 40], [33, 48], [38, 38], [43, 48], [49, 41], [50, 53]], GLD); c.rim(GLD, 0, 1, GLDD, 2); c.rect(37, 47, 3, 3, RED); c.outline(O); f.blit(c);
-    return f;
-  }
-  function bossRobot(fr) {
-    const f = B(128, 112), RB = '#8fa2d6', RBD = '#6a7ab0', RBL = '#c4d2f6', RH = '#c9d0e6', RHD = '#9aa2c0';
-    const k = B(128, 112); if (fr) ring(k, 112, 70, 9, 9, 3.4, GLD); else ring(k, 112, 70, 4, 9, 2.6, GLD); k.rect(98, 68, 10, 4, GLDD); k.outline(O); f.blit(k);
-    const ft = B(128, 112); ft.rect(44, 96, 16, 9, RHD); ft.rect(76, 96, 16, 9, RHD); ft.rect(44, 96, 16, 3, RH); ft.rect(76, 96, 16, 3, RH);
-    ft.poly([[47, 105], [57, 105], [52, fr ? 112 : 109]], '#ffd24a'); ft.poly([[79, 105], [89, 105], [84, fr ? 109 : 112]], '#ffd24a'); ft.outline(O); f.blit(ft);
-    const a = B(128, 112); a.cap(40, 68, 20, 72, 6.5, 6, RHD); a.rim(RHD, 0, -1, RH, 2); a.ell(15, 72.5, 5, 6.5, '#4a4458'); a.ell(14, 72.5, 2.4, 3.6, fr ? '#ff7a66' : '#b32b30'); a.outline(O); f.blit(a);
-    const b = B(128, 112); b.rect(36, 50, 64, 46, RB); b.rect(38, 48, 60, 2, RB); b.rect(38, 96, 60, 2, RB); b.rim(RB, 1, 0, RBD, 6); b.rim(RB, 0, 1, RBD, 4); b.rim(RB, 0, -1, RBL, 2, [RBD]);
-    b.rect(48, 58, 34, 22, '#2e2a40'); b.rect(50, 60, 30, 18, '#3d3858'); b.rect(52, 62, 6, 5, fr ? GLD : GLDD); b.rect(61, 62, 6, 5, fr ? '#62d070' : '#3f9a50'); b.rect(70, 62, 6, 5, fr ? '#ff7a66' : RED); b.rect(52, 71, 24, 2, '#7fd6f6'); b.rect(52, 75, 14, 2, '#7fd6f6');
-    b.ell(42, 88, 2, 2, RBL); b.ell(92, 88, 2, 2, RBL); b.ell(42, 54, 2, 2, RBL);
-    b.outline(O); f.blit(b);
-    const h = B(128, 112); h.cap(66, 12, 66, 4, 1.4, 1.4, RHD); h.ell(66, 3.5, 3.6, 3.6, fr ? '#ff7a66' : RED);
-    h.rect(40, 14, 54, 34, RH); h.rect(42, 12, 50, 2, RH); h.rect(42, 48, 50, 2, RH); h.rim(RH, 1, 0, RHD, 5); h.rim(RH, 0, 1, RHD, 3); h.rect(42, 14, 46, 2, WHT, [RH]);
-    h.rect(36, 26, 5, 10, RHD); h.rect(94, 26, 5, 10, RHD);
-    h.rect(46, 24, 15, 12, '#2e2a40'); h.rect(66, 24, 15, 12, '#2e2a40'); h.rect(48, 26, 11, 8, fr ? '#ff8a76' : RED); h.rect(68, 26, 11, 8, fr ? '#ff8a76' : RED); h.rect(49, 27, 3, 3, WHT); h.rect(69, 27, 3, 3, WHT);
-    h.cap(44, 19, 60, 23, 1.6, 1.6, O); h.cap(82, 19, 67, 23, 1.6, 1.6, O);
-    h.rect(50, 40, 28, 5, '#2e2a40'); for (let i = 0; i < 6; i++) h.rect(52 + i * 4, 41, 3, 3, WHT); h.ell(45, 40, 3, 2, PNK, [RH]); h.ell(84, 40, 3, 2, PNK, [RH, RHD]);
-    h.outline(O); f.blit(h);
-    return f;
-  }
-  function bossSpider(fr) {
-    const f = B(128, 112), l = B(128, 112), d = fr ? 4 : 0;
-    l.cap(64, 0, 64, 30, 0.8, 0.8, '#dfe8f6');
-    [[44, 16 + d, 20, 6 + d, 8, 34 + d], [38, 50, 12, 44 - d, 2, 70 - d], [40, 64, 16, 72 + d, 8, 98], [48, 76, 32, 90 - d, 30, 108],
-     [84, 16 - d, 108, 6 - d, 120, 34 - d], [90, 50, 116, 44 + d, 126, 70 + d], [88, 64, 112, 72 - d, 120, 98], [80, 76, 96, 90 + d, 98, 108]].forEach(q => { l.cap(64, 56, q[2], q[3], 3, 2.4, DRK); l.cap(q[2], q[3], q[4], q[5], 2.4, 1.6, DRK); });
+    const f=B(128,112), l=B(128,112), O='#26363c', jade='#45877d', dark='#305754', pale='#8ac3a3', copper='#cf8955', light='#ffd397', steel='#cedecc';
+    // A flying pan-backed beetle with oven mitts and whisk feelers.
+    l.ell(87,fr?34:44,25,fr?16:6,'#bdeddd',null,-.23);
+    l.ell(105,fr?31:47,16,fr?9:5,'#ecffe6',null,.1);
+    l.cap(89,42,fr?103:119,fr?27:44,1.2,.7,'#73aca4');
+    l.cap(67,84,59,fr?100:94,3.4,2.3,dark); l.cap(96,85,102,fr?95:103,3.4,2.3,dark);
     l.outline(O); f.blit(l);
-    const b = B(128, 112); b.ell(64, 58, 34, 32, VIO); b.rim(VIO, 0, 1, VIOD, 6); b.ell(54, 34, 14, 5, VIOL, [VIO], -0.2);
-    [[86, 44, 4], [44, 84, 3.4], [80, 86, 3]].forEach(q => b.ell(q[0], q[1], q[2], q[2], VIOD, [VIO]));
-    b.ell(48, 58, 10, 12, WHT); b.ell(78, 58, 10, 12, WHT); b.ell(45, 61, 5.4, 7.5, EYE); b.ell(75, 61, 5.4, 7.5, EYE); b.rect(42, 56, 3, 3, WHT); b.rect(72, 56, 3, 3, WHT);
-    b.ell(58, 42, 3, 3, WHT); b.ell(68, 42, 3, 3, WHT); b.rect(57, 42, 2, 2, EYE); b.rect(67, 42, 2, 2, EYE);
-    b.cap(36, 42, 54, 48, 2.4, 2.4, O); b.cap(90, 42, 72, 48, 2.4, 2.4, O);
-    b.poly([[54, 76], [60, 76], [57, 86]], WHT); b.poly([[66, 76], [72, 76], [69, 86]], WHT); b.cap(52, 75, 74, 75, 1, 1, O);
-    b.ell(38, 74, 5, 3, PNK, [VIO, VIOD]); b.ell(88, 74, 5, 3, PNK, [VIO, VIOD]);
-    b.outline(O); f.blit(b); return f;
+    const shell=B(128,112);
+    shell.cap(104,53,121,45,6.3,4.1,dark); shell.cap(107,51,122,43,1.4,1.4,pale);
+    shell.ell(81,68,38,29,dark); shell.ell(79,65,34,24,jade); shell.ell(79,64,28,19,'#6dab8c');
+    shell.ell(77,63,24,16,'#a7c09a'); shell.ell(76,64,21,14,'#668879');
+    shell.cap(61,59,84,54,1.1,1.1,'#a7c09a'); shell.cap(64,70,88,65,1.1,1.1,'#a7c09a');
+    shell.ell(88,60,8,5,copper,null,.3); shell.ell(88,59,5,2,light,[copper],.3);
+    shell.ell(98,74,4,3,steel,null,-.4); shell.ell(94,80,2,2,steel);
+    shell.outline(O); f.blit(shell);
+    const h=B(128,112), y=fr?2:0;
+    h.cap(23,58,10,34-y,2,1.5,dark); h.ell(10,30-y,5,9,steel,null,-.48); h.cap(8,24-y,10,36-y,.8,.8,dark);
+    h.cap(31,51,29,34+y,1.7,1.5,dark); h.ell(29,30+y,3.3,4,steel);
+    h.ell(34,69+y,20,20,jade); h.rim(jade,0,1,dark,4);
+    h.ell(31,51+y,19,10,'#fff0d0'); h.ell(23,41+y,9,8,'#fff0d0'); h.ell(34,37+y,10,10,'#fff0d0'); h.ell(45,42+y,8,7,'#fff0d0');
+    h.cap(19,53+y,45,50+y,1.8,1.8,'#bdbd98');
+    h.ell(24,64+y,7,9,'#fff4d2'); h.ell(21,64+y,4,6,O); h.rect(19,60+y,2,2,'#ffffff');
+    h.ell(40,63+y,6,8,'#fff4d2'); h.ell(38,63+y,3.3,5.3,O);
+    h.cap(18,56+y,29,58+y,1.5,1.6,dark);
+    h.ell(24,77+y,7,4,O); h.rect(20,75+y,7,2,'#ffe0a6',[O]);
+    const my=fr?79:91;
+    h.cap(51,77,40,my,4,4,dark); h.ell(36,my,8,6,copper,null,-.4); h.ell(32,my-3,4,4,light); h.cap(37,my-4,41,my+2,1,1,light);
+    h.outline(O); f.blit(h); return f;
   }
+
+  function bossRobot(fr) {
+    const f=B(128,112), O='#302e50', shell='#60798c', teal='#63b9aa', deep='#3c6872', mint='#a6e9c2', brass='#d69b52', gold='#ffe29b', scarlet='#d57264';
+    // Wind-up music-box wrestler: turning key, sprung limbs, flickering enamel face.
+    const k=B(128,112);
+    k.cap(94,59,110,54,4,2.7,brass);
+    ring(k,113,50,fr?9:5,8,2.5,gold); ring(k,116,61,fr?5:8,6,2.1,brass);
+    k.outline(O); f.blit(k);
+    const l=B(128,112);
+    [[51,fr?97:90,fr?47:42],[82,fr?89:98,fr?90:86]].forEach(([x,y,end],i)=>{
+      for(let t=0;t<5;t++){let a=t/4; l.cap(x-5+a*5,81+t*3,end+6-a*4,81+t*3,1.1,1.1,i?shell:deep);}
+      l.cap(x,y,end,y+4,5,5,scarlet); l.cap(x-3,y-1,end+3,y+2,1.4,1.4,gold);
+    });
+    const ay=fr?49:67;
+    l.cap(49,64,30,ay,6,5,brass); l.ell(29,ay,7,7,deep);
+    l.cap(31,ay,fr?17:22,ay+3,4.4,4,scarlet); l.ell(fr?15:20,ay+3,7,6,scarlet);
+    l.ell(fr?13:17,ay+1,4,2,gold);
+    l.outline(O); f.blit(l);
+    const b=B(128,112);
+    b.poly([[45,54],[87,51],[101,60],[96,84],[82,92],[49,89],[39,81]],deep);
+    b.poly([[48,52],[84,51],[91,57],[88,80],[80,84],[46,81],[40,71],[41,59]],teal);
+    b.poly([[50,58],[78,57],[84,62],[81,75],[50,74],[46,68]],O);
+    b.poly([[50,59],[76,58],[80,62],[78,71],[51,70],[49,67]],deep);
+    for(let i=0;i<5;i++){const h=fr?[5,3,6,2,4][i]:[2,5,3,5,2][i]; b.rect(53+i*5,68-h,2,h,i%2?gold:mint);}
+    b.ell(48,77,2,1.7,gold); b.ell(83,78,2,1.7,gold); b.ell(91,62,2,2,brass);
+    b.outline(O); f.blit(b);
+    const h=B(128,112), y=fr?-1:1;
+    h.cap(69,20+y,fr?76:67,8+y,2.2,1.5,brass); h.ell(fr?76:67,7+y,4,4,scarlet);
+    h.poly([[49,22+y],[72,17+y],[88,25+y],[91,38+y],[83,53+y],[55,54+y],[44,44+y],[42,33+y]],brass);
+    h.poly([[48,23+y],[68,20+y],[83,24+y],[84,36+y],[76,48+y],[51,48+y],[44,39+y],[44,31+y]],gold);
+    h.poly([[48,30+y],[71,28+y],[79,33+y],[77,42+y],[51,44+y],[47,40+y]],O);
+    h.cap(53,35+y,58,37+y,2.3,2.3,mint); h.cap(67,36+y,73,32+y,2.1,1.8,mint);
+    h.rect(52,33+y,2,2,'#ffffff'); h.rect(72,31+y,2,2,'#ffffff');
+    if(fr){h.ell(58,48+y,4,2.5,O); h.rect(56,46+y,3,1,'#fff3db',[O]);}else{h.cap(54,46+y,64,48+y,1.2,1.2,O);}
+    h.ell(87,34+y,6,7,shell); h.ell(87,32+y,3,3,teal);
+    h.outline(O); f.blit(h); return f;
+  }
+
+  function bossSpider(fr) {
+    const f=B(128,112), l=B(128,112), O='#261e3a', ink='#453655', plum='#805476', lilac='#b186aa', ice='#b4e2dc', cream='#ffedc5', thread='#e5cdad';
+    // Cellar sewing-spool spider: eight rocking legs and a mended bobbin shell.
+    const d=fr?1:-1;
+    l.cap(68,3,69,33,1,1,ice);
+    const knees=[[23,26,8,39],[17,43,5,63],[19,71,5,88],[33,86,24,104],[100,25,119,38],[110,44,122,62],[106,71,123,88],[95,87,107,105]];
+    knees.forEach(([x,y,fx,fy],i)=>{
+      const sign=i%2?d:-d, yy=y+sign*5, end=fy+sign*3;
+      l.cap(i<4?53:77,57,x,yy,5.3,4,ink);l.cap(x,yy,fx,end,4,2.8,ink);
+      l.cap(x,yy-1,fx+1,end-1,1.6,1.1,lilac,[ink]); l.ell(x,yy,3.2,3.5,plum);
+      l.cap(fx,end-2,fx+(i<4?4:-4),end-1,2,1.6,thread);
+    });
+    l.outline(O); f.blit(l);
+    const b=B(128,112);
+    b.ell(72,57,31,31,ink); b.ell(71,54,27,26,plum); b.ell(73,51,20,23,'#935a68');
+    b.poly([[65,30],[83,34],[93,51],[85,72],[66,79],[56,62],[59,42]],'#ad777b');
+    for(let i=0;i<6;i++){ const x=61+i*5, y=38+i*6; b.cap(x,y,x+4,y+4,1.25,1.25,thread,['#ad777b']); }
+    b.cap(68,40,84,64,1.2,1.2,'#6b4458',['#ad777b']);
+    b.ell(88,49,4,4,'#e3c99b'); b.ell(87,48,1.4,1.4,O); b.ell(89,51,1.4,1.4,O);
+    b.ell(52,65,23,21,plum); b.rim(plum,0,1,ink,3,['#935a68','#ad777b']);
+    b.ell(42,62,8,9,cream); b.ell(39,62,4,6.2,O); b.rect(37,58,2,2,'#ffffff');
+    b.ell(61,63,7,8,cream); b.ell(58,63,3.8,5.6,O); b.rect(57,59,2,2,'#ffffff');
+    b.ell(48,50,3.5,3.7,ice); b.ell(58,51,2.8,3.2,ice); b.rect(46,49,2,2,O); b.rect(57,50,2,2,O);
+    b.ell(36,69,4.8,2.5,'#eab0a8'); b.ell(65,70,4,2,'#eab0a8');
+    if(fr){b.ell(49,76,8,5.4,O); b.poly([[44,74],[48,74],[46,79]],cream); b.poly([[51,74],[56,74],[54,79]],cream);}
+    else{b.cap(43,76,56,75,1.5,1.5,O); b.rect(47,76,3,2,ice,[O]);}
+    b.outline(O); f.blit(b);return f;
+  }
+
   function bossCrow(fr) {
-    const f = B(128, 112), K = '#3d3760', KD = '#2a2444', KL = '#5a5488';
-    const t = B(128, 112); [[100, 52, 126, 46], [102, 62, 127, 62], [100, 72, 124, 78]].forEach(q => t.cap(q[0], q[1], q[2], q[3], 6, 3.5, KD)); t.outline(O); f.blit(t);
-    const ft = B(128, 112); ft.cap(62, 88, 60, 100, 1.8, 1.8, GLDD); ft.cap(82, 88, 82, 100, 1.8, 1.8, GLDD); ft.cap(54, 102, 66, 102, 2, 2, GLD); ft.cap(76, 102, 88, 102, 2, 2, GLD); ft.outline(O); f.blit(ft);
-    const b = B(128, 112); b.ell(76, 64, 36, 27, K); b.rim(K, 0, 1, KD, 6); b.ell(64, 74, 20, 12, KL, [K, KD]); b.ell(70, 42, 16, 4, KL, [K]); b.outline(O); f.blit(b);
-    const h = B(128, 112); h.poly([[28, 28], [30, 16], [36, 26], [40, 12], [44, 26], [50, 18], [50, 30]], K);
-    h.ell(36, 46, 23, 21, K); h.rim(K, 0, 1, KD, 4); h.ell(30, 32, 10, 3, KL, [K]);
-    h.ell(28, 42, 7.5, 9, WHT); h.ell(25, 44, 4, 6, EYE); h.rect(23, 40, 2, 2, WHT); h.cap(16, 30, 34, 36, 2.2, 2.2, O);
-    h.ell(44, 56, 4.5, 2.6, PNK, [K, KD]);
-    h.outline(O); f.blit(h);
-    const bk = B(128, 112); bk.poly([[1, 52], [20, 43], [20, 57]], GLD); bk.poly([[5, 54], [20, 52], [20, 60]], GLDD); bk.rect(8, 49, 6, 1, GLDL, [GLD]); bk.outline(O); f.blit(bk);
-    const w = B(128, 112); if (fr) w.ell(82, 40, 27, 15, KL, null, -0.45); else w.ell(84, 72, 27, 14, KL, null, 0.3);
-    w.rim(KL, 0, 1, K, 4); for (let i = 0; i < 4; i++) w.cap(70 + i * 9, fr ? 36 - i * 3 : 70 + i * 2, 76 + i * 9, fr ? 46 - i * 3 : 80 + i * 2, 0.7, 0.7, K, [KL]);
-    w.outline(O); f.blit(w); return f;
+    const f=B(128,112), back=B(128,112), O='#272c4b', darkest='#33395a', navy='#465978', sky='#728aa4', butter='#ffd985', gold='#d39959', scarf='#cd7459', sun='#ffac76';
+    // Rooftop aviator: dark feather silhouette, brass goggles, and a flying red scarf.
+    const yy=fr?1:-1;
+    back.poly([[93,58],[116,42+yy*4],[124,47+yy*3],[114,59],[126,60],[121,67],[107,73],[118,79],[117,84],[99,80]],darkest);
+    back.cap(98,67,120,48+yy*3,1,1,navy);
+    back.cap(59,85,55,fr?95:102,3,2,gold); back.cap(82,85,82,fr?102:96,3,2,gold);
+    back.cap(50,fr?94:102,60,fr?96:102,2,1.6,butter); back.cap(77,fr?102:96,88,fr?103:97,2,1.6,butter);
+    back.outline(O); f.blit(back);
+    const b=B(128,112); b.ell(73,65,34,27,navy); b.rim(navy,0,1,darkest,4);
+    b.ell(62,72,17,12,sky,[navy,darkest]); b.cap(57,72,66,70,1,1,'#a4b7b9',[sky]); b.cap(58,77,66,75,1,1,'#a4b7b9',[sky]);
+    const wing=fr ? [[59,57],[74,34],[95,17],[98,25],[109,22],[112,28],[106,47],[91,64],[76,75]]
+                  : [[58,59],[84,57],[103,68],[114,79],[108,81],[113,89],[105,91],[89,84],[78,78]];
+    b.poly(wing,navy); b.poly(fr?[[69,56],[93,30],[105,30],[91,52],[78,64]]:[[66,64],[83,62],[105,76],[101,81],[79,72]],sky);
+    b.cap(75,65,fr?96:100,fr?43:77,1.4,1.2,darkest,[navy,sky]);
+    b.cap(78,68,fr?96:92,fr?50:79,1.1,1.1,darkest,[navy,sky]);
+    // Scarf stays low contrast against pink projectiles.
+    b.cap(43,61,74,62,5,4.2,scarf); b.cap(47,59,65,60,1.4,1.4,sun);
+    b.poly([[61,62],[77,61],[94,fr?47:69],[103,fr?46:72],[99,fr?52:80],[89,fr?56:78],[68,69]],scarf);
+    b.cap(65,65,91,fr?51:73,1.2,1.2,sun,[scarf]);
+    b.outline(O); f.blit(b);
+    const h=B(128,112), y=fr?1:0;
+    h.poly([[24,31+y],[25,19+y],[33,27+y],[40,15+y],[44,24+y],[55,20+y],[52,34+y]],navy);
+    h.ell(37,47+y,23,21,navy); h.rim(navy,0,1,darkest,3);
+    h.poly([[9,50+y],[28,45+y],[28,57+y],[18,59+y],[6,56+y]],gold);
+    h.poly([[9,50+y],[27,46+y],[23,52+y],[12,54+y]],butter);
+    h.cap(10,55+y,25,54+y,1.1,1,O);
+    h.cap(22,37+y,53,33+y,2.7,2.3,darkest);
+    h.ell(31,41+y,11,9,gold,null,-.12); h.ell(30,41+y,8,6.7,O); h.ell(29,40+y,6,4.6,'#83bebf'); h.ell(27,42+y,2.8,3.5,O);
+    h.rect(26,38+y,3,2,'#e8ffe9'); h.ell(49,37+y,7,6,gold); h.ell(48,37+y,4,3.6,'#83bebf');
+    h.rect(35,50+y,4,2,'#a9b7b6'); h.ell(39,56+y,4,2.5,sun); 
+    h.outline(O); f.blit(h); return f;
+  }
+  // Distinct world marks carry through both animation poses without changing collision geometry.
+  function queenRoyal(fr) {
+    const f = bossQueen(fr), cape = B(128,112), a = fr ? 3 : 0;
+    cape.poly([[43,65],[53,61],[88,73+a],[111,81+a],[105,88+a],[91,94+a],[62,87],[43,82]], '#9f4e68');
+    cape.poly([[44,68],[53,63],[85,75+a],[103,85+a],[94,88+a],[63,83]], '#e28b88');
+    cape.cap(52,68,94,86+a,1.2,1.2,GLDL,['#e28b88','#9f4e68']);
+    cape.cap(61,86,91,92+a,.8,.8,'#f5bc6b',['#e28b88','#9f4e68']);
+    cape.ell(52,71,4.1,4.1,GLD); cape.ell(51,70,1.9,1.9,GLDL,[GLD]);
+    cape.outline(INK); f.blit(cape);
+    const jewels = B(128,112);
+    [[29,35],[39,32],[46,36]].forEach(([x,y],i) => {
+      jewels.poly([[x,y-3],[x+2,y],[x,y+3],[x-2,y]], i===1 ? '#a5efda' : GLDL);
+      jewels.rect(x,y-1,1,1,STEELL);
+    });
+    f.blit(jewels); return f;
+  }
+  function beetleChef(fr) {
+    const f = bossBeetle(fr), cap = B(128,112), rim = '#5a526e', milk = '#fff1d0', s = '#d2aeb1', hl = '#fffbec';
+    // Padded toque and striped band read as a kitchen rival at normal game scale.
+    cap.ell(29,34,10,10,milk); cap.ell(40,24,13,12,milk); cap.ell(52,31,11,10,milk);
+    cap.poly([[23,34],[60,32],[54,47],[28,47]],milk); cap.rim(milk,0,1,s,3); cap.rim(milk,0,-1,hl,2,[s]);
+    cap.poly([[26,40],[55,39],[53,45],[29,46]],'#bb585d',[milk,s,hl]);
+    for (let x=30;x<=51;x+=5) cap.cap(x,39,x+2,45,1,1,'#fda983',['#bb585d']);
+    cap.outline(rim); f.blit(cap);
+    const shell = B(128,112);
+    shell.poly([[60,49],[81,44],[98,53],[100,68],[86,78],[67,73],[56,62]], '#534164');
+    shell.poly([[61,51],[81,47],[95,55],[95,67],[86,74],[69,71],[59,62]], '#d591aa');
+    shell.poly([[63,53],[79,50],[93,57],[92,62],[68,62]], '#f4b7b4',['#d591aa']);
+    shell.ell(77,63,6.4,4.7,'#fff0cc'); shell.ell(78,62,3.1,2.9,'#f5bc6b',['#fff0cc']);
+    shell.rect(73,62,2,1,STEELL,['#fff0cc']); shell.rect(81,65,5,1,'#a45479',['#d591aa']);
+    shell.outline(INK); f.blit(shell); return f;
+  }
+  function toasterBoss(fr) {
+    const f = bossRobot(fr), b = B(128,112), edge='#35354d', c='#e78c58', c2='#ba6257', light='#ffcca0', cream='#fff0d2', chrome='#adcbcd';
+    b.poly([[38,53],[43,49],[91,49],[99,53],[99,93],[94,97],[41,97],[37,92]],c);
+    b.rim(c,0,1,c2,4); b.rim(c,1,0,c2,4); b.rim(c,0,-1,light,2,[c2]);
+    b.rect(44,56,47,26,edge); b.rect(46,58,43,22,'#62617d'); b.rect(48,60,39,18,fr ? '#fba56b' : '#a46368');
+    b.poly([[51,75],[51,67],[55,63],[63,63],[67,68],[67,75]],cream);
+    b.poly([[67,75],[67,67],[71,63],[79,63],[83,67],[83,75]],cream);
+    b.rect(54,72,10,2,'#edb177'); b.rect(70,72,10,2,'#edb177');
+    b.ell(54,89,4,4,edge); b.ell(54,88.5,2.8,2.5,chrome); b.rect(53,87,1,2,STEELL,[chrome]);
+    b.ell(76,89,3.4,3.4,edge); b.ell(76,88.5,2.3,2.3,fr ? GLD : GLDD);
+    b.rect(84,87,6,2,cream); b.rect(84,91,6,1,c2);
+    b.outline(edge); f.blit(b);
+    const vents = B(128,112);
+    for (let i=0;i<4;i++) { vents.rect(42+i*11,17,5,2,edge); vents.rect(42+i*11,19,5,1,chrome); }
+    f.blit(vents); return f;
+  }
+  function silkBoss(fr) {
+    const f = bossSpider(fr), b = B(128,112), violet='#a18ac4', shadow='#564777', pearl='#eae7f1';
+    b.poly([[43,29],[57,18],[73,18],[88,29],[77,39],[62,37],[49,38]],shadow);
+    b.cap(44,29,57,20,1,1,violet,[shadow]); b.cap(57,20,74,20,1,1,violet,[shadow]);
+    b.cap(74,20,87,29,1,1,violet,[shadow]); b.poly([[57,24],[65,19],[73,24],[68,34],[60,35]],'#60adae');
+    b.poly([[58,24],[65,21],[70,24],[65,27]],'#a9f1d2');
+    b.rect(61,24,2,2,STEELL); b.outline(INK); f.blit(b);
+    const l = B(128,112), y = fr ? 1 : 0;
+    [[12,66-y],[24,80+y],[39,89],[116,66+y],[104,80-y],[89,89]].forEach(([x,y]) => {
+      l.ell(x,y,2.4,2.4,shadow); l.rect(x-1,y-1,2,1,pearl,[shadow]);
+    });
+    f.blit(l); return f;
+  }
+  function duskCrow(fr) {
+    const f = bossCrow(fr), b = B(128,112);
+    b.poly([[24,24],[28,16],[39,11],[50,12],[58,19],[59,25],[65,27],[59,31],[29,29],[19,28]],'#33445f');
+    b.poly([[28,19],[39,13],[50,14],[54,20],[30,23]],'#526e8c');
+    b.poly([[24,24],[58,22],[61,26],[31,28],[20,27]],'#dab67a');
+    b.ell(41,21,4,3.1,'#ffe5a0'); b.poly(starPts(41,21,3,1.15,4),'#8c5f67');
+    b.outline(INK); f.blit(b);
+    const s = B(128,112), d = fr ? -5 : 5;
+    s.poly([[32,58],[46,58],[59,55],[67,59],[62,63],[75,65+d],[61,73+d],[50,68],[37,69]],'#aa5f6b');
+    s.cap(36,61,59,58,1.2,1.2,'#f2a48c',['#aa5f6b']); s.ell(55,63,4.5,3.2,'#7f4c64');
+    s.outline(INK); f.blit(s); return f;
   }
   // ---- shots, helper, effects
   function mkShots(add) {
@@ -446,77 +613,125 @@
   // cute eye looking left: dark ellipse + highlights
   function eyeL(b, x, y, rx, ry, m) { b.ell(x, y, rx, ry, EYE, m); b.rect(Math.floor(x - rx * 0.5), Math.floor(y - ry * 0.6), rx >= 2.5 ? 2 : 1, rx >= 2.5 ? 2 : 1, WHT, [EYE]); if (rx >= 2.5) b.rect(Math.round(x + rx * 0.1), Math.round(y + ry * 0.35), 1, 1, WHT, [EYE]); }
 
-  // ---------- pilots (heads live in the squirrel's 64x64 space: head centre 42,24, facing right) ----------
-  const PIL = [null,
-    { c: '#b9bccd', d: '#8c8fa8', l: '#e1e3ee', m: '#ffffff', md: '#dddbea' },    // Mimi the mouse
-    { c: '#b06e40', d: '#84492a', l: '#d39562', m: '#f8dfb2', md: '#e2bf8a' },    // Bruno the bear
-    { c: '#ffd84a', d: '#e8a51c', l: '#fff3a8', m: '#fff3a8', md: '#ffd84a' },    // Pips the chick
-    { c: '#fff0d2', d: '#e6cba0', l: '#ffffff', m: '#ffffff', md: '#eadbc6' }];   // Kiki the cat
-  const KOR = '#f2a24e', KORD = '#cf7c30';
-  function goggles() {
-    const g = B(); g.cap(29, 16, 56, 13, 1.3, 1.3, BAGD);
-    g.ell(40.5, 13.5, 4.6, 3.8, BAG); g.ell(51, 12.2, 4, 3.5, BAG); g.rim(BAG, 0, 1, BAGD, 1);
-    g.ell(40.5, 13.5, 3, 2.3, '#bfe8ff'); g.ell(51, 12.2, 2.5, 2, '#bfe8ff'); g.rect(39, 12, 2, 1, WHT, ['#bfe8ff']); g.rect(50, 11, 2, 1, WHT, ['#bfe8ff']);
-    g.outline(O); return g;
-  }
-  function scarfTails(fl) {
-    const n = B(); n.cap(33, 35, 25, 31 - fl * 3, 2, 1.2, RED); n.cap(33, 36, 23, 35 + fl * 2, 2, 1.3, RED); n.ell(33, 35.5, 2.4, 2.4, REDD);
-    n.rim(RED, 0, -1, REDL, 1, [REDD]); n.outline(O); return n;
-  }
-  function pilotHead(k, fl) {
-    if (!k) { const s = crop(squirrel({ eyes: 'open' }), (x, y) => y < 38 && x > 26); s.blit(goggles()); return s; }
-    const q = PIL[k], C = q.c, D = q.d, L = q.l, M = q.m, f = B(), h = B();
-    f.blit(scarfTails(fl || 0));
-    const n = B(); n.cap(33, 36, 52, 36, 2.6, 2.6, RED); n.rim(RED, 0, -1, REDL, 1); n.outline(O); f.blit(n);
-    if (k === 1) {        // mouse: huge round ears
-      h.ell(30, 10, 8.5, 8.5, C); h.ell(53, 8.5, 7.5, 7.5, C); h.ell(30.5, 10.5, 5.6, 5.6, PNK, [C]); h.ell(53, 9, 4.8, 4.8, PNK, [C]);
-      h.ell(42, 24, 14.5, 12.5, C); h.ell(29.5, 29, 3, 3.2, C); h.rim(C, -1, 1, D, 2, [PNK]); h.ell(40, 17, 6, 2.2, L, [C]);
-      h.ell(47, 31, 10.5, 6, M, [C, D]); h.ell(53, 29, 5.5, 4.2, M, [C, D, L]);
-    } else if (k === 2) { // bear: small round ears, big snout
-      h.ell(31, 11, 6, 6, C); h.ell(52, 9.5, 6, 6, C); h.ell(31.5, 11.5, 3.3, 3.3, M, [C]); h.ell(52, 10, 3.3, 3.3, M, [C]);
-      h.ell(42, 24, 15, 13, C); h.rim(C, -1, 1, D, 2, [M]); h.ell(40, 16, 6, 2.2, L, [C]);
-      h.ell(41, 23.5, 4.6, 5.4, L, [C]); h.ell(50.5, 23.5, 3.8, 5.2, L, [C]);
-      h.ell(51, 30, 7.5, 6, M, [C, D, L]); h.rim(M, 0, 1, q.md, 1, [C, D, L]);
-    } else if (k === 3) { // chick: head tuft, no ears
-      h.cap(41, 13, 36, 5, 2.2, 1.2, C); h.cap(43, 12, 43, 3, 2.2, 1.2, C); h.cap(45, 13, 50, 6, 2.2, 1.2, C);
-      h.ell(42, 24, 14.5, 13, C); h.rim(C, -1, 1, D, 2); h.ell(39, 17, 6, 2.4, L, [C]);
-      h.ell(41, 23.5, 4.6, 5.4, L, [C]); h.ell(50.5, 23.5, 3.8, 5.2, L, [C]);
-    } else {              // cat: pointed ears, orange patches
-      h.poly([[28, 19], [29, 2], [41, 12]], C); h.poly([[45, 12], [55, 1], [57, 18]], KOR);
-      h.poly([[31, 13], [31, 6], [36, 11]], PNK); h.poly([[50, 11], [54, 5], [55, 12]], PNK);
-      h.ell(42, 24, 14.5, 12.5, C); h.ell(29.5, 29, 3, 3.2, C);
-      h.ell(51, 15, 7, 5.5, KOR, [C]); h.ell(30, 24, 5, 8, KOR, [C]);
-      h.rim(C, -1, 1, D, 2, [PNK, KOR]); h.rim(KOR, -1, 1, KORD, 2, [PNK, C, D]);
-      h.ell(48, 31, 9, 5, M, [C, D]); h.ell(53, 29.5, 4.5, 3.6, M, [C, D, KOR]);
+  // FLITZ crew: shared warm outlines and expressive faces; design landmarks stay
+  // legible in both the 64px hangar sprite and the open 96px aircraft cockpit.
+  const CREW = [
+    ['#c96936','#8a4030','#f6a65b','#ffe4aa','#dfa268','#de3040','#941f37','#ff7560'],
+    ['#9097ac','#555976','#c7c7d3','#fff2ce','#dcbd9c','#439990','#22645f','#8bd2b7'],
+    ['#96603e','#593628','#d4a272','#ffdfac','#c18861','#4382ad','#275178','#85c9de'],
+    ['#e8ad45','#b76e3b','#ffee91','#fff2c3','#e6bf74','#a65e9f','#753f75','#ee9fd0'],
+    ['#e2b98a','#ab714d','#f7dcb0','#fff1cc','#dfb583','#547cad','#374d79','#96c5ef']
+  ];
+  const CREW_INK='#442535', CREW_EYE='#2e1c2a', CREW_PINK='#ef8c87';
+  function crewFace(k) {
+    const f=B(), [c,d,l,m,md]=CREW[k];
+    // Ears and tufts are drawn before the cheek mass, never over the eyes.
+    if(k===0){
+      f.poly([[29,17],[28,9],[30,3],[36,4],[42,12],[42,19]],c);
+      f.poly([[46,15],[47,7],[52,2],[56,3],[58,7],[56,17]],c);
+      f.ell(34,10.5,2.6,4.3,CREW_PINK,[c],-.32); f.ell(52.6,8.6,2.4,4.2,CREW_PINK,[c],.25);
+      f.rect(30,6,1,4,l,[c]); f.rect(55,5,1,3,l,[c]);
+    } else if(k===1){
+      f.ell(31,10,9,9,c); f.ell(53,8,8,7.5,c);
+      f.ell(31.6,10,6,6,CREW_PINK,[c]); f.ell(53.5,8.6,4.9,5,CREW_PINK,[c]);
+      f.ell(30,7.6,2.6,2.5,'#ffc4a4',[CREW_PINK]); f.rect(52,5,3,2,'#ffc4a4',[CREW_PINK]);
+    } else if(k===2){
+      f.ell(31,11,6.8,6.5,c); f.ell(53,9,6.5,6.4,c);
+      f.ell(31,11,4,3.6,md,[c]); f.ell(53,9.3,3.3,3.3,md,[c]);
+    } else if(k===3){
+      f.poly([[34,14],[35,6],[40,8],[42,2],[46,7],[50,5],[53,15]],c);
+      f.cap(42,5,45,9,.7,.7,l,[c]);
+    } else {
+      f.poly([[26,18],[27,3],[30,2],[42,13],[43,17]],c);
+      f.poly([[45,14],[54,1],[57,2],[60,16]],'#bd7d57');
+      f.poly([[29,13],[29,6],[36,12]],CREW_PINK,[c]);
+      f.poly([[51,10],[55,5],[56,12]],CREW_PINK,['#bd7d57']);
     }
-    // face (same proportions as Flitz)
-    h.ell(41.5, 24, 3.1, 4.3, EYE); h.ell(51, 24, 2.6, 4.1, EYE);
-    h.rect(40, 21, 2, 2, WHT); h.rect(42, 26, 1, 1, WHT); h.rect(50, 21, 2, 2, WHT); h.rect(52, 26, 1, 1, WHT);
-    h.ell(45.5, 31.5, 2.6, 1.5, k === 3 ? '#ffa070' : PNK, '*');
-    if (k === 1) { h.ell(56.5, 27.5, 1.9, 1.5, '#f0708c'); h.rect(52, 31, 1, 1, NOSE); h.rect(53, 32, 2, 1, NOSE); h.rect(55, 31, 1, 1, NOSE); h.rect(53, 33, 2, 2, WHT); }
-    if (k === 2) { h.ell(55, 27, 2.8, 2.1, NOSE); h.rect(54, 26, 1, 1, '#a8645c'); h.rect(54, 30, 1, 2, NOSE); h.rect(51, 32, 3, 1, NOSE); h.rect(55, 32, 2, 1, NOSE); }
-    if (k === 4) { h.ell(55.5, 27.5, 1.7, 1.2, '#f0708c'); h.rect(55, 29, 1, 1, NOSE); h.rect(52, 30, 1, 1, NOSE); h.rect(53, 31, 2, 1, NOSE); h.rect(56, 30, 1, 1, NOSE); }
-    h.outline(O);
-    if (k === 3) { const bk = B(); bk.poly([[53.5, 25.5], [61, 28.5], [53.5, 32]], ORG); bk.poly([[54, 29.5], [61, 28.5], [54, 32]], '#e0701c'); bk.rect(55, 27, 2, 1, '#ffd08a', [ORG]); bk.outline(O); h.blit(bk); }
-    if (k === 1 || k === 4) { h.cap(56, 31, 62, 30, 0.5, 0.5, O); h.cap(56, 32.5, 62, 34, 0.5, 0.5, O); }
-    f.blit(h); f.blit(goggles());
-    return crop(f, (x, y) => y < 39);
+    f.ell(43,22.8,15.7,12.4,c); f.ell(34,26,7.8,7.3,c);
+    f.rim(c,1,1,d,2,[CREW_PINK,md]); f.ell(41,16.5,10,2.8,l,[c]);
+    if(k===0 || k===3) f.poly([[34,13],[39,10],[41,12],[45,10],[47,14]],c);
+    if(k===4){ f.ell(51,15,8,6,'#bd7d57',[c,l]); f.ell(31,22,5.5,5.5,'#bd7d57',[c,l]); f.rect(40,13,2,4,d,[c,l]); f.rect(45,13,2,3,d,[c,l]); }
+    if(k===2){ f.ell(35,18,4.6,1.8,l,[c]); f.ell(52,16.5,3,1.7,l,[c]); }
+    f.ell(41,23.3,5.5,6.9,m,[c,d,l,'#bd7d57']); f.ell(51.2,22.5,4.7,6.5,m,[c,d,l,'#bd7d57']);
+    f.ell(37.8,29.7,9,6.6,m); f.ell(51.8,28.7,8.2,6.7,m);
+    f.rim(m,0,1,md,2,[c,d,l]); f.ell(35.2,28.2,4,2,l,[m]);
+    f.ell(41.1,23,3.6,5.4,CREW_EYE); f.ell(51.3,22.4,3,4.7,CREW_EYE);
+    f.ell(40.8,25.2,2.9,1.6,k===1?'#66749a':'#7b493d',[CREW_EYE]);
+    f.ell(51.3,24.2,2.3,1.5,k===1?'#66749a':'#7b493d',[CREW_EYE]);
+    f.rect(39,19,2,3,WHT,[CREW_EYE]); f.rect(41,25,1,1,'#ffd996');
+    f.rect(50,19,2,2,WHT,[CREW_EYE]); f.rect(52,24,1,1,'#ffd996');
+    f.cap(37,16,40.5,15,.55,.65,d); f.cap(49,15,52,14.5,.55,.6,d);
+    f.ell(36.5,29,2.8,1.55,CREW_PINK,[m,md,l]);
+    if(k===3){
+      f.poly([[50,26],[55,24],[62,28],[56,32],[49,31]],'#db823b');
+      f.poly([[51,26],[55,24],[61,28],[52,28]],'#ffd074');
+      f.cap(51,29,59,28,.6,.6,CREW_INK);
+    } else {
+      f.ell(56.3,26.4,k===2?3.1:2.6,1.8,k===1?'#a45668':CREW_INK);
+      f.rect(55,25,2,1,'#ba7b65');
+      f.poly([[45,28.7],[49,29.9],[53,29.7],[55,28.3],[54.2,32.8],[51,34.4],[47,33.6]],CREW_EYE);
+      f.rect(48,29,4,2,'#fff9dc',[CREW_EYE]); f.rect(51,31,1,1,'#fff9dc',[CREW_EYE]);
+      f.ell(50,33,2.3,.8,'#df7971',[CREW_EYE]);
+    }
+    if(k===1||k===4){ f.cap(56,30,62,29,.55,.55,d); f.cap(56,31.5,62,33,.55,.55,d); f.rect(35,31,1,1,d,[m,md]); }
+    f.outline(CREW_INK); return f;
+  }
+  function crewScarf(k,fl,portraitMode) {
+    const f=B(), [,,,,,sc,sd,sl]=CREW[k], y=portraitMode?1:0;
+    f.poly([[32,32+y],[47,33+y],[55,32+y],[53,39+y],[45,44+y],[38,39+y],[31,38+y]],sc);
+    f.cap(33,36+y,24,32+y-fl*2,2.25,1.4,sc); f.cap(34,37+y,23,40+y+fl,2,1.2,sd);
+    f.ell(32,37+y,3.6,3.4,sc); f.rim(sc,0,1,sd,2); f.rim(sc,0,-1,sl,1,[sd]); f.rect(40,37+y,9,1,sl,[sc]); f.rect(44,40+y,2,1,sl,[sc]);
+    f.outline(CREW_INK); return f;
+  }
+  function pilotHead(k,fl) {
+    const f=B(); f.blit(crewScarf(k,fl||0,false)); f.blit(crewFace(k)); return f;
+  }
+  function crewTail(k, full) {
+    const f=B();
+    if(k===0){
+      const c='#b95e35',d='#80422f',l='#ea944e',tip='#f3b663';
+      if(full){
+        f.cap(28,53,15,46,6,8.6,c); f.cap(15,46,12,31,8.6,9.9,c); f.cap(12,31,17,18,9.9,10.9,c);
+        f.cap(17,18,23,16,10.9,10,c); f.cap(23,16,29,22,10,7,c); f.cap(29,22,26,28,7,4.6,c);
+        f.rim(c,-1,1,d,3); f.cap(16,18,21,15,4.6,5.1,l,[c]); f.cap(21,15,28,21,5.1,4,l,[c]);
+        f.ell(25,24,3.2,5,tip,[c,l],-.25); f.cap(14,23,11,32,1.5,2.2,l,[c]);
+        f.cap(9,39,16,45,2,2.3,d,[c]); f.cap(20,47,24,49,.8,1.2,l,[c]); f.rect(16,11,5,1,tip,[c,l]);
+      } else {
+        f.cap(31,40,24,34,4.9,6.4,c); f.cap(24,34,24,26,6.4,6.2,c); f.cap(24,26,29,23,6.2,5.2,c);
+        f.cap(29,23,31,27,5.2,3.2,c); f.rim(c,-1,1,d,2); f.ell(28,24.3,4.2,3.2,l,[c]); f.ell(31,26,2.3,2.7,tip,[c,l]);
+      }
+    } else if(k===1) {
+      f.cap(32,51,19,57,1.7,1.5,'#b87885');f.cap(19,57,9,54,1.5,1.4,'#b87885');f.cap(9,54,7,47,1.4,1.2,'#e2a2a0'); f.cap(7,47,12,45,1.2,1,'#e2a2a0');
+    } else if(k===3) {
+      f.poly([[31,48],[16,46],[12,36],[20,38],[20,32],[29,38],[34,45]],'#cb8c4a'); f.poly([[29,44],[19,43],[16,38],[23,40],[22,36],[28,39]],'#ffe188');
+    } else if(k===4) {
+      f.cap(31,51,16,49,4,4.4,'#bf8a60'); f.cap(16,49,10,40,4.4,4.2,'#bf8a60'); f.cap(10,40,13,34,4.2,3.6,'#ebb984'); f.rect(9,39,5,2,'#9a6251',['#bf8a60','#ebb984']);
+    }
+    f.outline(CREW_INK); return f;
   }
   function portrait(k) {
-    const f = B();
-    if (!k) { f.blit(squirrel({ eyes: 'open' }), -1, 9); f.blit(goggles(), -1, 9); return f; }
-    const q = PIL[k], bd = B(); bd.ell(31, 62, 16, 13, q.c); bd.rim(q.c, -1, 0, q.d, 2); bd.ell(36, 64, 9, 10, k === 3 ? q.l : q.m, [q.c]);
-    if (k === 4) bd.ell(20, 58, 5, 7, KOR, [q.c, q.d]);
-    bd.outline(O); f.blit(bd);
-    const n = B(); n.cap(21, 47, 16, 43, 2, 1.2, RED); n.cap(21, 48, 15, 52, 2, 1.2, RED); n.ell(21.5, 47.5, 2.4, 2.4, REDD);
-    n.cap(24, 47.5, 43, 47.5, 2.6, 2.6, RED); n.poly([[27, 48], [45, 48], [38, 58]], RED);
-    n.rim(RED, 0, -1, REDL, 1, [REDD]); n.rim(RED, -1, 1, REDD, 1, [REDL]); n.rect(35, 51, 1, 1, REDL); n.rect(38, 52, 1, 1, REDL); n.rect(36, 54, 1, 1, REDL);
-    n.outline(O); f.blit(n);
-    const src = pilotHead(k, 0), hi = B();   // head only: drop the cockpit scarf pieces
-    for (let y = 0; y < 34; y++) for (let x = 0; x < 64; x++) { const v = src.d[y * 64 + x]; if (v && !(y > 27 && x < 29)) hi.d[y * 64 + x] = v; }
-    for (let y = 34; y < 39; y++) for (let x = 29; x < 64; x++) { const v = src.d[y * 64 + x]; if (v && v !== id(RED) && v !== id(REDL) && v !== id(REDD)) hi.d[y * 64 + x] = v; }
-    f.blit(hi, -9, 9);
-    return f;
+    const f=B(), [c,d,l,m,md]=CREW[k], body=B(), paws=B(), gear=B();
+    f.blit(crewTail(k,true));
+    body.ell(38,48,13.8,12.3,c); body.ell(31,53,9,6,c); body.rim(c,0,1,d,2); body.rim(c,-1,0,d,2);
+    body.ell(43,48,8,9.5,m,[c,d]); body.rim(m,0,1,md,2,[c,d]); body.ell(36,42,5,2,l,[c]); body.outline(CREW_INK); f.blit(body);
+    const brown = k===0?'#884631':d, light=k===0?'#c17a50':c;
+    paws.ell(33,56,6.1,5.3,brown); paws.ell(46,56,6.2,5.1,brown);
+    paws.ell(35,56,3.9,2.3,light,[brown]); paws.ell(48,55.7,3.9,2.3,light,[brown]);
+    paws.rect(34,58,1,2,CREW_INK,[brown,light]); paws.rect(37,57,1,2,CREW_INK,[brown,light]);
+    paws.rect(47,58,1,2,CREW_INK,[brown,light]); paws.rect(50,57,1,2,CREW_INK,[brown,light]);
+    paws.outline(CREW_INK); f.blit(paws);
+    if(k===0 || k===1 || k===2){
+      const g=k===0?'#815039':k===1?'#854e57':'#586677', g2=k===0?'#ba7750':k===1?'#c98582':'#8eacaf';
+      gear.cap(48,37,31,51,1.7,1.5,g);
+      gear.poly([[24,48],[34,47],[38,51],[36,58],[26,59],[23,54]],g); gear.poly([[24,49],[35,48],[37,52],[25,54]],g2);
+      gear.rect(29,51,4,3,'#e7ab65'); gear.rect(30,52,2,1,g); gear.rect(26,56,6,1,g2,[g]); gear.outline(CREW_INK); f.blit(gear);
+    } else if(k===3) {
+      gear.ell(27,49,4.4,5.1,'#d3845c'); gear.ell(27,47,3,2,'#f5d693'); gear.outline(CREW_INK); f.blit(gear);
+    } else {
+      gear.cap(34,44,48,47,1,1,'#64567b'); gear.ell(43,50,3.2,3.5,'#d79655'); gear.ell(43,49,1.1,1.2,'#ffe3a3'); gear.outline(CREW_INK); f.blit(gear);
+    }
+    const arm=B(); arm.cap(46,42,50,48,2.9,3.4,c); arm.ell(51,50,4.1,3.4,brown); arm.ell(52,49,2.9,1.7,light,[brown]); arm.outline(CREW_INK); f.blit(arm);
+    f.blit(crewScarf(k,0,true),-4,2); f.blit(crewFace(k),-4,2); return f;
   }
 
   // ---------- 10 new enemies, all facing LEFT ----------
@@ -622,17 +837,27 @@
     const c = B(64, 28); c.poly([[2, 14], [15, 4], [15, 24]], RED); c.rim(RED, 0, 1, REDD, 3); c.rim(RED, 0, -1, REDL, 1, [REDD]); c.rect(13, 5, 2, 18, GLD, [RED, REDD, REDL]); c.outline(O); f.blit(c);
     return f;
   }
-  function dandy(fr) {  // 52x52, body centre 26,24
-    const f = B(52, 52), W2 = '#f6fafc', WS = '#cddbe6';
-    const st = B(52, 52); st.cap(26, 40, 27 + (fr ? -1 : 1), 50, 1.5, 1.2, FG); st.ell(30, 46, 3, 1.4, FG, null, fr ? 0.4 : -0.4); st.rim(FG, 1, 0, FGD, 1); st.outline(O); f.blit(st);
-    const b = B(52, 52), n = 14, r0 = fr ? 0.224 : 0;
-    b.ell(26, 24, 16.5, 16.5, W2);
-    for (let i = 0; i < n; i++) { const a = r0 + i * Math.PI * 2 / n; b.ell(26 + Math.cos(a) * 17.5, 24 + Math.sin(a) * 17.5, 3.6, 3.6, W2); }
-    b.rim(W2, 0, 1, WS, 2); b.rim(W2, 1, 0, WS, 1);
-    for (let i = 0; i < n; i++) { const a = r0 + i * Math.PI * 2 / n; b.cap(26 + Math.cos(a) * 11, 24 + Math.sin(a) * 11, 26 + Math.cos(a) * 16.5, 24 + Math.sin(a) * 16.5, 0.5, 0.5, WS, [W2]); b.rect(Math.round(26 + Math.cos(a) * 18 - 0.5), Math.round(24 + Math.sin(a) * 18 - 0.5), 1, 1, WHT, [W2, WS]); }
-    b.ell(25, 25, 10, 9.5, '#fff6dc'); b.rim('#fff6dc', 0, 1, '#f0dcae', 1, [W2, WS]);
-    eyeL(b, 19.5, 24, 2.2, 3.4); eyeL(b, 27, 24, 2.9, 3.9);
-    b.ell(31.5, 29.5, 2.2, 1.3, PNK, ['#fff6dc', '#f0dcae']); b.rect(21, 29, 1, 1, NOSE); b.rect(22, 30, 2, 1, NOSE); b.rect(24, 29, 1, 1, NOSE);
+  function dandy(fr) {  // 52x52: airy seed parachutes, not a solid flower head
+    const f = B(52,52), silk = '#faf5e4', shade = '#adbacf', rim = '#645d80';
+    const stem = B(52,52);
+    stem.cap(26,29,24+(fr ? 2 : 0),42,2,1.4,FG);
+    stem.cap(24+(fr ? 2 : 0),42,28-(fr ? 2 : 0),50,1.4,.9,FGD);
+    stem.poly([[25,40],[33,36],[36,36],[32,42],[26,44]],FG);
+    stem.cap(27,42,33,38,.55,.55,'#b4dd7c',[FG]); stem.outline(O); f.blit(stem);
+    const crown = B(52,52);
+    for (let i=0;i<13;i++) {
+      const a = -.1+(i+(fr ? .32 : 0))*Math.PI*2/13, x=26+Math.cos(a)*17.5, y=23+Math.sin(a)*16.8;
+      const ax = -Math.sin(a), ay=Math.cos(a);
+      crown.cap(26,23,x,y,.5,.6,shade);
+      crown.cap(x-ax*3.2,y-ay*3.2,x+ax*3.2,y+ay*3.2,.65,.65,silk);
+      crown.rect(x+Math.cos(a)*1.8,y+Math.sin(a)*1.8,1,1,WHT);
+    }
+    crown.outline(rim); f.blit(crown);
+    const b = B(52,52);
+    b.ell(26,24,10.5,9.8,'#d7b77d'); b.rim('#d7b77d',0,1,'#9a755d',2);
+    b.ell(26,23.5,8.2,7.5,'#ffedba',['#d7b77d']);
+    eyeL(b,21.5,23.5,2.1,3); eyeL(b,28.5,23.5,2.6,3.6);
+    b.ell(31.5,28.2,1.8,1,PNK,['#ffedba','#d7b77d']); b.rect(23,29,3,1,NOSE);
     b.outline(O); f.blit(b); return f;
   }
   const BT = '#8058b8', BTD = '#563a86', BTL = '#aa8cdc', BW = '#b898e8', BWD = '#8c6ac6';
@@ -725,7 +950,7 @@
       b.ell(17, 16.5, 2.5, 3, EYE, [FUR, FURD]); b.rect(17, 14, 2, 2, WHT, [EYE]); b.ell(12, 19, 1.6, 1, PNK, [FUR, FURD]);
       b.outline(O); f.blit(b); add('drone' + k, f);
     }
-    const src = plane(PLANECOL[1], true, 0), g = B(96, 72), oi = id(O);
+    const src = plane(PLANECOL[1], true, 0, 1), g = B(96, 72), oi = id(INK);
     for (let i = 0; i < src.d.length; i++) { const v = src.d[i]; if (!v) continue; const s = cols[v], lum = (parseInt(s.substr(1, 2), 16) * 0.3 + parseInt(s.substr(3, 2), 16) * 0.59 + parseInt(s.substr(5, 2), 16) * 0.11) / 255; g.d[i] = id(v === oi || lum < 0.3 ? '#7fb0e8' : lum > 0.8 ? '#f4fbff' : lum > 0.55 ? '#d6ecff' : '#b4d6fa'); }
     add('ghostplane', g);
     f = B(96, 96);
@@ -780,7 +1005,11 @@
     reshield: ['p', b => { ring(b, 15, 16, 10, 10, 2.4, WHT); crop(b, (x, y) => !(x >= 15 && y < 12)); b.poly([[14, 2], [21, 7.5], [14, 12]], WHT); b.ell(15, 16, 4, 4, '#bfe8ff'); b.rect(13, 14, 2, 1, WHT); }],
     freeze: ['i', b => { for (let i = 0; i < 3; i++) { const a = Math.PI / 2 + i * Math.PI / 3, cs = Math.cos(a), sn = Math.sin(a); b.cap(15 - cs * 11, 15 - sn * 11, 15 + cs * 11, 15 + sn * 11, 1.3, 1.3, WHT); [-1, 1].forEach(s => { const x = 15 + cs * 7 * s, y = 15 + sn * 7 * s; b.cap(x, y, x + (cs * 0.5 - sn * 0.87) * 3.6 * s, y + (sn * 0.5 + cs * 0.87) * 3.6 * s, 0.9, 0.9, WHT); b.cap(x, y, x + (cs * 0.5 + sn * 0.87) * 3.6 * s, y + (sn * 0.5 - cs * 0.87) * 3.6 * s, 0.9, 0.9, WHT); }); } b.ell(15, 15, 2.2, 2.2, '#bff0ff'); }],
     fury: ['i', b => { b.cap(5, 8, 13, 12.5, 1.7, 1.7, WHT); b.cap(25, 8, 17, 12.5, 1.7, 1.7, WHT); b.ell(9.5, 18, 3.6, 4, WHT); b.ell(20.5, 18, 3.6, 4, WHT); b.rect(10, 17, 2, 3, EYE); b.rect(19, 17, 2, 3, EYE); b.cap(12, 25.5, 18, 25.5, 1, 1, WHT); }],
-    clone: ['i', b => { b.poly([[4, 4], [21, 10.5], [4, 17], [8, 10.5]], '#fff0bc'); b.poly([[9, 13], [27, 19.5], [9, 26], [13, 19.5]], WHT); }],
+    clone: ['i', b => {
+      const draw = (x,y,c,d) => { b.poly([[x,y],[x+5,y],[x+8,y+3],[x+15,y+3],[x+18,y+6],[x+14,y+8],[x+4,y+8],[x+1,y+5]],c); b.poly([[x+7,y+2],[x+12,y+2],[x+10,y+6],[x+6,y+6]],d); b.rect(x+16,y+2,1,8,c); };
+      draw(3,6,'#a3dce5','#537ca4'); draw(9,16,WHT,'#eebf72');
+      b.rect(4,18,3,1,'#a3dce5'); b.rect(3,21,5,1,'#a3dce5');
+    }],
     picnic: ['i', (b, c) => { ring(b, 15, 14, 8.5, 9, 2, WHT); crop(b, (x, y) => y < 14); b.poly([[4, 14], [26, 14], [23.5, 26], [6.5, 26]], WHT); b.rect(5, 13, 20, 3, '#ff8a76'); [9, 13, 17, 21].forEach(x => b.rect(x, 13, 2, 3, WHT)); b.rect(7, 20, 16, 1, c[2]); [10, 15, 20].forEach(x => b.rect(x, 17, 1, 8, c[2])); }],
     goldrush: ['i', (b, c) => { [22, 17, 12].forEach(y => { b.ell(13, y + 2, 9, 3.4, '#fff0bc'); b.ell(13, y, 9, 3.4, WHT); b.ell(13, y, 5, 1.4, c[1], [WHT]); }); spk(b, 24, 7, 4.6, WHT); }]
   });
@@ -806,7 +1035,9 @@
   // plane signature skills: badge in the plane's own colour
   const SKILLS = [
     b => { [[9, 9], [20, 12], [12, 21]].forEach(q => { b.ell(q[0], q[1] + 2, 3.6, 4.2, '#ffd9a0'); b.ell(q[0], q[1] - 1.5, 4.4, 2.2, WHT); }); b.rect(22, 20, 4, 2, WHT); b.rect(20, 24, 6, 2, WHT); b.rect(3, 15, 3, 2, WHT); },
-    b => { ring(b, 15, 15, 11.5, 11.5, 2.4, WHT); b.ell(10, 10, 2.6, 1.6, WHT, null, -0.7); b.cap(10, 16, 19, 16, 2.6, 2.2, '#ffe680'); b.poly([[9, 11], [12, 11], [14, 15], [10, 15]], '#ffe680'); b.rect(12, 18, 6, 2, WHT); },
+    b => { ring(b,15,15,11.2,11.2,1.9,'#8be8f0'); ring(b,15,15,9.8,9.8,.9,WHT); b.ell(10,10,2.4,1.3,WHT,null,-.7);
+      b.poly([[15,8],[21,10],[20,17],[15,22],[10,17],[9,10]],'#fff1ba'); b.poly([[15,11],[18,12],[18,16],[15,19],[12,16],[12,12]],'#4388ac');
+      b.rect(24,6,2,2,WHT); b.rect(4,22,2,2,'#a9efdc'); },
     b => { clover(b, 17, 12, '#c8ffb0'); b.rect(2, 9, 6, 2, WHT); b.rect(4, 14, 5, 2, WHT); b.rect(2, 19, 7, 2, WHT); },
     b => { b.poly([[3, 25], [14, 11], [19, 16]], '#fff0bc'); b.poly(starPts(19, 11, 8.5, 3.8, 5), WHT); b.rect(5, 12, 2, 2, WHT); b.rect(10, 24, 2, 2, WHT); },
     b => { b.rect(9, 8, 19, 4, WHT); b.rect(9, 13, 19, 4, '#ffe680'); b.rect(9, 18, 19, 4, '#7fe6ff'); b.poly(starPts(8, 15, 7, 3.2, 6, 0), WHT); }
@@ -822,8 +1053,22 @@
     f.outline(O); return f;
   }
 
+  // Keep species palettes distinct but give the opposing cast the same warm contour
+  // and cream-lit faces as the new crew. This wrapper is never used on projectiles.
+  function foeStyle(f) {
+    const oldBrown=id(O), oldInk=id(INK), oldEye=id(EYE), oldWhite=id(WHT);
+    const eyeCream=id('#fff2d4');
+    for (let i=0; i<f.d.length; i++) {
+      const px=f.d[i];
+      if (px===oldBrown || px===oldInk) f.d[i]=id(CREW_INK);
+      else if (px===oldEye) f.d[i]=id(CREW_EYE);
+      else if (px===oldWhite) f.d[i]=eyeCream;
+    }
+    return f;
+  }
+
   // ---------- atlas ----------
-  const canvas = document.createElement('canvas'); canvas.width = 2048; canvas.height = 1024;
+  const canvas = document.createElement('canvas'); canvas.width = 2048; canvas.height = window.CREW_ART?.cockpitBuf ? 2048 : 1024;
   const ctx = canvas.getContext('2d'), frames = {};
   let cx = 1, cy = 1, rowH = 0;
   function add(name, buf) {
@@ -834,13 +1079,14 @@
     cx += buf.w + 1; rowH = Math.max(rowH, buf.h);
   }
   // planes: pl_<plane>_<pilot>_<prop>; plane<k>_<prop> stays as an alias of pilot 0
-  PLANECOL.forEach((pc, k) => { for (let pi = 0; pi < 5; pi++) for (let pr = 0; pr < 2; pr++) { add('pl_' + k + '_' + pi + '_' + pr, plane(pc, !pr, pi)); if (!pi) frames['plane' + k + '_' + pr] = frames['pl_' + k + '_0_' + pr]; } });
-  [['bossQ', bossQueen], ['bossB', bossBeetle], ['bossR', bossRobot], ['bossS', bossSpider], ['bossC', bossCrow]].forEach(q => { add(q[0] + '0', q[1](0)); add(q[0] + '1', q[1](1)); });
-  add('wasp0', bee(0)); add('wasp1', bee(1));
-  for (let i = 0; i < 2; i++) add('hog' + i, hog(i * Math.PI)); add('beetle0', beetle(0));
-  add('hogc0', hogCloud(0)); add('hogc1', hogCloud(Math.PI));
-  add('carrier0', carrier(0)); add('carrier1', carrier(1));
-  add('pplane', paperPlane()); add('spider0', spiderSmall(0)); add('spider1', spiderSmall(1));
+  PLANECOL.forEach((pc, k) => { for (let pi = 0; pi < 5; pi++) for (let pr = 0; pr < 2; pr++) { add('pl_' + k + '_' + pi + '_' + pr, plane(pc, !pr, pi, k)); if (!pi) frames['plane' + k + '_' + pr] = frames['pl_' + k + '_0_' + pr]; } });
+  [['bossQ', queenRoyal], ['bossB', beetleChef], ['bossR', toasterBoss], ['bossS', silkBoss], ['bossC', duskCrow]].forEach(q => { add(q[0] + '0', foeStyle(q[1](0))); add(q[0] + '1', foeStyle(q[1](1))); });
+  add('wasp0', foeStyle(bee(0))); add('wasp1', foeStyle(bee(1)));
+  for (let i = 0; i < 2; i++) add('hog' + i, foeStyle(hog(i * Math.PI)));
+  add('beetle0', foeStyle(beetle(0)));
+  add('hogc0', foeStyle(hogCloud(0))); add('hogc1', foeStyle(hogCloud(Math.PI)));
+  add('carrier0', foeStyle(carrier(0))); add('carrier1', foeStyle(carrier(1)));
+  add('pplane', foeStyle(paperPlane())); add('spider0', foeStyle(spiderSmall(0))); add('spider1', foeStyle(spiderSmall(1)));
   add('cloud', cloudBuf(96, 40, 0)); add('cloud2', cloudBuf(64, 30, 2));
   add('acorn', acorn(false)); add('gold', acorn(true)); add('gold_e', goldGhost());
   add('heart', heart(false)); add('heart_e', heart(true)); add('nut', nut());
@@ -850,12 +1096,19 @@
   SKILLS.forEach((d, k) => add('skill' + k, badge([PLANECOL[k][0], PLANECOL[k][1], PLANECOL[k][2]], d)));
   add('lock', lockIcon()); add('star1', starIcon(true)); add('star0', starIcon(false));
   for (let k = 0; k < 5; k++) add('pilot' + k, portrait(k));
-  [['moth', moth], ['mosq', mosq], ['snail', snail], ['frog', frog], ['ufo', ufo], ['firework', firework], ['dandy', dandy], ['bat', bat], ['storm', storm], ['armor', armor]].forEach(q => { add(q[0] + '0', q[1](0)); add(q[0] + '1', q[1](1)); });
+  [['moth', moth], ['mosq', mosq], ['snail', snail], ['frog', frog], ['ufo', ufo], ['firework', firework], ['dandy', dandy], ['bat', bat], ['storm', storm], ['armor', armor]].forEach(q => { add(q[0] + '0', foeStyle(q[1](0))); add(q[0] + '1', foeStyle(q[1](1))); });
   mkExtra(add);
   const dust = B(10, 10); dust.ell(5, 5, 4, 4, '#fff6e4'); dust.ell(6, 6, 2, 2, '#ead9bc', ['#fff6e4']); add('dust', dust);
   const spark = B(11, 11); spark.poly([[5.5, 0], [7, 4], [11, 5.5], [7, 7], [5.5, 11], [4, 7], [0, 5.5], [4, 4]], GLD); spark.ell(5.5, 5.5, 2, 2, WHT, [GLD]); add('spark', spark);
   const puff = B(14, 14); puff.ell(7, 7, 6, 6, WHT); puff.ell(8.5, 8.5, 3, 3, '#d6e6f6', [WHT]); add('puff', puff);
   const shard = B(6, 6); shard.rect(0, 0, 6, 6, FUR); shard.rect(0, 0, 4, 3, FURL); shard.rect(3, 4, 3, 2, FURD); add('shard', shard);
+
+  // Additional cockpit poses share the production atlas with the propeller frames.
+  if (window.CREW_ART?.cockpitBuf) PLANECOL.forEach((pc, k) => {
+    for (let pi = 0; pi < 5; pi++) for (let pose = 1; pose <= 2; pose++) for (let pr = 0; pr < 2; pr++) {
+      add('pl_' + k + '_' + pi + '_pose' + pose + '_' + pr, plane(pc, !pr, pi, k, pose));
+    }
+  });
 
   function icon(name, scale) {
     const f = frames[name], c = document.createElement('canvas');

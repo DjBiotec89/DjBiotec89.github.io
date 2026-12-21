@@ -7,7 +7,7 @@
   const $ = id => document.getElementById(id);
   const sfx = (n, a) => { try { if (window.SND) window.SND.sfx(n, a); } catch (e) {} };
   const sndInit = () => { try { if (window.SND) window.SND.init(); } catch (e) {} };
-  const ic = n => F.icon(n);
+  const ic = n => window.CREW_ART && typeof n === 'string' && /^pilot[0-4]$/.test(n) ? window.CREW_ART.frame(Number(n.slice(-1)), 0, 1) : F.icon(n);
   const img = (n, cls) => '<img src="' + ic(n) + '" alt=""' + (cls ? ' class="' + cls + '"' : '') + '>';
   const reduced = () => { try { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } };
   const lowFx = () => S.fx === false || reduced();
@@ -121,9 +121,33 @@
   }
 
   // ---------------------------------------------------------------- home
+  const crew = window.CREW_ART;
+  const crewFace = (p, cls) => crew
+    ? '<img class="' + (cls || 'pilotFig') + '" data-crew="' + p + '" data-frame="0" src="' + crew.frame(p, 0, 1) + '" alt="">'
+    : img('pilot' + p, cls);
+  const crewDisplay = (k, p) => '<span class="crewDisplay">' + crewFace(p, 'pilotFig') + img(planeFrame(k, p), 'pl') + '</span>';
+
+  // Step through drawn poses, not CSS transforms. Skip hidden pages and honour motion preferences.
+  if (crew) {
+    const cycle = crew.timing.reduce((sum, ms) => sum + ms, 0);
+    const t0 = performance.now();
+    setInterval(() => {
+      if (document.hidden || F.state() !== 'menu' || (tab !== 'home' && tab !== 'hangar')) return;
+      const still = lowFx();
+      $('scr-' + tab).querySelectorAll('[data-crew]').forEach(el => {
+        const id = Number(el.dataset.crew);
+        let phase = 0;
+        if (!still) {
+          let t = (performance.now() - t0 + id * 96) % cycle;
+          while (phase < crew.timing.length - 1 && t >= crew.timing[phase]) t -= crew.timing[phase++];
+        }
+        if (String(phase) !== el.dataset.frame) { el.src = crew.frame(id, phase, 1); el.dataset.frame = String(phase); }
+      });
+    }, 65);
+  }
   function renderHome() {
     const k = curPlane(), p = curPilot(), PL = C.PLANES[k], PI = C.PILOTS[p], i = nextStage(), st = C.STAGES[i], all = clears() >= C.STAGES.length;
-    $('hero').innerHTML = img(planeFrame(k, p), 'pl') + '<b>' + PI.name + ' · ' + PL.name + '</b><span class="skc">' + img(PL.skill.icon) + '<span>Spezial: ' + PL.skill.name + '</span></span><span class="tx">Antippen: Pilot und Flugzeug wechseln</span>';
+    $('hero').innerHTML = crewDisplay(k, p) + '<b>' + PI.name + ' · ' + PL.name + '</b><span class="skc">' + img(PL.skill.icon) + '<span>Spezial: ' + PL.skill.name + '</span></span><span class="tx">Antippen: Pilot und Flugzeug wechseln</span>';
     $('playTxt').textContent = all ? 'Nochmal fliegen' : clears() || (S.stats.runs | 0) ? 'Weiterfliegen' : 'Losfliegen';
     $('playSub').textContent = st.code + ' ' + st.name;
     $('goal').innerHTML = goalHtml(goalData(F.next()), 0, '');
@@ -150,10 +174,10 @@
     });
     $('stages').innerHTML = h;
   }
-  let sheetStage = -1, sheetT = 0;
-  function openSheet(i) {
+  let sheetStage = -1, sheetT = 0, sheetInvoker = null;
+  function openSheet(i, invoker) {
     const st = C.STAGES[i], rec = S.stages[i], W = C.WORLDS[st.world], stars = rec ? rec.stars | 0 : 0;
-    sheetStage = i; sheetT = Date.now();
+    sheetStage = i; sheetT = Date.now(); sheetInvoker = invoker || null;
     $('sheetTitle').textContent = st.code + ' ' + st.name;
     let h = '<span class="tx">' + W.name + (st.boss ? ' · Endgegner-Stufe' : '') + '</span>';
     if (st.boss) h += img(C.BOSSES[st.boss].f + '0', 'bossimg');
@@ -163,14 +187,18 @@
     if (!(rec && rec.done)) h += '<span>' + (st.boss ? 'Erster Sieg' : 'Erstes Mal') + '</span><b>+' + st.first + ' Eicheln</b>';
     if (stars < 3) h += '<span>Alle 3 Goldeicheln</span><b>+' + st.star3 + ' Eicheln</b>';
     $('sheetBody').innerHTML = h + '</div>';
-    $('sheet').classList.add('on'); sfx('ui');
+    $('sheet').classList.add('on'); $('sheetGo').focus({preventScroll:true}); sfx('ui');
   }
-  function closeSheet() { sheetStage = -1; $('sheet').classList.remove('on'); }
+  function closeSheet(restoreFocus = true) {
+    sheetStage = -1; $('sheet').classList.remove('on');
+    if (restoreFocus && sheetInvoker && sheetInvoker.isConnected) sheetInvoker.focus({preventScroll:true});
+    sheetInvoker = null;
+  }
 
   // ---------------------------------------------------------------- hangar
   function renderHangar() {
     const k = curPlane(), p = curPilot(), PL = C.PLANES[k], PI = C.PILOTS[p], ts = F.totalStars();
-    $('hprev').innerHTML = '<div class="plate">' + img(planeFrame(k, p), 'pl') + '</div><b class="nm">' + PI.name + ' · ' + PL.name + '</b>' +
+    $('hprev').innerHTML = '<div class="plate">' + crewDisplay(k, p) + '</div><b class="nm">' + PI.name + ' · ' + PL.name + '</b>' +
       '<span class="tx">' + PI.animal + ': ' + PI.desc + '</span><span class="tx">' + PL.name + ': ' + PL.desc + '</span>' +
       '<span class="skc"><span>' + img(PL.skill.icon) + 'Spezial: ' + PL.skill.name + '</span><span class="tx">' + PL.skill.desc + '</span></span>';
     $('planeInfo').textContent = C.PLANES.filter(q => F.planeOpen(q.id)).length + '/5 · ' + ts + ' Goldeicheln';
@@ -185,7 +213,7 @@
     }).join('');
     $('pilots').innerHTML = C.PILOTS.map(q => {
       const own = !!S.pilots[q.id], sel = q.id === p, can = S.acorns >= q.cost;
-      return '<div class="card pcd pilot' + (sel ? ' sel' : '') + '" data-k="' + q.id + '">' + img('pilot' + q.id) +
+      return '<div class="card pcd pilot' + (sel ? ' sel' : '') + '" data-k="' + q.id + '">' + crewFace(q.id, 'crewCard') +
         '<div class="inf"><b>' + q.name + '</b><span class="gold">' + q.animal + '</span><span class="tx">' + q.desc + '</span></div>' +
         '<div class="ft">' + (own ? (sel ? '<span class="tag g">Gewählt</span>' : '<button type="button" class="btn ghost act">Wählen</button>')
           : (can ? '' : '<span class="tx">Noch ' + (q.cost - S.acorns) + '</span><span class="bar"><i style="width:' + pct(S.acorns, q.cost) + '%"></i></span>') +
@@ -270,8 +298,14 @@
   }
 
   // ---------------------------------------------------------------- result / fail screens
-  const TIPS = ['Tipp: Jede Eichel bleibt dir. In der Werkstatt wirst du dauerhaft stärker.', 'Tipp: Hebe die Spezialfähigkeit für dichte Kugelwände auf.', 'Tipp: Kombos bringen mehr Eicheln und Erfahrung.',
-    'Tipp: Bleib bei einer Waffe. Jede Stufe macht sie deutlich stärker.', 'Tipp: Ballon-Träger lassen Kapseln fallen. Hol sie dir!', 'Tipp: Ein anderes Flugzeug bringt eine ganz andere Spezialfähigkeit mit.'];
+  function crashTip(res) {
+    if (res.phase === 'boss') return 'Im Bosskampf: Weiche zuerst aus. Die Spezialfähigkeit hilft, wenn dir Geschosse den Weg abschneiden.';
+    if (res.phase === 'finale') return 'Du hast das Finale erreicht. Hebe eine Spezialladung für die letzte Welle auf.';
+    if (res.stage === 0 && res.time < 18) return 'Kurze Bewegungen reichen. Flitz schiesst von selbst; du kannst dich aufs Ausweichen konzentrieren.';
+    if (res.skillUses === 0) return 'Leuchtet der Spezialknopf? Mit X, Leertaste oder einem Tipp setzt du die Spezialfähigkeit ein.';
+    if (res.level < 4) return 'Verbessere beim Level-up deine aktive Waffe. So bleiben dir mehr Wege zwischen den Gegnern frei.';
+    return 'Deine Eicheln bleiben dir. In der Werkstatt verbessern Rumpf und Wumms deinen nächsten Flug.';
+  }
   let resTimers = [], resSkip = null;
   function clearRes() { resTimers.forEach(clearTimeout); resTimers = []; resSkip = null; }
   function renderResult(res) {
@@ -289,7 +323,11 @@
     h += '</ul><div class="rTotal rv"><span>' + (win ? 'Beute' : 'Behalten') + '</span><span><b data-n="' + res.acorns + '">+' + res.acorns + '</b>' + img('acorn') + '</span></div>';
     h += '<div class="rStats"><span>Zeit <b>' + fmtTime(res.time) + '</b></span><span>Abschüsse <b>' + res.kills + '</b></span><span>Kombo <b>x' + res.maxCombo + '</b></span><span>Flug-Stufe <b>' + res.level + '</b></span></div>';
     h += '</div><div class="rCol">';
-    if (!win && !st.boss) { const p = Math.min(95, pct(res.time, st.len + 16)); h += '<div><span class="tx">Flugstrecke: ' + p + '%</span><span class="bar g"><i style="width:0%" data-w="' + p + '"></i></span></div>'; }
+    if (!win && Number.isFinite(res.progress)) {
+      const p = Math.max(0, Math.min(100, res.progress));
+      const label = res.phase === 'boss' ? 'Boss erreicht' : res.phase === 'finale' ? 'Finale erreicht' : res.phase === 'finish' ? 'Ziellinie erreicht' : 'Strecke: ' + p + '%';
+      h += '<div class="rRoute"><span>' + label + '</span><span class="bar g"><i style="width:0%" data-w="' + p + '"></i></span></div>';
+    }
     res.newUnlocks.forEach(u => {
       const icn = u.kind === 'plane' ? planeFrame(u.id, curPilot()) : u.kind === 'world' ? C.BOSSES[C.WORLDS[u.id].boss].f + '0' : 'star1';
       h += '<div class="rNew rv" data-s="unlock">' + img(icn) + '<span><span class="tag">Neu</span> ' + (u.kind === 'plane' ? 'Flugzeug ' : u.kind === 'world' ? 'Welt ' : 'Stufe ') + u.name + '</span></div>';
@@ -297,7 +335,7 @@
     res.missions.forEach(m => { h += '<button type="button" class="goal rdy rNew m rv" data-go="missions" data-s="mission">' + img('acorn') + '<span><span class="tag g">Auftrag</span> ' + m.name + ': +' + m.reward + ' abholen</span></button>'; });
     h += goalHtml(goalData(next).filter(r => r.go !== 'missions' || !res.missions.length), res.acorns, 'rv');
     if (!win && res.wind) h += '<div class="rNew m rv">' + img('heart') + '<span><span class="tag g">Rückenwind</span> Nächster Versuch: +' + res.wind + (res.wind === 1 ? ' Herz' : ' Herzen') + '</span></div>';
-    if (!win) h += '<p class="tx rv">' + TIPS[(S.stats.deaths | 0) % TIPS.length] + '</p>';
+    if (!win) h += '<p class="rTip"><b>Nächster Versuch</b><span>' + crashTip(res) + '</span></p>';
     h += '</div></div>';
     body.innerHTML = h; body.scrollTop = 0;
     // shop buttons: show when something is affordable right now
@@ -353,15 +391,20 @@
   $('stages').addEventListener('click', e => {
     const n = e.target.closest('.node'); if (!n) return; sndInit();
     const i = +n.dataset.i; if (!F.stageOpen(i)) { sfx('deny'); restart(n, 'shake'); return; }
-    openSheet(i);
+    openSheet(i, n);
   });
   $('sheetBack').addEventListener('click', () => { sfx('ui'); closeSheet(); });
   $('sheet').addEventListener('click', e => { if (e.target === $('sheet') && Date.now() - sheetT > 400) closeSheet(); });   // a double tap on a map node must not close the panel again
-  $('sheetGo').addEventListener('click', () => { const i = sheetStage; if (i < 0) return; sndInit(); sfx('ui'); closeSheet(); F.startStage(i); });
+  $('sheetGo').addEventListener('click', () => { const i = sheetStage; if (i < 0) return; sndInit(); sfx('ui'); closeSheet(false); F.startStage(i); });
   addEventListener('keydown', e => {
     if (!$('sheet').classList.contains('on') || F.state() !== 'menu') return;
-    if (e.code === 'Escape') { closeSheet(); e.stopPropagation(); }
-    else if (e.code === 'Enter') { const i = sheetStage; closeSheet(); e.stopImmediatePropagation(); F.startStage(i); }
+    if (e.code === 'Escape') { e.preventDefault(); closeSheet(); e.stopPropagation(); }
+    else if (e.code === 'Tab') {
+      const buttons = [$('sheetGo'), $('sheetBack')];
+      const i = buttons.indexOf(document.activeElement);
+      e.preventDefault(); buttons[(i < 0 ? 0 : 1 - i)].focus({preventScroll:true});
+    }
+    else if (e.code === 'Enter' || e.code === 'Space') { e.stopImmediatePropagation(); }
   }, true);
   $('planes').addEventListener('click', hangarClick); $('pilots').addEventListener('click', hangarClick);
   $('shop').addEventListener('click', shopClick);
@@ -372,6 +415,20 @@
   $('btnShop').addEventListener('click', () => go('shop'));
   $('btnShop2').addEventListener('click', () => { F.toMenu(); go('shop'); });
   $('btnMenu2').addEventListener('click', () => go('map'));
+  function musicLabels() {
+    if (!window.SND || !window.SND.isMusicMuted) return;
+    const on = !window.SND.isMusicMuted();
+    ['btnMusic','btnMusic2'].forEach(id => {
+      const b = $(id); b.textContent = 'Musik: ' + (on ? 'an' : 'aus');
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  ['btnMusic','btnMusic2'].forEach(id => $(id).addEventListener('click', () => {
+    if (!window.SND || !window.SND.setMusicMuted) return;
+    if (F.state() === 'menu') sndInit();
+    window.SND.setMusicMuted(!window.SND.isMusicMuted()); musicLabels(); sfx('ui');
+  }));
+  musicLabels();
   $('btnFx').addEventListener('click', () => document.body.classList.toggle('lowfx', S.fx === false));
   $('btnFx2').addEventListener('click', () => document.body.classList.toggle('lowfx', S.fx === false));
 
