@@ -8,7 +8,7 @@
   function mk(m) { if (m == null) return null; if (m === '*') return '*'; return (Array.isArray(m) ? m : [m]).map(id); }
 
   // ---- colour ramps
-  const hex = s => [parseInt(s.substr(1, 2), 16), parseInt(s.substr(3, 2), 16), parseInt(s.substr(5, 2), 16)];
+  const HEX = {}, hex = s => HEX[s] || (HEX[s] = [parseInt(s.substr(1, 2), 16), parseInt(s.substr(3, 2), 16), parseInt(s.substr(5, 2), 16)]);      // shared arrays: never write to them
   const toHex = c => '#' + c.map(v => ('0' + Math.max(0, Math.min(255, Math.round(v))).toString(16)).slice(-2)).join('');
   const mixC = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
   const RAMP = {};
@@ -33,8 +33,11 @@
   ['#2b1a20', '#5c2a22'].forEach(c => { FLAT[c] = 1; });
   const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
+  const LUM = [], lumOf = v => { if (LUM[v] === undefined) { const c = hex(cols[v]); LUM[v] = (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) / 255; } return LUM[v]; };
+
+  let K = 1;                                         // current design scale (shots, drops and capsules are rasterised natively in several sizes)
   class Buf {
-    constructor(w, h) { this.w = w; this.h = h; const n = w * h; this.d = new Uint16Array(n); this.nx = new Float32Array(n); this.ny = new Float32Array(n); this.z = new Float32Array(n).fill(-1); this.t = new Int8Array(n); this.fl = new Uint8Array(n); this.lit = true; }
+    constructor(w, h, k) { this.k = k || 1; w = Math.ceil(w * this.k); h = Math.ceil(h * this.k); this.w = w; this.h = h; const n = w * h, m = new ArrayBuffer(n * 16); this.nx = new Float32Array(m, 0, n); this.ny = new Float32Array(m, n * 4, n); this.z = new Float32Array(m, n * 8, n); this.d = new Uint16Array(m, n * 12, n); this.t = new Int8Array(m, n * 14, n); this.fl = new Uint8Array(m, n * 15, n); this.lit = true; }
     // z > 0: the pixel belongs to a rounded solid with normal nx,ny; z <= 0: decal, keeps the surface below
     put(x, y, c, m, nx, ny, z, fl) {
       if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
@@ -45,8 +48,9 @@
       this.d[i] = c; this.fl[i] = fl ? 1 : 0;
     }
     get(x, y) { return (x < 0 || y < 0 || x >= this.w || y >= this.h) ? 0 : this.d[y * this.w + x]; }
-    rect(x, y, w, h, col, mask) { const c = id(col), m = mk(mask), fl = w * h <= 9; x = Math.round(x); y = Math.round(y); for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) this.put(xx, yy, c, m, 0, 0, 0, fl); return this; }
+    rect(x, y, w, h, col, mask) { const k = this.k; if (k !== 1) { x *= k; y *= k; w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k)); } const c = id(col), m = mk(mask), fl = w * h <= 9; x = Math.round(x); y = Math.round(y); for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) this.put(xx, yy, c, m, 0, 0, 0, fl); return this; }
     ell(cx, cy, rx, ry, col, mask, rot) {
+      const k = this.k; if (k !== 1) { cx *= k; cy *= k; rx *= k; ry *= k; }
       const c = id(col), m = mk(mask), cs = Math.cos(rot || 0), sn = Math.sin(rot || 0), R = Math.max(rx, ry) + 1, q = Math.min(rx, ry), solid = q >= 2.4;
       for (let y = Math.floor(cy - R); y <= Math.ceil(cy + R); y++) for (let x = Math.floor(cx - R); x <= Math.ceil(cx + R); x++) {
         const dx = x + 0.5 - cx, dy = y + 0.5 - cy, u = (dx * cs + dy * sn) / rx, v = (-dx * sn + dy * cs) / ry, e = u * u + v * v;
@@ -55,6 +59,7 @@
       return this;
     }
     cap(x0, y0, x1, y1, r0, r1, col, mask) {      // tapered capsule
+      const k = this.k; if (k !== 1) { x0 *= k; y0 *= k; x1 *= k; y1 *= k; r0 *= k; r1 *= k; }
       const c = id(col), m = mk(mask), R = Math.max(r0, r1) + 1, dx = x1 - x0, dy = y1 - y0, len = dx * dx + dy * dy || 1, solid = Math.max(r0, r1) >= 1.8;
       for (let y = Math.floor(Math.min(y0, y1) - R); y <= Math.ceil(Math.max(y0, y1) + R); y++) for (let x = Math.floor(Math.min(x0, x1) - R); x <= Math.ceil(Math.max(x0, x1) + R); x++) {
         const px = x + 0.5 - x0, py = y + 0.5 - y0; let t = (px * dx + py * dy) / len; t = t < 0 ? 0 : t > 1 ? 1 : t;
@@ -64,6 +69,7 @@
       return this;
     }
     poly(pts, col, mask) {
+      const k = this.k; if (k !== 1) pts = pts.map(p => [p[0] * k, p[1] * k]);
       const c = id(col), m = mk(mask); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
       pts.forEach(p => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
       for (let y = Math.floor(y0); y <= Math.ceil(y1); y++) for (let x = Math.floor(x0); x <= Math.ceil(x1); x++) {
@@ -136,17 +142,39 @@
       }
       return this;
     }
+    // half-size version on the game's pixel grid (1 px = 1 unit, 16 px tiles). No averaging: every new pixel takes one of the
+    // four colours below it (majority, eyes and highlights win ties), then the silhouette gets a fresh, closed 1 px outline.
+    half() {
+      const W = this.w, H = this.h, w = Math.ceil(W / 2), h = Math.ceil(H / 2), o = new Buf(w, h), rim = new Uint8Array(W * H), edge = new Uint16Array(w * h);
+      const solid = (x, y) => this.get(x, y) !== 0;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (this.d[i] && this.fl[i] === 1 && !this.t[i] && (!solid(x - 1, y) || !solid(x + 1, y) || !solid(x, y - 1) || !solid(x, y + 1)) && lumOf(this.d[i]) < 0.5) rim[i] = 1; }
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const n = {}, tn = []; let fill = 0, rc = 0, best = 0, bw = 0;
+        for (let k = 0; k < 4; k++) { const X = x * 2 + (k & 1), Y = y * 2 + (k >> 1); if (X >= W || Y >= H) continue; const i = Y * W + X, v = this.d[i]; if (!v) continue; if (rim[i]) { rc = v; continue; } fill++; const c = cols[v], q = (n[v] = (n[v] || 0) + (c === '#2b1a20' ? 1.6 : c === '#ffffff' && this.fl[i] ? 1.7 : lumOf(v) < 0.2 ? 0.7 : 1)); if (q > bw) { bw = q; best = v; } }
+        const j = y * w + x; edge[j] = rc;
+        if (fill >= 2 || (fill && !rc)) { for (let k = 0; k < 4; k++) { const X = x * 2 + (k & 1), Y = y * 2 + (k >> 1); if (X < W && Y < H && this.d[Y * W + X] === best) tn.push(this.t[Y * W + X]); } tn.sort((a, b) => a - b); o.d[j] = best; o.t[j] = tn[tn.length >> 1]; }
+      }
+      const at = (x, y) => x >= 0 && y >= 0 && x < w && y < h ? edge[y * w + x] : 0, src = o.d.slice(), fillAt = (x, y) => x >= 0 && y >= 0 && x < w && y < h ? src[y * w + x] : 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const j = y * w + x; if (src[j]) continue; const nb = fillAt(x + 1, y) || fillAt(x, y + 1) || fillAt(x - 1, y) || fillAt(x, y - 1); if (!nb) continue; const c = edge[j] || at(x + 1, y) || at(x, y + 1) || at(x - 1, y) || at(x, y - 1); if (c) { o.d[j] = c; o.t[j] = 0; } }
+      return o;
+    }
+    // extra 1 px rings of light around the silhouette (drops and strong shots)
+    halo(list) {
+      let b = this; list.forEach(col => { const o = new Buf(b.w + 2, b.h + 2), c = id(col); for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) { const i = y * b.w + x, j = (y + 1) * o.w + x + 1; o.d[j] = b.d[i]; o.t[j] = b.t[i]; } const src = o.d.slice(), g = (x, y) => x < 0 || y < 0 || x >= o.w || y >= o.h ? 0 : src[y * o.w + x];
+        for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) if (!src[y * o.w + x] && (g(x + 1, y) || g(x - 1, y) || g(x, y + 1) || g(x, y - 1))) o.d[y * o.w + x] = c; b = o; });
+      return b;
+    }
     // haze: [r,g,b] and strength 0..1 pushes a prop into the distance
     draw(ctx, ox, oy, haze, k) {
       const im = ctx.createImageData(this.w, this.h);
       for (let i = 0; i < this.d.length; i++) {
-        const v = this.d[i]; if (!v) continue; let s = shade(cols[v], this.t[i]); if (haze) s = mixC(s, haze, k);
+        const v = this.d[i]; if (!v) continue; let s = shade(cols[v], this.t[i]); if (haze) s = mixC(s, haze, this.fl[i] === 1 && !this.t[i] && lumOf(v) < 0.42 ? k + (1 - k) * 0.42 : k);
         im.data[i * 4] = s[0]; im.data[i * 4 + 1] = s[1]; im.data[i * 4 + 2] = s[2]; im.data[i * 4 + 3] = 255;
       }
       ctx.putImageData(im, ox, oy);
     }
   }
-  const B = (w, h) => new Buf(w || 64, h || 64);
+  const B = (w, h) => new Buf(w || 64, h || 64, K);
 
   // ---------- palette ----------
   const O = '#4a2618', FUR = '#e07c30', FURD = '#b9571f', FURL = '#f8a455', CRM = '#ffeccb', CRMD = '#f3cd98', PNK = '#f79aa6',
@@ -320,7 +348,7 @@
   // shooter art
   // =====================================================================================
   function crop(b, keep) { for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (!keep(x, y)) b.d[y * b.w + x] = 0; return b; }
-  function ring(b, cx, cy, rx, ry, t, col) { const c = id(col); for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) { const dx = (x + 0.5 - cx), dy = (y + 0.5 - cy), o = dx * dx / (rx * rx) + dy * dy / (ry * ry), i = dx * dx / ((rx - t) * (rx - t)) + dy * dy / ((ry - t) * (ry - t)); if (o <= 1 && i > 1) b.d[y * b.w + x] = c; } return b; }
+  function ring(b, cx, cy, rx, ry, t, col) { if (b.k !== 1) { cx *= b.k; cy *= b.k; rx *= b.k; ry *= b.k; t *= b.k; } const c = id(col); for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) { const dx = (x + 0.5 - cx), dy = (y + 0.5 - cy), o = dx * dx / (rx * rx) + dy * dy / (ry * ry), i = dx * dx / ((rx - t) * (rx - t)) + dy * dy / ((ry - t) * (ry - t)); if (o <= 1 && i > 1) b.d[y * b.w + x] = c; } return b; }
   function starPts(cx, cy, R1, R2, n, rot) { const p = []; for (let i = 0; i < n * 2; i++) { const a = (rot || -Math.PI / 2) + i * Math.PI / n, r = i % 2 ? R2 : R1; p.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } return p; }
   const MET = '#b9b6ca', METD = '#84809a', METL = '#ecebf5';
 
@@ -333,6 +361,7 @@
     for (let i = 1; i < n - 1; i++) q.cap(pts[i][0] + 1.5, pts[i][1], pts[i + 1][0] + 1.5, pts[i + 1][1], pts[i][2] * 0.34, pts[i + 1][2] * 0.34, FURL, [FUR]);
     const e = pts[n], d = pts[n - 1]; q.cap(e[0], e[1], (e[0] + d[0]) / 2, (e[1] + d[1]) / 2, e[2], (e[2] + d[2]) / 2, CRM, [FUR, FURL]);
   }
+  const HEADS = {}, HULLS = {};                      // the same heads and hulls appear in 150 plane frames: draw them once
   function plane(c, prop, pilot, mood) {
     const f = B(96, 72), C = c[0], CL = c[1], CD = c[2], W = c[3], fl = prop ? 0 : 1;
     if (!pilot) {                                  // Flitz: the bushy tail waves behind the cockpit
@@ -341,7 +370,13 @@ const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12
     }
     // far wing and far tailplane
     const fw = B(96, 72); fw.poly([[40, 44], [58, 44], [66, 35], [54, 35]], CD); fw.outline(O); f.blit(fw);
-    f.blit(pilotHead(pilot || 0, fl, mood), 6, 0);
+    const hk = (pilot || 0) + '/' + fl + '/' + (mood || 0); f.blit(HEADS[hk] || (HEADS[hk] = pilotHead(pilot || 0, fl, mood)), 6, 0);
+    const bk = C + prop; f.blit(HULLS[bk] || (HULLS[bk] = hull(c, prop)));
+    return f;
+  }
+  // everything in front of the pilot: fin, fuselage, windshield, wheels, wing, engine, propeller
+  function hull(c, prop) {
+    const f = B(96, 72), C = c[0], CL = c[1], CD = c[2], W = c[3];
     // tail fin with rudder
     const t = B(96, 72); t.cap(12, 27, 17, 42, 6, 8, C); t.poly([[6, 27], [18, 27], [27, 46], [9, 46]], C); t.poly([[5, 28], [9, 27], [11, 46], [7, 46]], CD); t.poly([[9, 30], [19, 30], [20.5, 34], [10, 34]], W, [C]); t.outline(O); f.blit(t);
     // fuselage: slim tail, fat nose
@@ -490,7 +525,7 @@ const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12
     w.outline(O); f.blit(w); return f;
   }
   // ---- shots, helper, effects
-  function mkShots(add) {
+  function mkShots(add, only) {
     let f = B(28, 10); f.cap(5, 5, 23, 5, 4, 4, '#3fb8e8'); f.cap(6, 5, 22, 5, 2, 2, '#bff0ff', ['#3fb8e8']); f.cap(8, 5, 20, 5, 0.8, 0.8, WHT, ['#bff0ff']); f.outline('#1f6f9c'); add('laser', f);
     f = B(20, 20); ring(f, 10, 10, 9, 9, 3.4, '#a584f0'); ring(f, 10, 10, 8, 8, 1.4, '#e2d6ff'); f.outline('#5a3ea0'); add('wave', f);
     f = B(24, 16); f.poly([[1, 8], [7, 3], [7, 13]], '#ffd24a'); f.poly([[3, 8], [8, 5], [8, 11]], '#ff7a3c'); f.ell(13, 8, 5.4, 5, FUR); f.poly([[16, 3.5], [23, 8], [16, 12.5]], FUR); f.rim(FUR, 0, 1, FURD, 2); f.ell(9, 8, 2.4, 5, '#8f5c30'); f.rect(13, 5, 3, 1, FURL, [FUR]); f.outline(O); add('rocket', f);
@@ -502,6 +537,7 @@ const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12
     f = B(18, 11); f.poly([[1, 5.5], [11, 1], [17, 5.5], [11, 10]], '#ff4f8a'); f.poly([[2, 5.5], [10, 3.5], [10, 7.5]], WHT); f.poly([[11, 6], [17, 5.5], [11, 10]], '#c42a64'); f.outline('#5a1030'); add('spike', f);
     f = B(16, 16); f.ell(8, 8, 6.6, 6.6, '#ff4f8a'); f.rim('#ff4f8a', 1, 1, '#c42a64', 2); f.ell(8, 8, 3.4, 3.4, WHT, ['#ff4f8a']); f.outline('#5a1030'); add('ball', f);
     f = B(18, 20); f.ell(9, 11, 7, 8, '#fff8ec'); f.ell(9, 7, 5, 5, '#fff8ec'); f.rim('#fff8ec', 1, 1, '#e2d2b8', 3); f.rect(6, 6, 2, 3, WHT); f.ell(11, 13, 1.6, 1.6, '#ff4f8a'); f.ell(6, 14, 1.3, 1.3, '#ff4f8a'); f.ell(10, 6, 1.2, 1.2, '#ff4f8a'); f.outline('#5a1030'); add('egg', f);
+    if (only) return;
     for (let k = 0; k < 2; k++) { f = B(30, 20); if (k) { f.ell(12, 5, 6, 3.4, '#eaf6ff', null, -0.3); } else { f.ell(11, 7, 7, 2, '#eaf6ff'); } f.ell(9, 13, 6.5, 5, '#fff3a6'); f.ell(9, 13, 4, 3, '#ffffff', ['#fff3a6']); f.ell(17, 13, 6, 4.6, '#7cc24e'); f.rim('#7cc24e', 0, 1, '#4f9a3a', 1); f.ell(24, 12, 4.4, 4.4, DRK); f.ell(25, 11, 1.8, 2.2, WHT); f.rect(25, 11, 1, 2, EYE); f.outline(O); add('buddy' + k, f); }
     f = B(96, 76); ring(f, 48, 38, 46, 36, 3, '#bfe8ff'); ring(f, 48, 38, 46, 36, 1.2, '#eefaff'); f.cap(18, 20, 30, 11, 1.6, 1.6, WHT); f.ell(14, 27, 2, 2.6, WHT); f.cap(74, 62, 82, 54, 1.2, 1.2, '#e6f6ff'); add('bubble', f);
     f = B(2, 192); f.rect(0, 0, 2, 192, '#e2ecf8'); add('thread', f);
@@ -514,6 +550,20 @@ const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12
   // ---- power-up badges with pictograms (30x30)
   const CAT = { w: ['#ea5a4e', '#ff9484', '#b03a36'], p: ['#3f8fe0', '#8cc2f8', '#2b63a8'], i: ['#f2b12c', '#ffdc80', '#b87d14'] };
   const ICONS = {
+    yoyo: ['w', b => { b.cap(5, 5, 15, 13, 0.8, 0.8, WHT); b.ell(18, 18, 8, 8, '#a0f0dc'); b.poly([[18, 18], [18, 9], [27, 9], [27, 18]], WHT, ['#a0f0dc']); b.poly([[18, 18], [18, 27], [9, 27], [9, 18]], WHT, ['#a0f0dc']); b.ell(18, 18, 2.6, 2.6, '#f07c5c'); }],
+    vortex: ['w', b => { for (let q = 0; q < 2; q++) for (let i = 0; i < 20; i++) { const a = q * 3.14 + i * 0.2, r = 10.5 - i * 0.45; b.ell(15 + Math.cos(a) * r, 15 + Math.sin(a) * r, 1.9, 1.9, q ? WHT : '#e0c0ff'); } }],
+    melon: ['w', b => { b.ell(15, 9, 11.5, 14, '#8ee070'); b.ell(15, 9, 9.4, 11.6, WHT); b.ell(15, 9, 8, 10, '#ff6a7a'); b.rect(0, 0, 30, 9, null); [[11, 12], [15, 15], [19, 12]].forEach(q => b.rect(q[0], q[1], 1, 2, EYE)); }],
+    horn: ['w', b => { b.poly([[4, 13], [12, 12], [19, 6], [19, 24], [12, 18], [4, 17]], '#ffe680'); b.cap(22, 10, 23.5, 15, 1, 1, WHT); b.cap(23.5, 15, 22, 20, 1, 1, WHT); b.cap(25.5, 8, 27, 15, 1, 1, WHT); b.cap(27, 15, 25.5, 22, 1, 1, WHT); }],
+    umbrella: ['p', b => { b.ell(15, 15, 11, 10, '#ff8aa8'); b.rect(0, 15, 30, 15, null); b.poly([[12, 5], [18, 5], [20, 15], [10, 15]], WHT, ['#ff8aa8']); b.cap(15, 14, 15, 23, 1, 1, WHT); b.cap(15, 24, 19, 24, 1.1, 1.1, WHT); }],
+    trail: ['p', b => { b.poly([[2, 9], [20, 11], [20, 19], [2, 22], [9, 17], [4, 15.5], [9, 14]], '#ff9a3c'); b.poly([[8, 13], [20, 12], [20, 18], [8, 18]], '#ffe680'); b.ell(21, 15, 5, 5, WHT); }],
+    cloud: ['p', b => { b.ell(10, 12, 5, 4.6, WHT); b.ell(16, 9.5, 6, 5.4, WHT); b.ell(21, 13, 4.6, 4, WHT); b.poly([[16, 17], [10, 23], [14, 23], [12, 28], [20, 21], [16, 21]], '#ffe14a'); }],
+    jackpot: ['p', b => { b.ell(15, 17, 9, 9, '#ffd9a0'); b.ell(15, 9.5, 10.5, 4.5, WHT); b.cap(15, 4, 16, 2.6, 1.2, 1, WHT); b.rect(14, 14, 3, 8, '#e5423c'); b.rect(12, 15, 3, 2, '#e5423c'); }],
+    popcorn: ['p', b => { b.poly([[7, 14], [23, 14], [21, 27], [9, 27]], WHT); b.rect(11, 14, 3, 13, '#ff6a66', [WHT]); b.rect(17, 14, 3, 13, '#ff6a66', [WHT]); [[9, 11], [15, 8], [21, 11], [12, 6], [19, 5]].forEach(q => b.ell(q[0], q[1], 3.6, 3.4, '#fff3c0')); }],
+    piggy: ['p', b => { b.ell(15, 16, 9, 7.4, '#ffb0c4'); b.ell(24, 16, 2.8, 3.2, '#ff8aa8'); b.poly([[17, 10], [21, 5], [22, 11]], '#ffb0c4'); b.rect(9, 21, 3, 5, '#ffb0c4'); b.rect(18, 21, 3, 5, '#ffb0c4'); b.rect(12, 9, 6, 1, EYE); b.rect(20, 13, 2, 2, EYE); b.ell(15, 5, 3, 3, '#ffe14a'); }],
+    giant: ['i', b => { b.cap(7, 17, 21, 17, 5.5, 5, WHT); b.poly([[3, 6], [8, 6], [11, 15], [4, 15]], WHT); b.ell(14, 10, 4.6, 4.6, '#ffb060'); b.rect(26, 9, 2, 16, WHT); b.rect(8, 19, 12, 3, '#ff7a66'); }],
+    wand: ['i', b => { b.cap(6, 25, 17, 13, 1.7, 1.7, '#8a5cd8'); b.poly(starPts(20, 10, 8, 3.4, 5), WHT); b.ell(8, 9, 1.6, 1.6, WHT); b.ell(25, 21, 1.6, 1.6, WHT); b.ell(13, 5, 1.2, 1.2, WHT); }],
+    party: ['i', b => { [[8, 10, '#ff6a7a'], [22, 10, '#5fb8ff'], [15, 7, WHT]].forEach(q => { b.cap(q[0], q[1] + 5, 15, 25, 0.5, 0.5, WHT); }); [[8, 10, '#ff6a7a'], [22, 10, '#5fb8ff'], [15, 8, WHT]].forEach(q => b.ell(q[0], q[1], 4.6, 5.6, q[2])); b.rect(12, 23, 6, 4, '#8a5a32'); }],
+    chest: ['i', b => { b.ell(15, 13, 11, 7, '#b06a34'); b.rect(4, 13, 22, 12, '#8a4f2c'); b.rect(4, 13, 22, 2, WHT); b.rect(13, 11, 4, 7, WHT); b.rect(14, 14, 2, 2, EYE); b.rect(6, 8, 2, 17, WHT); b.rect(22, 8, 2, 17, WHT); }],
     nut: ['w', b => { b.ell(15, 18, 5.5, 6.5, '#ffd9a0'); b.poly([[11, 22], [19, 22], [15, 26]], '#ffd9a0'); b.ell(15, 11.5, 7, 3.4, WHT); b.cap(15, 8, 16, 5, 1, 0.8, WHT); }],
     spread: ['w', b => { [[23, 7], [24, 15], [23, 23]].forEach(q => { b.cap(8, 15, q[0], q[1], 1.3, 1.3, WHT); b.ell(q[0], q[1], 2.4, 2.4, WHT); }); b.ell(8, 15, 2.6, 2.6, '#ffe680'); }],
     laser: ['w', b => { b.cap(6, 15, 24, 15, 3, 3, '#7fe6ff'); b.cap(7, 15, 23, 15, 1.2, 1.2, WHT); }],
@@ -544,7 +594,7 @@ const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12
     mini: ['i', b => { b.cap(11, 16, 19, 16, 3, 2.6, WHT); b.poly([[9, 10], [12, 10], [14, 15], [10, 15]], WHT); b.rect(14, 18, 5, 2, '#ffe680'); b.poly([[3, 6], [8, 6], [3, 11]], WHT); b.poly([[27, 6], [22, 6], [27, 11]], WHT); b.poly([[3, 25], [8, 25], [3, 20]], WHT); b.poly([[27, 25], [22, 25], [27, 20]], WHT); }],
     wing: ['i', b => { b.poly([[14, 16], [3, 7], [5, 15], [3, 17], [7, 21], [14, 21]], WHT); b.poly([[16, 16], [27, 7], [25, 15], [27, 17], [23, 21], [16, 21]], WHT); b.cap(8, 13, 12, 17, 0.6, 0.6, '#ffdc80'); b.cap(22, 13, 18, 17, 0.6, 0.6, '#ffdc80'); }]
   };
-  function capsule(k) { return badge(CAT[ICONS[k][0]], ICONS[k][1]); }
+  function capsule(k) { return badge(CAT[ICONS[k][0]], ICONS[k][1], ICONS[k][0]); }
 
   // =====================================================================================
   // premium expansion: pilots, 10 new enemies, extra shots/effects, 20 new capsules, UI icons
@@ -573,7 +623,7 @@ const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12
   }
   // closed eyes: ex 1 = blink, ex 2 = happy arcs
   function shutEyes(h, y, ex) {
-    const u = ex === 2 ? -2.6 : 1.6; [[42.6, 3.6], [52, 2.6]].forEach(q => { h.cap(q[0] - q[1], y, q[0], y + u, 0.9, 0.9, EYE); h.cap(q[0], y + u, q[0] + q[1], y, 0.9, 0.9, EYE); });
+    const u = ex === 2 ? -2.6 : 1.6; [[42, 2.6], [53, 1.8]].forEach(q => { h.cap(q[0] - q[1], y, q[0], y + u, 0.9, 0.9, EYE); h.cap(q[0], y + u, q[0] + q[1], y, 0.9, 0.9, EYE); });
   }
   function pilotHead(k, fl, ex) {
     if (!k) {                                      // Flitz: big cream cheeks, open smile, buck tooth
@@ -828,6 +878,45 @@ const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12
   function gem(b, x, y, c1, c2) { b.poly([[x, y - 9], [x + 7, y - 2], [x, y + 9], [x - 7, y - 2]], c1); b.poly([[x, y - 9], [x, y - 2], [x - 7, y - 2]], c2); }
   function clover(b, x, y, col) { [[-4.6, -4.6], [4.6, -4.6], [-4.6, 4.6], [4.6, 4.6]].forEach(q => b.ell(x + q[0], y + q[1], 3.9, 3.9, col)); b.rect(Math.round(x - 1), Math.round(y - 1), 2, 2, col); b.cap(x + 1, y + 1, x + 7, y + 11, 1.2, 1, col); }
   const RAINBOW = ['#ff6a5a', ORG, '#ffe14a', '#6fe06a', '#4fb8ff', '#9a7cf0'];
+  // more weapon shots (each is rasterised in ten sizes, see SHOTS)
+  function mkShots2(add) {
+    let f;
+    f = B(24, 10); f.poly([[1, 1.5], [23, 5], [1, 8.5]], '#9fe4ff'); f.poly([[1, 1.5], [18, 4.5], [1, 4.5]], '#e6faff'); f.rect(3, 3, 8, 1, WHT); f.outline('#2f78b4'); add('icicle', f);
+    f = B(32, 10); f.poly([[0, 4], [6, 1.5], [12, 5], [19, 1.5], [25, 5], [32, 2.5], [32, 6], [25, 8.5], [19, 5], [12, 8.5], [6, 5], [0, 7.5]], '#ffe14a');
+    f.poly([[1, 4.5], [6, 3], [12, 6.3], [19, 3], [25, 6.3], [31, 4], [31, 5], [25, 7.2], [19, 4], [12, 7.2], [6, 4], [1, 6]], WHT, ['#ffe14a']);
+    f.outline('#c98a14'); add('zap', f);
+    f = B(28, 28); f.poly(starPts(14, 14, 13, 9, 10, 0.2), MET); f.ell(14, 14, 9.5, 9.5, MET); f.rim(MET, 0, 1, METD, 2); f.rim(MET, 0, -1, METL, 1, [METD]); ring(f, 14, 14, 6.5, 6.5, 1, METD); f.ell(14, 14, 3, 3, '#4a4458'); f.rect(13, 13, 1, 1, METL); f.cap(8, 9, 11, 7, 0.6, 0.6, WHT, [MET, METL]); f.outline(O); add('sawb', f);
+    [['#ffd54a', '#b87d14'], ['#5fd8ff', '#1f6f9c'], ['#7be06a', '#2e8038'], [ORG, '#b0501c']].forEach((q, i) => {
+      const c = B(8, 8); if (i === 0) c.rect(2, 2, 4, 4, q[0]); else if (i === 1) c.poly([[4, 1], [7, 4], [4, 7], [1, 4]], q[0]); else if (i === 2) c.cap(2, 5.5, 6, 2.5, 1.3, 1.3, q[0]); else c.poly([[1.5, 6.5], [4, 1.5], [6.5, 6.5]], q[0]);
+      c.rect(3, 3, 1, 1, WHT, [q[0]]); c.outline(q[1]); add('confetti' + i, c); });
+    f = B(26, 26); f.ell(13, 13, 11.5, 11.5, '#38b8a0'); f.poly([[13, 13], [13, 0], [26, 0], [26, 13]], '#ffe9a0', '*'); f.poly([[13, 13], [13, 26], [0, 26], [0, 13]], '#ffe9a0', '*'); f.ell(13, 13, 4, 4, '#f07c5c'); f.outline(O); add('yoyo', f);
+    f = B(34, 34).flat(); for (let q = 0; q < 3; q++) for (let i = 0; i < 26; i++) { const a = q * 2.094 + i * 0.13, r = 15.5 - i * 0.52; f.ell(17 + Math.cos(a) * r, 17 + Math.sin(a) * r, 2.7 - i * 0.05, 2.7 - i * 0.05, i < 9 ? '#6a3ec8' : i < 17 ? '#a878f0' : '#f0d8ff'); } f.ell(17, 17, 5, 5, '#24104a'); f.outline('#2c1458'); add('vortex', f);
+    f = B(28, 26); f.ell(14, 13, 12, 11, '#3f9e4a'); [5, 10, 15, 20].forEach(x => f.cap(x + 1, 4, x + 2, 22, 1.1, 1.1, '#8ee070', '*')); f.ell(9, 8, 2.5, 1.6, '#e4ffd0', '*'); f.outline('#1c4a34'); add('melon', f);
+    f = B(12, 9); f.ell(6, 4.5, 4.6, 3, '#ff5a6a'); f.ell(5, 4, 1.6, 1, WHT, '*'); f.outline('#6a1c34'); add('seed', f);
+    f = B(18, 40).flat(); [[0, '#fff6c0'], [5, '#ffd54a'], [10, '#ff9a3c']].forEach((q, k) => { for (let i = -20; i <= 20; i++) { const a = i / 20 * 1.12, R = 26 - k * 3; f.ell(-12 + q[0] * 0.3 + Math.cos(a) * R, 20 + Math.sin(a) * R * 0.82, 1.7, 1.7, q[1]); } }); f.outline('#a8501c'); add('horn', f);
+    f = B(18, 18); [[6, 7, 5], [12, 7, 4.6], [9, 12, 5]].forEach((q, i) => f.ell(q[0], q[1], q[2], q[2], i ? '#fff0c8' : '#ffffff')); f.ell(12, 14, 1.8, 1.3, '#e8a850', '*'); f.ell(5, 10, 1.4, 1.2, '#f0c070', '*'); f.outline('#9a6a34'); add('popc', f);
+  }
+  // things that enemies drop: bold, bright, 14-20 px
+  function mkDrops(add) {
+    const W1 = ['#fffbe6'], put = (n, k, fn, ring1) => { K = k; const b = fn(); K = 1; add(n, b.half().halo(ring1 || W1)); };
+    const gemF = (a, b, c, o) => () => { const f = B(20, 24); f.poly([[10, 1], [18, 8], [10, 23], [2, 8]], a); f.poly([[10, 1], [10, 8], [2, 8]], b); f.poly([[10, 8], [18, 8], [10, 23]], c); f.poly([[6, 8], [10, 8], [10, 18]], b); f.rect(6, 5, 2, 2, WHT); f.flat(); f.outline(o); return f; };
+    put('it_xp1', 0.95, gemF('#4fd66a', '#b6ffb0', '#2e9c4c', '#14502a')); put('it_xp2', 1.15, gemF('#4fb0f6', '#c4f0ff', '#2f68d0', '#1c2c6a')); put('it_xp3', 1.4, gemF('#e070f0', '#ffd0ff', '#9a3cc8', '#4a1464'));
+    put('it_acorn', 1.05, () => acorn(false)); put('it_gold', 1.25, () => acorn(true), ['#fff3a6', '#ffb03c']); put('it_heart', 1.5, () => heart(false), ['#ffffff', '#ff9ab0']);
+    put('it_honey', 1, () => { const f = B(34, 36); f.ell(17, 21, 13, 13, '#f0a030'); f.cap(8, 9, 26, 9, 3.4, 3.4, '#f7d9a0'); f.poly([[6, 11], [28, 11], [26, 18], [23, 16], [20, 23], [16, 16], [12, 20], [8, 15]], '#ffd23e'); f.ell(11, 20, 2, 4, '#fff3c0', '*'); f.outline('#6a3418'); return f; });
+    put('it_bag', 1, () => { const f = B(36, 36); f.ell(18, 23, 14, 11.5, '#b98146'); f.poly([[12, 12], [24, 12], [28, 4], [18, 7], [8, 4]], '#b98146'); f.cap(11, 13, 25, 13, 1.8, 1.8, RED); f.poly(starPts(18, 24, 7, 3, 5), GLD); f.outline(O); return f; });
+    put('it_clover', 1, () => { const f = B(34, 36); f.cap(18, 18, 24, 33, 1.8, 1.4, '#3f9650'); [[-6, -6], [6, -6], [-6, 6], [6, 6]].forEach(q => f.ell(17 + q[0], 15 + q[1], 6.6, 6.6, '#62c850')); f.ell(17, 15, 3, 3, '#c8f49a'); f.outline('#1c5a34'); return f; });
+    put('it_cookie', 1, () => { const f = B(34, 34); f.ell(17, 17, 14, 14, '#d99a54'); [[11, 11], [20, 9], [25, 17], [14, 20], [22, 25], [9, 24]].forEach(q => f.ell(q[0], q[1], 2.5, 2.5, '#5c2a22', '*')); f.ell(29, 6, 6, 6, null); f.outline('#6a3418'); return f; });
+    // dithered light wheel that turns behind important drops
+    [['w', '#ff9a8a', '#ffe0d0'], ['p', '#8cc8ff', '#e6f6ff'], ['i', '#ffd54a', '#fff6c0'], ['h', '#ff8ab0', '#ffe6f0']].forEach(q => { const f = new Buf(46, 46).flat(), a1 = id(q[1]), a2 = id(q[2]); for (let y = 0; y < 46; y++) for (let x = 0; x < 46; x++) { const dx = x + 0.5 - 23, dy = y + 0.5 - 23, r = Math.hypot(dx, dy), a = (Math.atan2(dy, dx) / 6.2832 * 8 + 8) % 1, beam = Math.abs(a - 0.5) < 0.23; if (r > 22 || r < 7) continue; const v = beam ? 1.15 - r / 24 : 0.42 - r / 34; if ((BAY[(y & 3) * 4 + (x & 3)] + 0.5) / 16 < v) f.d[y * 46 + x] = r < 14 ? a2 : a1; } add('halo_' + q[0], f); });
+  }
+  const PETS = add => {
+    let f = B(52, 40); [[14, 20, 11], [27, 15, 13], [39, 21, 10], [26, 24, 12]].forEach(q => f.ell(q[0], q[1], q[2], q[2] * 0.85, '#7a86c0')); f.outline('#34346a'); f.ell(20, 20, 2.4, 3.4, EYE); f.ell(32, 20, 2.4, 3.4, EYE); f.rect(19, 18, 2, 2, WHT); f.rect(31, 18, 2, 2, WHT); f.cap(24, 25, 28, 25, 0.8, 0.8, EYE); f.ell(14, 25, 2.6, 1.6, PNK, '*'); f.ell(38, 25, 2.6, 1.6, PNK, '*'); f.poly([[26, 30], [20, 37], [25, 36], [23, 40], [31, 33], [27, 34]], '#ffe14a'); add('petcloud', f);
+    f = B(34, 72); const u = B(34, 72); for (let i = 0; i < 6; i++) { const a0 = -1.45 + i * 0.483, a1 = a0 + 0.483, P1 = a => [-4 + Math.cos(a) * 32, 36 + Math.sin(a) * 34]; u.poly([[4, 36], P1(a0), P1((a0 + a1) / 2), P1(a1)], i % 2 ? '#fff4e0' : '#ff6a8a'); } u.outline('#6a1c44'); f.cap(1, 36, 14, 36, 1.4, 1.4, '#8a5a34'); f.blit(u); add('umbrella', f);
+    f = B(30, 30).flat(); f.poly(starPts(13, 15, 14, 5, 8, 0.2), '#ffb03c'); f.poly(starPts(13, 15, 10, 4.4, 8, 0.5), '#ffe680'); f.ell(13, 15, 4.5, 4.5, WHT); add('muzzle', f);
+    f = B(44, 10).flat(); f.ell(22, 5, 20, 4, '#1c1438'); for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) if (((x >> 1) + (y >> 1)) & 1) f.d[y * f.w + x] = 0; add('shadow', f);
+    [['tr_fire', '#ff9a3c', '#ffe680'], ['tr_ice', '#7fe0ff', '#ffffff'], ['tr_star', '#ffe14a', '#ffffff'], ['tr_leaf', '#8ee070', '#e4ffc0']].forEach(q => { f = B(10, 10).flat(); f.poly([[5, 0], [6.6, 3.4], [10, 5], [6.6, 6.6], [5, 10], [3.4, 6.6], [0, 5], [3.4, 3.4]], q[1]); f.rect(4, 4, 2, 2, q[2]); add(q[0], f); });
+    f = B(4, 4).flat(); f.rect(0, 0, 4, 4, '#fff6e0'); add('string', f);
+  };
   function mkExtra(add) {
     let f = B(16, 16); ring(f, 8, 8, 7, 7, 3.6, EP); ring(f, 8, 8, 5.8, 5.8, 1.3, WHT); f.rim(EP, 1, 1, EPD, 1, [WHT]); f.outline(EPO); add('ering', f);
     f = B(10, 10); f.ell(5, 5, 3.7, 3.7, EP); f.ell(4.5, 4.5, 1.7, 1.7, WHT, [EP]); f.outline(EPO); add('pollen', f);
@@ -836,14 +925,6 @@ const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12
     f.poly([[10, 3], [6, 12.5], [10, 12.5], [5, 27.5], [9.5, 27.5], [7, 40], [11, 25.5], [7, 25.5], [11.5, 11.5], [8, 11.5], [11.5, 3]], WHT, [EP]); f.outline(EPO); add('bolt', f);
     f = B(20, 20); f.poly([[10, 1], [19, 18], [1, 18]], RED); f.poly([[10, 5], [15.8, 16], [4.2, 16]], GLD); f.rect(9, 8, 2, 5, EYE); f.rect(9, 14, 2, 2, EYE); f.outline(O); add('warn', f);
     f = B(14, 14); f.poly([[7, 1], [12.5, 6], [7, 13], [1.5, 6]], '#4fd66a'); f.poly([[7, 1], [7, 6], [1.5, 6]], '#b6ffb0'); f.poly([[7, 6], [12.5, 6], [7, 13]], '#2e9c4c'); f.rect(5, 4, 1, 1, WHT); f.outline('#1c5a30'); add('xp', f);
-    f = B(24, 10); f.poly([[1, 1.5], [23, 5], [1, 8.5]], '#9fe4ff'); f.poly([[1, 1.5], [18, 4.5], [1, 4.5]], '#e6faff'); f.rect(3, 3, 8, 1, WHT); f.outline('#2f78b4'); add('icicle', f);
-    f = B(32, 10); f.poly([[0, 4], [6, 1.5], [12, 5], [19, 1.5], [25, 5], [32, 2.5], [32, 6], [25, 8.5], [19, 5], [12, 8.5], [6, 5], [0, 7.5]], '#ffe14a');
-    for (let x = 0; x < 32; x++) { let a = -1, n2 = 0; for (let y = 0; y < 10; y++) if (f.d[y * 32 + x]) { if (a < 0) a = y; n2++; } if (n2 > 2) f.rect(x, a + 1, 1, n2 - 2, WHT); }
-    f.outline('#c98a14'); add('zap', f);
-    f = B(28, 28); f.poly(starPts(14, 14, 13, 9, 10, 0.2), MET); f.ell(14, 14, 9.5, 9.5, MET); f.rim(MET, 0, 1, METD, 2); f.rim(MET, 0, -1, METL, 1, [METD]); ring(f, 14, 14, 6.5, 6.5, 1, METD); f.ell(14, 14, 3, 3, '#4a4458'); f.rect(13, 13, 1, 1, METL); f.cap(8, 9, 11, 7, 0.6, 0.6, WHT, [MET, METL]); f.outline(O); add('sawb', f);
-    [['#ffd54a', '#b87d14'], ['#5fd8ff', '#1f6f9c'], ['#7be06a', '#2e8038'], [ORG, '#b0501c']].forEach((q, i) => {
-      const c = B(8, 8); if (i === 0) c.rect(2, 2, 4, 4, q[0]); else if (i === 1) c.poly([[4, 1], [7, 4], [4, 7], [1, 4]], q[0]); else if (i === 2) c.cap(2, 5.5, 6, 2.5, 1.3, 1.3, q[0]); else c.poly([[1.5, 6.5], [4, 1.5], [6.5, 6.5]], q[0]);
-      c.rect(3, 3, 1, 1, WHT, [q[0]]); c.outline(q[1]); add('confetti' + i, c); });
     f = B(32, 12); RAINBOW.forEach((c, i) => f.rect(0, i * 2, 32, 2, c));
     for (let i = 0; i < 4; i++) { f.rect(i * 8 + 2, 5 + (i % 2 ? 1 : -1), 3, 1, WHT); f.rect(i * 8 + 6, i % 2 ? 2 : 9, 1, 1, WHT); } add('beam', f);
     f = B(16, 16); f.poly(starPts(8, 8, 7.5, 3.4, 6), '#ffe14a'); f.ell(8, 8, 4.6, 4.6, WHT); f.rim('#ffe14a', 0, 1, ORG, 1, [WHT]); f.outline('#9a7cf0'); add('beamhead', f);
@@ -915,8 +996,11 @@ const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12
     picnic: ['i', (b, c) => { ring(b, 15, 14, 8.5, 9, 2, WHT); crop(b, (x, y) => y < 14); b.poly([[4, 14], [26, 14], [23.5, 26], [6.5, 26]], WHT); b.rect(5, 13, 20, 3, '#ff8a76'); [9, 13, 17, 21].forEach(x => b.rect(x, 13, 2, 3, WHT)); b.rect(7, 20, 16, 1, c[2]); [10, 15, 20].forEach(x => b.rect(x, 17, 1, 8, c[2])); }],
     goldrush: ['i', (b, c) => { [22, 17, 12].forEach(y => { b.ell(13, y + 2, 9, 3.4, '#fff0bc'); b.ell(13, y, 9, 3.4, WHT); b.ell(13, y, 5, 1.4, c[1], [WHT]); }); spk(b, 24, 7, 4.6, WHT); }]
   });
-  function badge(c, draw) {
+  function badge(c, draw, cat) {
     const f = B(30, 30), g = B(30, 30);
+    // weapons: square crate, talents: round bubble, bonuses: burst - the shape alone tells them apart
+    if (cat === 'p') { f.ell(15, 15, 14.4, 14.4, c[2]); f.ell(15, 14.2, 13.4, 13.2, c[0]); ring(f, 14.6, 14, 12.4, 12.2, 1.6, c[1]); f.ell(17, 16.5, 11.4, 11, c[0]); draw(g, c); g.outline(c[2]); f.blit(g); f.outline(O); return f; }
+    if (cat === 'i') { f.poly(starPts(15, 15, 15, 12, 10), c[2]); f.poly(starPts(15, 14.4, 13.8, 11.2, 10), c[1]); f.ell(15.6, 15.4, 11, 10.8, c[0]); draw(g, c); g.outline(c[2]); f.blit(g); f.outline(O); return f; }
     f.rect(3, 1, 24, 28, c[0]); f.rect(1, 3, 28, 24, c[0]); f.rect(2, 2, 26, 26, c[0]);
     f.rect(3, 2, 24, 2, c[1]); f.rect(2, 3, 2, 22, c[1]); f.rect(3, 26, 24, 2, c[2]); f.rect(26, 5, 2, 22, c[2]);
     draw(g, c); g.outline(c[2]); f.blit(g); f.outline(O); return f;
@@ -954,15 +1038,28 @@ const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12
   }
 
   // ---------- atlas ----------
-  const canvas = document.createElement('canvas'); canvas.width = 2048; canvas.height = 2048;
+  const canvas = document.createElement('canvas'); canvas.width = 1024; canvas.height = 1024;
   const ctx = canvas.getContext('2d'), frames = {};
-  let cx = 1, cy = 1, rowH = 0;
-  function add(name, buf) {
-    if (frames[name]) { console.error('ART: duplicate frame name ' + name); throw new Error('ART: duplicate frame ' + name); }
-    if (cx + buf.w + 1 > canvas.width) { cx = 1; cy += rowH + 1; rowH = 0; }
-    if (buf.w + 2 > canvas.width || cy + buf.h + 1 > canvas.height) { console.error('ART: atlas overflow, frame "' + name + '" (' + buf.w + 'x' + buf.h + ') does not fit into ' + canvas.width + 'x' + canvas.height); throw new Error('ART: atlas overflow at ' + name); }
-    frames[name] = { x: cx, y: cy, w: buf.w, h: buf.h }; buf.draw(ctx, cx, cy);
-    cx += buf.w + 1; rowH = Math.max(rowH, buf.h);
+  function sheet(cv, g, list) {
+    let x = 1, y = 1, rowH = 0;
+    return function (name, buf) {
+      if (list[name]) { console.error('ART: duplicate frame name ' + name); throw new Error('ART: duplicate frame ' + name); }
+      if (x + buf.w + 1 > cv.width) { x = 1; y += rowH + 1; rowH = 0; }
+      if (buf.w + 2 > cv.width || y + buf.h + 1 > cv.height) { console.error('ART: atlas overflow, frame "' + name + '"'); throw new Error('ART: atlas overflow at ' + name); }
+      list[name] = { x: x, y: y, w: buf.w, h: buf.h }; buf.draw(g, x, y); x += buf.w + 1; rowH = Math.max(rowH, buf.h);
+    };
+  }
+  const hiCanvas = document.createElement('canvas'); hiCanvas.width = 1024; hiCanvas.height = 512;
+  const hiFrames = {}, addHi = sheet(hiCanvas, hiCanvas.getContext('2d'), hiFrames), addRaw = sheet(canvas, ctx, frames);
+  const FINE = /^(cap_|ic_|skill\d|lock|star[01])/;
+  function add(name, buf) { if (FINE.test(name)) addHi(name, buf); addRaw(name, buf.half()); }
+  // shots in ten sizes: <name>_1 .. <name>_10. Strong shots carry rings of light.
+  const SHOTS = ['nut', 'laser', 'wave', 'rocket', 'flame', 'boomr', 'bub', 'star', 'cherryb', 'icicle', 'zap', 'sawb', 'confetti0', 'confetti1', 'confetti2', 'confetti3', 'yoyo', 'vortex', 'melon', 'seed', 'horn', 'popc'];
+  const TSCALE = [], RINGS = [[], [], ['#fff6d0'], ['#fff6d0'], ['#ffe680'], ['#ffe680'], ['#fff6d0', '#ffb03c'], ['#fff6d0', '#ffb03c'], ['#ffffff', '#ff8ad0'], ['#ffffff', '#ff8ad0', '#a878f0']];
+  for (let t = 0; t < 10; t++) {
+    TSCALE.push(1.12 + t * 0.15); K = TSCALE[t];
+    const put = (name, b) => { if (SHOTS.indexOf(name) >= 0) addRaw(name + '_' + (t + 1), b.half().halo(RINGS[t])); };
+    put('nut', nut()); mkShots(put, true); mkShots2(put); K = 1;
   }
   // planes: pl_<plane>_<pilot>_<prop>; plane<k>_<prop> stays as an alias of pilot 0
   PLANECOL.forEach((pc, k) => { for (let pi = 0; pi < 5; pi++) for (let pr = 0; pr < 2; pr++) { add('pl_' + k + '_' + pi + '_' + pr, plane(pc, !pr, pi)); for (let ex = 1; ex < 3; ex++) add('pl_' + k + '_' + pi + '_pose' + ex + '_' + pr, plane(pc, !pr, pi, ex)); if (!pi) frames['plane' + k + '_' + pr] = frames['pl_' + k + '_0_' + pr]; } });
@@ -976,7 +1073,7 @@ const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12
   add('cloud', cloudBuf(96, 40, 0)); add('cloud2', cloudBuf(64, 30, 2));
   add('acorn', acorn(false)); add('gold', acorn(true)); add('gold_e', goldGhost());
   add('heart', heart(false)); add('heart_e', heart(true)); add('nut', nut());
-  mkShots(add);
+  mkShots(add); mkShots2(add); mkDrops(addRaw); PETS(add);
   Object.keys(ICONS).forEach(k => add('cap_' + k, capsule(k)));
   Object.keys(UICONS).forEach(k => add('ic_' + k, badge(UPC, UICONS[k])));
   SKILLS.forEach((d, k) => add('skill' + k, badge([PLANECOL[k][0], PLANECOL[k][1], PLANECOL[k][2]], d)));
@@ -984,17 +1081,18 @@ const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12
   for (let k = 0; k < 5; k++) add('pilot' + k, portrait(k));
   [['moth', moth], ['mosq', mosq], ['snail', snail], ['frog', frog], ['ufo', ufo], ['firework', firework], ['dandy', dandy], ['bat', bat], ['storm', storm], ['armor', armor]].forEach(q => { add(q[0] + '0', q[1](0)); add(q[0] + '1', q[1](1)); });
   mkExtra(add);
+  K = 1.45; Object.keys(ICONS).forEach(k => { const c = capsule(k); addRaw('pk_' + k, c.half().halo(['#fffbe6'])); }); K = 1;
   const dust = B(10, 10); dust.ell(5, 5, 4, 4, '#fff6e4'); dust.ell(6, 6, 2, 2, '#ead9bc', ['#fff6e4']); add('dust', dust);
   const spark = B(11, 11); spark.poly([[5.5, 0], [7, 4], [11, 5.5], [7, 7], [5.5, 11], [4, 7], [0, 5.5], [4, 4]], GLD); spark.ell(5.5, 5.5, 2, 2, WHT, [GLD]); add('spark', spark);
   const puff = B(14, 14); puff.ell(7, 7, 6, 6, WHT); puff.ell(8.5, 8.5, 3, 3, '#d6e6f6', [WHT]); add('puff', puff);
   const shard = B(6, 6); shard.rect(0, 0, 6, 6, FUR); shard.rect(0, 0, 4, 3, FURL); shard.rect(3, 4, 3, 2, FURD); add('shard', shard);
 
   function icon(name, scale) {
-    const f = frames[name], c = document.createElement('canvas');
+    const hi = hiFrames[name], f = hi || frames[name], c = document.createElement('canvas');
     c.width = f.w * scale; c.height = f.h * scale;
     const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-    g.drawImage(canvas, f.x, f.y, f.w, f.h, 0, 0, c.width, c.height);
+    g.drawImage(hi ? hiCanvas : canvas, f.x, f.y, f.w, f.h, 0, 0, c.width, c.height);
     return c.toDataURL();
   }
-  window.ART = { canvas: canvas, frames: frames, icon: icon, Buf: Buf };
+  window.ART = { canvas: canvas, frames: frames, icon: icon, Buf: Buf, shots: SHOTS, tscale: TSCALE };
 })();

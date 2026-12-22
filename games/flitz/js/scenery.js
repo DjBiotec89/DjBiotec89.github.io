@@ -61,6 +61,24 @@
       const c = document.createElement('canvas'); c.width = b.w; c.height = b.h; const g = c.getContext('2d'); b.draw(g, 0, 0, haze ? hex(haze) : null, haze ? k + (1 - k) * EXTRA : 0); const d = g.getImageData(0, 0, b.w, b.h).data; x = Math.round(x); y = Math.round(y);
       for (let yy = 0; yy < b.h; yy++) for (let xx = 0; xx < b.w; xx++) { const i = (yy * b.w + xx) * 4; if (d[i + 3]) this.set(x + xx, y + yy, [d[i], d[i + 1], d[i + 2]]); }
     }
+    // Half-size version on the game grid. Gradients keep their dithering (the block's colours are picked by a Bayer threshold),
+    // everything else takes the block colour closest to the mean - no blending, so edges stay sharp.
+    half(soft) {
+      const w = this.w >> 1, h = this.h >> 1, o = new Pix(w, h, this.wrap), a = this.a, lum = i => a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const c = []; for (let k = 0; k < 4; k++) { const i = ((y * 2 + (k >> 1)) * this.w + x * 2 + (k & 1)) * 4; if (a[i + 3]) c.push(i); } if (c.length < 2) continue;
+        c.sort((p, q) => lum(p) - lum(q)); let i;
+        if (lum(c[c.length - 1]) - lum(c[0]) < (soft || 34)) i = c[Math.floor(bay(x, y) * c.length)];
+        else { let m = 0; c.forEach(q => { m += lum(q); }); m /= c.length; i = c.reduce((p, q) => Math.abs(lum(q) - m) < Math.abs(lum(p) - m) ? q : p); }
+        o.set(x, y, [a[i], a[i + 1], a[i + 2]]);
+      }
+      return o;
+    }
+    // aerial perspective: the whole strip moves towards the haze colour, plus dithered mist rising from the horizon
+    air(col, k, y0, y1, mist) {
+      const c = hex(col); for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { let q = k; if (mist && y > y0) { const v = Math.min(1, (y - y0) / (y1 - y0)) * mist * 5; q = Math.min(0.9, k + (Math.floor(v) + (bay(x, y) < v % 1 ? 1 : 0)) / 5); } if (q > 0) this.blend(x, y, c, q); }
+      return this;
+    }
     canvas() { const c = document.createElement('canvas'); c.width = this.w; c.height = this.h; const g = c.getContext('2d'), im = g.createImageData(this.w, this.h); im.data.set(this.a); g.putImageData(im, 0, 0); return c; }
   }
   const B = (w, h) => new Buf(w, h), TAU = Math.PI * 2;
@@ -298,15 +316,21 @@
       p.rect(0, top, w, h - top, '#5a2438'); const cs = ['#6a2a3c', '#94383c', '#c05040', '#e47850', '#ffb070', '#ffe0a0'].map(hex); for (let j = Math.ceil((h - top) / 13); j >= 0; j--) for (let i = -1; i < 17; i++) { const cx = i * 32 + (j & 1) * 16 + 16, cy = top + 4 + j * 13, v = hash((i + 16 + (i < 0 ? 0 : 0)) % 16, j); for (let y = 0; y < 21; y++) for (let x = -16; x < 16; x++) { const hw = y < 9 ? 16 : 16 * Math.sqrt(Math.max(0, 1 - Math.pow((y - 9) / 12, 2))); if (Math.abs(x + 0.5) > hw) continue; const ed = hw - Math.abs(x + 0.5) < 1.2 || (y > 9 && 16 * Math.sqrt(Math.max(0, 1 - Math.pow((y - 7.6) / 12, 2))) < Math.abs(x + 0.5)); let L = 2.4 - x / 16 * 1.3 + (v - 0.5) * 1.3 - (y < 6 ? 0.9 : 0) - j * 0.16; const Y = cy + y - 6; if (Y >= top) p.set(cx + x, Y, ed ? cs[0] : cs[Math.max(1, Math.min(4, Math.round(L)))]); } }
       for (let x = 0; x < w; x++) { const u = x % 32; for (let y = 0; y < 9; y++) p.set(x, top + y - 2, y === 0 ? [90, 36, 56] : u < 1 ? cs[0] : cs[Math.max(1, Math.min(5, Math.round(4.6 - y * 0.5 - Math.abs(u - 12) * 0.08)))]); p.set(x, top + 7, cs[0]); } for (let i = 0; i < 6; i++) p.blobs(bush(i * 90 + r() * 40, top + 3, 30, 8, r, 12), ['#4a5a3c', '#6c8444', '#a0b050', '#dcd070'], { cell: 3, amp: 0.4 });
     }
-    return p.canvas();
+    return p;
   }
 
   const BUILD = { garden: garden, kitchen: kitchen, toys: toys, cellar: cellar, roofs: roofs }, cache = {};
+  // [far, mid, near]: how much every strip fades into the air, and how strong the mist at its foot is
+  const AIR = { garden: [[0.2, 0.55], [0.12, 0.34], [0, 0]], kitchen: [[0.2, 0], [0.12, 0.2], [0.04, 0]], toys: [[0.24, 0], [0.12, 0.2], [0.04, 0]], cellar: [[0.22, 0.3], [0.1, 0.25], [0, 0]], roofs: [[0.26, 0.5], [0.1, 0.5], [0, 0]] };
   window.SCENE = {
-    W: W, H: H,
-    sky(deco, w, h) { const p = new Pix(w, h, false); SKY[deco](p, w, h); return p.canvas(); },
+    W: W / 2, H: H / 2,                                    // strips on the game grid (1 px = 1 unit)
+    sky(deco, w, h) { const p = new Pix(w * 2, h * 2, false); SKY[deco](p, w * 2, h * 2); return p.half(70).canvas(); },
     // [far, mid, near, front] canvases, painted once per world
-    layers(deco) { EXTRA = DEPTH[deco]; if (!cache[deco]) cache[deco] = BUILD[deco]().concat([front(deco)]).map(p => p.canvas()); return cache[deco]; },
-    ground: ground
+    layers(deco) {
+      EXTRA = DEPTH[deco];
+      if (!cache[deco]) cache[deco] = BUILD[deco]().concat([front(deco)]).map((p, i) => { const o = p.half(), a = AIR[deco][i]; return (a ? o.air(HZ[deco], a[0], 150, GL / 2, a[1]) : o).canvas(); });
+      return cache[deco];
+    },
+    ground(deco, h, top, ceil) { return ground(deco, h * 2, top * 2, ceil).half().canvas(); }
   };
 })();

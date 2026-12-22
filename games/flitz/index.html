@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>FLITZ – Kleiner Held, grosse Welt (Testbuild)</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="flitz-build" content="20261222-pixelart">
+<meta name="flitz-build" content="20261222-raster">
 <meta name="theme-color" content="#120d22">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="FLITZ ist ein Pixelart-Arcade-Shooter mit einem Eichhörnchen im Propellerflugzeug.">
@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 img{image-rendering:pixelated}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/flight-deck.css?v=20261222-pixelart">
+<link rel="stylesheet" href="assets/flight-deck.css?v=20261222-raster">
 </head>
 <body>
 
@@ -458,7 +458,7 @@ body.lowfx .rv{opacity:1}
     </div></div>
 
     <div class="scr" id="scr-codex"><div class="wrap">
-      <h3 class="sec"><span>50 Power-ups warten im Flug auf dich</span><button class="btn ghost" id="btnCodexBack" type="button">Zurück</button></h3>
+      <h3 class="sec"><span>64 Power-ups warten im Flug auf dich</span><button class="btn ghost" id="btnCodexBack" type="button">Zurück</button></h3>
       <div id="codex"></div>
     </div></div>
 
@@ -514,12 +514,12 @@ body.lowfx .rv{opacity:1}
 </div>
 
 <script src="../vendor/three-r128.min.js"></script>
-<script src="js/sprites.js?v=20261222-pixelart"></script>
-<script src="js/scenery.js?v=20261222-pixelart"></script>
-<script src="js/content.js?v=20261222-pixelart"></script>
-<script src="js/audio.js?v=20261222-pixelart"></script>
-<script src="js/game.js?v=20261222-pixelart"></script>
-<script src="js/meta.js?v=20261222-pixelart"></script>
+<script src="js/sprites.js?v=20261222-raster"></script>
+<script src="js/scenery.js?v=20261222-raster"></script>
+<script src="js/content.js?v=20261222-raster"></script>
+<script src="js/audio.js?v=20261222-raster"></script>
+<script src="js/game.js?v=20261222-raster"></script>
+<script src="js/meta.js?v=20261222-raster"></script>
 <script>
 if (!window.FLITZ || !window.META) {
   document.getElementById('title').classList.remove('on');

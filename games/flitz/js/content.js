@@ -1,5 +1,5 @@
 // FLITZ – all game content as data: worlds, stages, enemies, power-ups, pilots, planes, workshop upgrades.
-// Texts are Hochdeutsch with Swiss spelling (ss). Sizes (w/h) are hit boxes in game units (1 unit = 2 sprite px).
+// Texts are Hochdeutsch with Swiss spelling (ss). Sizes (w/h) are hit boxes in game units (1 unit = 1 screen px; enemy sprites are designed at 2 px per unit and rasterised at half size).
 (function () {
   'use strict';
   const WORLDS = [
@@ -24,9 +24,10 @@
   // soft and ramps up; HP0 only follows the workshop upgrades, HP1 is what the in-flight build has to keep up with.
   // (worlds 2-3 lowered after the playfield was zoomed out: the taller band spreads enemies, so straight shots hit less often)
   const HP0 = [1.0, 1.1, 1.15, 1.2,   1.25, 1.3, 1.35, 1.4,   1.45, 1.5, 1.55, 1.6,   1.6, 1.65, 1.7, 1.75,   1.8, 1.85, 1.9, 2.0];
-  const HP1 = [4.8, 9.0, 10.8, 5.4,   12.6, 7.8, 11.4, 6.0,   16.0, 19.4, 21.2, 8.4,   38.4, 31.2, 32.4, 12.0,   36.0, 36.0, 36.0, 31.2];
+  const HP1 = [6.5, 12.2, 18.4, 9.2,   23.7, 14.7, 21.4, 11.3,   19.2, 23.3, 25.4, 10.1,   72.2, 58.7, 60.9, 22.6,   67.7, 67.7, 67.7, 58.7];
+  // (2026-12-22: HP1 raised and FIRE lowered - shots grow with every upgrade now, enemies drop capsules and there are 64 power-ups)
   const DENS = [0.10, 0.44, 0.50, 0.54,   0.44, 0.48, 0.52, 0.56,   0.52, 0.55, 0.59, 0.66,   0.60, 0.63, 0.66, 0.70,   0.78, 0.82, 0.86, 0.90];
-  const FIRE = [0.54, 0.33, 0.31, 0.53,   0.32, 0.44, 0.35, 0.62,   0.34, 0.33, 0.33, 0.58,   0.30, 0.30, 0.30, 0.49,   0.30, 0.30, 0.30, 0.30];
+  const FIRE = [0.48, 0.29, 0.28, 0.47,   0.28, 0.39, 0.31, 0.55,   0.3, 0.29, 0.29, 0.52,   0.27, 0.27, 0.27, 0.44,   0.27, 0.27, 0.27, 0.27];
   const BUL =  [1.10, 1.16, 1.19, 1.15,   1.24, 1.18, 1.22, 1.18,   1.27, 1.31, 1.31, 1.22,   1.35, 1.28, 1.29, 1.25,   1.43, 1.48, 1.43, 1.45];
   const SPD =  [1.00, 1.01, 1.02, 1.04,   1.05, 1.06, 1.07, 1.08,   1.10, 1.11, 1.12, 1.13,   1.15, 1.16, 1.17, 1.18,   1.21, 1.22, 1.24, 1.25];
   const BHP = [1, 1, 1, 1, 1], BFIRE = [1.32, 1.45, 1.4, 1.32, 0.62];      // per world: boss HP scale, boss reload scale (lower = more bullets)
@@ -101,6 +102,10 @@
     saw: P('Sägeblatt', 'Langsam, gross, sägt sich durch ganze Reihen.', 'w', 5, 5, 2),
     shotgun: P('Konfetti-Kanone', 'Viele Schnipsel auf kurze Distanz. Peng!', 'w', 5, 5, 2),
     beam: P('Regenbogen-Strahl', 'Dauerstrahl, der ununterbrochen Schaden macht.', 'w', 5, 5, 2),
+    yoyo: P('Jo-Jo', 'Saust an der Schnur hinaus, bleibt sirrend stehen und kommt zurück.', 'w', 5, 5, 2),
+    vortex: P('Strudel', 'Saugt Gegner und Kugeln an und platzt dann.', 'w', 5, 5, 2),
+    melon: P('Melonen-Mörser', 'Dicke Melone, die in einen Ring aus Kernen zerplatzt.', 'w', 5, 5, 2),
+    horn: P('Posaune', 'Breite Schallwellen stossen Gegner zurück und wischen Kugeln weg.', 'w', 5, 5, 2),
     // ---- passives
     mis: P('Eichel-Raketen', 'Zielsuchende Raketen starten von selbst.', 'p', 3, 8, 2),
     opt: P('Glühwürmchen-Freund', 'Ein Freund fliegt hinterher und schiesst mit.', 'p', 3, 8, 2),
@@ -122,6 +127,12 @@
     xpup: P('Schlaukopf', 'Gegner geben 20% mehr Erfahrung.', 'p', 3, 6, 0),
     luck: P('Glücksklee', 'Eine vierte Karte zur Auswahl und bessere Beute.', 'p', 2, 5, 0),
     reshield: P('Dauer-Schutzblase', 'Die Schutzblase kommt alle 20 Sekunden zurück.', 'p', 2, 5, 0),
+    umbrella: P('Regenschirm', 'Klappt immer wieder vorne auf und wirft Kugeln zurück.', 'p', 3, 7, 2),
+    trail: P('Kometenschweif', 'Hinter dem Flugzeug brennt eine heisse Spur.', 'p', 3, 7, 1),
+    cloud: P('Wölkchen', 'Eine kleine Wolke fliegt mit und schleudert Blitze.', 'p', 3, 8, 2),
+    jackpot: P('Riesennuss', 'Jede 10. Salve bringt eine gewaltige Nuss dazu.', 'p', 3, 7, 1),
+    popcorn: P('Popcorn', 'Besiegte Gegner platzen und verschiessen Popcorn.', 'p', 3, 8, 2),
+    piggy: P('Sparschwein', 'Alle 20 Eicheln explodiert ein Ring aus Goldnüssen.', 'p', 3, 6, 1),
     // ---- instant / timed
     bomb: P('Spezial-Ladung +1', 'Lädt die Spezialfähigkeit deines Flugzeugs sofort auf.', 'i', 1, 4, 3),
     maxhp: P('Extra-Herz', 'Ein zusätzliches Herz, sofort gefüllt.', 'i', 1, 4, 1),
@@ -137,6 +148,10 @@
     clone: P('Doppelgänger', 'Ein Spiegelflugzeug kämpft 10 Sekunden mit.', 'i', 1, 0, 3),
     picnic: P('Picknick', 'Füllt bis zu 3 Herzen auf.', 'i', 1, 3, 1),
     goldrush: P('Goldrausch', '10 Sekunden lässt jeder Abschuss Eicheln fallen.', 'i', 1, 0, 3),
+    giant: P('Riesen-Flieger', '8 Sekunden riesengross: ramme alles aus dem Weg!', 'i', 1, 0, 3),
+    wand: P('Zauberstab', 'Verwandelt alle Kugeln in Eicheln.', 'i', 1, 0, 3),
+    party: P('Ballon-Party', 'Drei Ballons bringen dir drei neue Kapseln.', 'i', 1, 0, 1),
+    chest: P('Schatztruhe', 'Zwei zufällige Talente steigen eine Stufe.', 'i', 1, 2, 1),
     heart: P('Herz', 'Füllt ein Herz auf.', 'i', 1, 0, 0)
   };
   Object.keys(POWERUPS).forEach(k => { POWERUPS[k].id = k; });
