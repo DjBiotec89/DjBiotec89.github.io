@@ -185,9 +185,9 @@
     $('hprev').innerHTML = '<div class="plate">' + crewDisplay(k, p) + '</div><b class="nm">' + PI.name + ' · ' + PL.name + '</b>' +
       '<span class="tx">' + PI.animal + ': ' + PI.desc + '</span><span class="tx">' + PL.name + ': ' + PL.desc + '</span>' +
       '<span class="skc"><span>' + img(PL.skill.icon) + 'Spezial: ' + PL.skill.name + '</span><span class="tx">' + PL.skill.desc + '</span></span>';
-    $('planeInfo').textContent = C.PLANES.filter(q => F.planeOpen(q.id)).length + '/5 · ' + ts + ' Goldeicheln';
+    $('planeInfo').textContent = C.PLANES.filter(q => F.planeOpen(q.id)).length + '/' + C.PLANES.length + ' · ' + ts + ' Goldeicheln';
     $('pilotInfo').textContent = S.pilots.filter(Boolean).length + '/5';
-    $('planes').innerHTML = C.PLANES.map(q => {
+    $('planes').innerHTML = C.PLANES.slice().sort((a, b) => a.stars - b.stars).map(q => {
       const open = F.planeOpen(q.id), sel = q.id === k;
       return '<div class="card pcd plane' + (sel ? ' sel' : '') + (open ? '' : ' lock') + '" data-k="' + q.id + '">' + '<b>' + q.name + '</b>' + img(planeFrame(q.id, p)) +
         '<div class="inf"><span class="tx">' + q.desc + '</span></div>' +

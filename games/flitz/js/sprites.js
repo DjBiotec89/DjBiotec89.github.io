@@ -916,6 +916,7 @@ const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12
     f = B(44, 10).flat(); f.ell(22, 5, 20, 4, '#1c1438'); for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) if (((x >> 1) + (y >> 1)) & 1) f.d[y * f.w + x] = 0; add('shadow', f);
     [['tr_fire', '#ff9a3c', '#ffe680'], ['tr_ice', '#7fe0ff', '#ffffff'], ['tr_star', '#ffe14a', '#ffffff'], ['tr_leaf', '#8ee070', '#e4ffc0']].forEach(q => { f = B(10, 10).flat(); f.poly([[5, 0], [6.6, 3.4], [10, 5], [6.6, 6.6], [5, 10], [3.4, 6.6], [0, 5], [3.4, 3.4]], q[1]); f.rect(4, 4, 2, 2, q[2]); add(q[0], f); });
     f = B(4, 4).flat(); f.rect(0, 0, 4, 4, '#fff6e0'); add('string', f);
+    f = B(12, 12); f.ell(6, 6, 5, 5, '#c8f0ff'); f.ell(4.6, 4.6, 1.8, 1.8, WHT, '*'); f.outline('#5aa0d0'); add('bubp', f);
   };
   function mkExtra(add) {
     let f = B(16, 16); ring(f, 8, 8, 7, 7, 3.6, EP); ring(f, 8, 8, 5.8, 5.8, 1.3, WHT); f.rim(EP, 1, 1, EPD, 1, [WHT]); f.outline(EPO); add('ering', f);
@@ -937,9 +938,6 @@ const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12
       b.ell(17, 16.5, 2.5, 3, EYE, [FUR, FURD]); b.rect(17, 14, 2, 2, WHT, [EYE]); b.ell(12, 19, 1.6, 1, PNK, [FUR, FURD]);
       b.outline(O); f.blit(b); add('drone' + k, f);
     }
-    const src = plane(PLANECOL[1], true, 0), g = B(96, 72), oi = id(O);
-    for (let i = 0; i < src.d.length; i++) { const v = src.d[i]; if (!v) continue; const s = cols[v], lum = (parseInt(s.substr(1, 2), 16) * 0.3 + parseInt(s.substr(3, 2), 16) * 0.59 + parseInt(s.substr(5, 2), 16) * 0.11) / 255; g.d[i] = id(v === oi || lum < 0.3 ? '#7fb0e8' : lum > 0.8 ? '#f4fbff' : lum > 0.55 ? '#d6ecff' : '#b4d6fa'); }
-    add('ghostplane', g);
     f = B(96, 96);
     for (let y = 0; y < 96; y++) for (let x = 0; x < 96; x++) { const dx = x + 0.5 - 48, dy = y + 0.5 - 48, r = Math.hypot(dx, dy), a = (Math.atan2(dy, dx) + Math.PI) / (Math.PI * 2) * 12, fa = a - Math.floor(a); if (r > 40.5 && r < 43.5 && fa < 0.62) f.d[y * 96 + x] = id(r > 41.4 && r < 42.6 ? WHT : '#ffe680'); }
     for (let i = 0; i < 12; i++) { const a = (i + 0.81) / 12 * Math.PI * 2 - Math.PI, big = i % 3 === 0, x = 48 + Math.cos(a) * 42, y = 48 + Math.sin(a) * 42, R = big ? 5.5 : 3; if (big) f.poly(starPts(x, y, R + 1.5, R * 0.5, 4, Math.PI / 4), '#ffd24a'); f.poly(starPts(x, y, R, R * 0.36, 4), big ? WHT : '#fff3a6'); }
@@ -1061,8 +1059,31 @@ const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12
     const put = (name, b) => { if (SHOTS.indexOf(name) >= 0) addRaw(name + '_' + (t + 1), b.half().halo(RINGS[t])); };
     put('nut', nut()); mkShots(put, true); mkShots2(put); K = 1;
   }
-  // planes: pl_<plane>_<pilot>_<prop>; plane<k>_<prop> stays as an alias of pilot 0
-  PLANECOL.forEach((pc, k) => { for (let pi = 0; pi < 5; pi++) for (let pr = 0; pr < 2; pr++) { add('pl_' + k + '_' + pi + '_' + pr, plane(pc, !pr, pi)); for (let ex = 1; ex < 3; ex++) add('pl_' + k + '_' + pi + '_pose' + ex + '_' + pr, plane(pc, !pr, pi, ex)); if (!pi) frames['plane' + k + '_' + pr] = frames['pl_' + k + '_0_' + pr]; } });
+  // Planes are drawn on demand (25 planes x 5 pilots x 6 poses would not fit): the flown one lives in seven fixed atlas slots.
+  // Hulls 0-4 are propeller planes in five colours, the others come from js/planes.js via ART.addHull.
+  const SHAPES = PLANECOL.map(c => ({ draw: (pi, pr, ex) => plane(c, !pr, pi, ex) })), PBUF = {};
+  function planeBuf(k, pi, ex, pr) {
+    const n = [k, pi, ex, pr].join('/'); if (PBUF[n]) return PBUF[n];
+    const q = SHAPES[k]; let f;
+    if (q.draw) f = q.draw(pi, pr, ex);
+    else {
+      f = B(96, 72); const d = q.head || [6, 0], hk = pi + '/' + pr + '/' + ex; if (q.back) q.back(f, pr);
+      if (!pi) { const t = B(96, 72), D = [d[0] - 6 + (q.tail || 0), d[1]]; tail(t, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12, 8.5], [16, 6.5 + pr, 5.6], [9, 8 + pr, 3.6]].map(v => [v[0] + D[0], v[1] + D[1], v[2]])); t.outline(O); f.blit(t); }
+      if (q.back2) q.back2(f, pr);
+      f.blit(HEADS[hk] || (HEADS[hk] = pilotHead(pi, pr, ex)), d[0], d[1]); q.front(f, pr);
+    }
+    return PBUF[n] = f.half();
+  }
+  const SLOT = {}; [0, 1, 2, 3, 4, 5, 6].forEach(i => { addRaw('slot' + i, new Buf(48, 36)); SLOT[i] = frames['slot' + i]; });
+  let flown = '';
+  function usePlane(k, pi) {
+    const pre = 'pl_' + k + '_' + pi + '_'; if (flown === pre) return false;
+    Object.keys(frames).forEach(n => { if (/^pl_/.test(n)) delete frames[n]; }); flown = pre;
+    const put = (i, name, b) => { const q = SLOT[i]; ctx.clearRect(q.x, q.y, q.w, q.h); b.draw(ctx, q.x, q.y); frames[name] = q; };
+    for (let ex = 0; ex < 3; ex++) for (let pr = 0; pr < 2; pr++) put(ex * 2 + pr, pre + (ex ? 'pose' + ex + '_' : '') + pr, planeBuf(k, pi, ex, pr));
+    const src = planeBuf(k, pi, 0, 1), g = new Buf(48, 36).flat(); for (let i = 0; i < src.d.length; i++) if (src.d[i]) g.d[i] = id(lumOf(src.d[i]) < 0.3 ? '#7fb0ea' : lumOf(src.d[i]) < 0.6 ? '#b0d6fa' : '#eaf6ff');
+    put(6, 'ghostplane', g); return true;
+  }
   [['bossQ', bossQueen], ['bossB', bossBeetle], ['bossR', bossRobot], ['bossS', bossSpider], ['bossC', bossCrow]].forEach(q => { add(q[0] + '0', q[1](0)); add(q[0] + '1', q[1](1)); });
   add('wasp0', bee(0)); add('wasp1', bee(1));
   for (let i = 0; i < 2; i++) add('hog' + i, hog(i * Math.PI)); add('beetle0', beetle(0));
@@ -1088,11 +1109,15 @@ const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12
   const shard = B(6, 6); shard.rect(0, 0, 6, 6, FUR); shard.rect(0, 0, 4, 3, FURL); shard.rect(3, 4, 3, 2, FURD); add('shard', shard);
 
   function icon(name, scale) {
+    const pm = /^pl_(\d+)_(\d)_(?:pose(\d)_)?(\d)$/.exec(name);
+    if (pm) { const b = planeBuf(+pm[1], +pm[2], +(pm[3] || 0), +pm[4]), q = document.createElement('canvas'), o = document.createElement('canvas'); q.width = b.w; q.height = b.h; b.draw(q.getContext('2d'), 0, 0); o.width = b.w * scale; o.height = b.h * scale; const g = o.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(q, 0, 0, o.width, o.height); return o.toDataURL(); }
     const hi = hiFrames[name], f = hi || frames[name], c = document.createElement('canvas');
     c.width = f.w * scale; c.height = f.h * scale;
     const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
     g.drawImage(hi ? hiCanvas : canvas, f.x, f.y, f.w, f.h, 0, 0, c.width, c.height);
     return c.toDataURL();
   }
-  window.ART = { canvas: canvas, frames: frames, icon: icon, Buf: Buf, shots: SHOTS, tscale: TSCALE };
+  window.ART = { canvas: canvas, frames: frames, icon: icon, Buf: Buf, shots: SHOTS, tscale: TSCALE, usePlane: usePlane,
+    addHull: (k, q) => { SHAPES[k] = q; }, addFx: (name, buf) => add(name, buf), addSkillIcon: (k, c, draw) => add('skill' + k, badge(c, draw)),
+    kit: { B: B, ring: ring, crop: crop, starPts: starPts, spk: spk, id: id, O: O, BAY: BAY, nut: nut, tail: tail } };
 })();

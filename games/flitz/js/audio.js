@@ -171,6 +171,13 @@
       seq([1047, 1319, 1568, 2093, 1568, 2093, 2637], 0.36, 0.3, 'triangle', 0.08, 0.5);
       T(1047, 262, 0.28, 'triangle', 0.12, 3.0);
     },
+    // shared sounds of the 20 newer skills
+    sk_wind() { Z(1.1, 0.24, 0, 'bandpass', 300, 2600); Z(0.9, 0.16, 0.9, 'bandpass', 2600, 400); T(200, 620, 0.9, 'sine', 0.14); T(620, 220, 0.8, 'sine', 0.12, 0.9); },
+    sk_boom() { T(90, 420, 0.22, 'sawtooth', 0.1); boom(0.24, 0.9); boom(0.5, 0.5); T(1200, 200, 0.4, 'triangle', 0.1, 0.24); },
+    sk_zap() { T(200, 1800, 0.24, 'sawtooth', 0.08); [0.24, 0.42, 0.6].forEach(d => { T(1800, 140, 0.16, 'square', 0.09, d); Z(0.14, 0.18, d, 'highpass', 2400); T(120, 50, 0.2, 'triangle', 0.26, d); }); },
+    sk_magic() { seq([523, 659, 831, 1047, 1319, 1661, 2093], 0.06, 0.2, 'triangle', 0.13); seq([1047, 1319, 1661], 0.12, 0.3, 'sine', 0.12, 0.42); Z(0.6, 0.05, 0.1, 'highpass', 7000); },
+    sk_engine() { for (let i = 0; i < 9; i++) { T(110 + i * 12, 70, 0.07, 'square', 0.1, i * 0.075); Z(0.05, 0.12, i * 0.075, 'lowpass', 900); } T(180, 700, 0.6, 'sawtooth', 0.09, 0.5); T(1319, 1319, 0.3, 'triangle', 0.1, 0.7); },
+    sk_water() { Z(1.4, 0.28, 0, 'lowpass', 300, 2400); [0.1, 0.25, 0.4, 0.55, 0.7].forEach((d, i) => T(260 + i * 80, 560 + i * 150, 0.09, 'sine', 0.15, d)); T(90, 60, 0.9, 'sine', 0.25); },
     skillready() { T(1319, 1319, 0.08, 'square', 0.09); T(1976, 1976, 0.28, 'triangle', 0.14, 0.07); T(2637, 2637, 0.3, 'triangle', 0.07, 0.14); },
     combo(n) {                        // n = tier 1..3
       const k = n >= 3 ? 3 : n >= 2 ? 2 : 1, f = 784 * Math.pow(1.2599, k - 1), m = [1, 1.26, 1.498, 2, 2.52].slice(0, k + 2);
@@ -185,10 +192,10 @@
   };
   // minimum seconds between two plays of the same sfx (default 0.03)
   const RATE = { shoot: 0.1, xp: 0.06, hit: 0.05, stomp: 0.06, acorn: 0.04, throw: 0.07, laser: 0.12, zap: 0.1, crit: 0.08, freeze: 0.25,
-    warn: 0.3, hurt: 0.12, bomb: 0.25, powerup: 0.08, shield: 0.1, land: 0.06, ui: 0.04, deny: 0.15, skill0: 0.5, skill1: 0.5, skill1end: 0.3, skill2: 0.5, skill3: 0.5, skill4: 1.5, skillready: 0.5, combo: 0.15, mission: 0.5, reward: 0.05,
+    warn: 0.3, hurt: 0.12, bomb: 0.25, powerup: 0.08, shield: 0.1, land: 0.06, ui: 0.04, deny: 0.15, skill0: 0.5, skill1: 0.5, skill1end: 0.3, skill2: 0.5, skill3: 0.5, skill4: 1.5, sk_wind: 1, sk_boom: 0.8, sk_zap: 0.8, sk_magic: 0.8, sk_engine: 0.8, sk_water: 1, skillready: 0.5, combo: 0.15, mission: 0.5, reward: 0.05,
     bossdie: 1, die: 0.5, fail: 1, win: 1, unlock: 1, levelup: 0.3 };
   const PRIO = { hurt: 1, die: 1, bossdie: 1, bomb: 1, levelup: 1, win: 1, fail: 1, unlock: 1, warn: 1, ui: 1, card: 1, buy: 1, deny: 1,
-    skill0: 1, skill1: 1, skill1end: 1, skill2: 1, skill3: 1, skill4: 1, skillready: 1, combo: 1, mission: 1 };
+    skill0: 1, skill1: 1, skill1end: 1, skill2: 1, skill3: 1, skill4: 1, sk_wind: 1, sk_boom: 1, sk_zap: 1, sk_magic: 1, sk_engine: 1, sk_water: 1, skillready: 1, combo: 1, mission: 1 };
   const MAX_SFX_VOICES = 20, HARD_SFX_VOICES = 36;   // normal sfx / priority sfx are dropped above these
   function sfx(name, arg) {
     if (!ac || muted || typeof name !== 'string' || !Object.prototype.hasOwnProperty.call(SFX, name)) return;

@@ -164,6 +164,7 @@
     { id: 4, name: 'Kiki', animal: 'Katze', cost: 1500, desc: '15% Glückstreffer, startet mit Schutzblase.', perk: { crit: 0.15, shield: true } }
   ];
   // Each plane keeps a small passive perk (init) and owns one active signature skill (B button / key X).
+  const X = (id, name, stars, desc, init, fly, sk, sn, dur, snd, sd) => ({ id: id, name: name, stars: stars, desc: desc, init: init, fly: fly, skill: { id: 'sk_' + sk, name: sn, icon: 'skill' + id, sound: 'sk_' + snd, dur: dur, desc: sd } });
   const PLANES = [
     { id: 0, name: 'Roter Flitzer', stars: 0, desc: 'Der Allrounder.', init: {},
       skill: { id: 'sk_storm', name: 'Nuss-Sturm', icon: 'skill0', sound: 'skill0', dur: 2.5, desc: 'Ein Fächer aus Riesennüssen und Nussregen von oben fegt Gegner und Kugeln weg.' } },
@@ -174,8 +175,30 @@
     { id: 3, name: 'Goldpfeil', stars: 24, desc: 'Startet mit Glühwürmchen und Magnet.', init: { opt: 1, magnet: 1 },
       skill: { id: 'sk_stars', name: 'Sternschnuppen', icon: 'skill3', sound: 'skill3', dur: 4, desc: 'Sternschnuppen regnen 4 Sekunden lang herab. Ihre Opfer lassen Extra-Eicheln fallen.' } },
     { id: 4, name: 'Sternenjäger', stars: 36, desc: 'Startet mit Laser Stufe 2 und voller Spezial-Ladung.', init: { weapon: 'laser', wl: 2, charge: 1 },
-      skill: { id: 'sk_rainbow', name: 'Regenbogen-Kanone', icon: 'skill4', sound: 'skill4', dur: 3, desc: 'Ein riesiger Regenbogenstrahl brennt 3 Sekunden lang quer über den Bildschirm.' } }
-  ];
+      skill: { id: 'sk_rainbow', name: 'Regenbogen-Kanone', icon: 'skill4', sound: 'skill4', dur: 3, desc: 'Ein riesiger Regenbogenstrahl brennt 3 Sekunden lang quer über den Bildschirm.' } },
+    // Planes 5-24 (js/planes.js draws them). init: any talent id or weapon / wl / hp / charge / shield; fly: sp speed, tilt, bob (hover height),
+    // drift (keyboard inertia), ex exhaust particle.
+    X(5, 'Brummkopter', 2, 'Schwebt ganz ruhig. Startet mit Streuschuss.', { weapon: 'spread' }, { tilt: 0.3, bob: 1.6, ex: 'puff' }, 'tornado', 'Wirbelsturm', 4.2, 'wind', 'Zwei Tornados ziehen los und reissen alles in ihren Trichter.'),
+    X(14, 'Papierflieger', 4, 'Winzig und flink, dafür ein Herz weniger. Startet mit Bumerang.', { weapon: 'boom', hp: -1, turbo: 1, tiny: true }, { sp: 0.15, tilt: 1.6, ex: '' }, 'flock', 'Papierschwarm', 2.6, 'wind', 'Ein Schwarm aus Papierfliegern sucht sich seine Ziele selbst.'),
+    X(7, 'Wolkengleiter', 8, 'Gleitet weich nach. Startet mit Wellen-Schuss und mehr Erfahrung.', { weapon: 'wave', xpup: 1 }, { drift: 1, tilt: 1.5, ex: '' }, 'thermal', 'Aufwind', 4, 'wind', 'Warme Luftwirbel steigen auf und schleudern Gegner in die Höhe.'),
+    X(10, 'Regenbogenballon', 10, 'Langsam, aber mit zwei Herzen mehr. Startet mit Sternen-Schuss.', { weapon: 'star', hp: 2 }, { sp: -0.12, tilt: 0.1, bob: 2.4, ex: '' }, 'balloons', 'Ballonparade', 4, 'magic', 'Dutzende Ballons steigen auf und platzen an den Gegnern.'),
+    X(12, 'Alter Doppeldecker', 12, 'Schiesst nach vorne und hinten.', { weapon: 'double', rear: 1 }, { ex: 'puff' }, 'squad', 'Looping-Staffel', 4.6, 'engine', 'Vier Freunde fliegen Loopings und feuern aus allen Rohren.'),
+    X(16, 'Quadro', 16, 'Startet mit Wach-Drohne und Kreisel-Nüssen.', { drone: 1, orbit: 1 }, { tilt: 0.2, bob: 1.2, ex: '' }, 'emp', 'EMP-Puls', 1.6, 'zap', 'Drei Pulswellen löschen Kugeln und legen alle Gegner kurz lahm.'),
+    X(22, 'Luft-U-Boot', 18, 'Startet mit Eichel-Raketen Stufe 2.', { mis: 2 }, { sp: -0.06, tilt: 0.6, ex: 'bubp' }, 'torpedo', 'Torpedo-Salve', 2.8, 'water', 'Schlängelnde Torpedos explodieren mit grossem Radius.'),
+    X(13, 'Wasserflugzeug', 20, 'Startet mit Seifenblasen Stufe 2.', { weapon: 'bubble', wl: 2 }, { ex: 'bubp' }, 'tide', 'Riesenwelle', 2.8, 'water', 'Eine haushohe Welle rollt durch die ganze Stufe.'),
+    X(9, 'Dicker Zeppelin', 22, 'Behäbig, dafür drei Herzen mehr. Startet mit Kirsch-Bomben.', { weapon: 'cherry', wl: 2, hp: 3 }, { sp: -0.18, tilt: 0.1, bob: 1.6, ex: 'puff' }, 'bombs', 'Bombenteppich', 3.4, 'boom', 'Dicke Bomben regnen Reihe um Reihe über den Bildschirm.'),
+    X(15, 'Lenkdrachen', 26, 'Startet mit Kettenblitz und einem Wölkchen.', { weapon: 'lightning', cloud: 1 }, { tilt: 1.4, bob: 2, ex: '' }, 'thunder', 'Donnerwetter', 3.6, 'zap', 'Blitz um Blitz schlägt in die Gegner ein.'),
+    X(6, 'Düsenjet', 28, 'Der Schnellste. Startet mit Laser und Durchschuss.', { weapon: 'laser', pierce: 1 }, { sp: 0.25, tilt: 1.3, ex: 'tr_fire' }, 'sonic', 'Überschallknall', 1.8, 'boom', 'Fünf Schockwellen rasen durch alles hindurch.'),
+    X(23, 'Badewanne', 30, 'Startet mit Regenschirm und Schutzblase.', { umbrella: 1, shield: true, weapon: 'bubble' }, { sp: -0.05, tilt: 0.5, bob: 1.4, ex: 'bubp' }, 'foam', 'Schaumparty', 4.2, 'water', 'Schaumberge füllen die Luft und bremsen alles aus.'),
+    X(20, 'Hexenbesen', 32, 'Startet mit Strudel und Glücksklee.', { weapon: 'vortex', luck: 1 }, { sp: 0.08, tilt: 1.4, ex: 'tr_star' }, 'pumpkin', 'Kürbiszauber', 4, 'magic', 'Freche Kürbisse hüpfen kreuz und quer durchs Bild.'),
+    X(18, 'Libelle', 34, 'Sehr wendig. Startet mit Schnellfeuer und Glückstreffern.', { rate: 1, crit: 1 }, { sp: 0.18, tilt: 0.8, bob: 1, ex: '' }, 'slash', 'Sirr-Klingen', 2.4, 'wind', 'Blitzschnell von Gegner zu Gegner, unverwundbar und mit scharfen Flügeln.'),
+    X(19, 'Fliegender Teppich', 38, 'Startet mit Jo-Jo und Sparschwein.', { weapon: 'yoyo', wl: 2, piggy: 1 }, { tilt: 1, bob: 2, ex: 'tr_star' }, 'genie', 'Flaschengeist', 3.8, 'magic', 'Ein Katzengeist aus der Lampe teilt riesige Pfotenhiebe aus.'),
+    X(21, 'Himmelslok', 40, 'Startet mit Konfetti-Kanone und Stachelrumpf.', { weapon: 'shotgun', thorns: 1, hp: 1 }, { sp: -0.08, tilt: 0.4, ex: 'puff' }, 'ghosttrain', 'Geisterzug', 3.4, 'engine', 'Ein langer Geisterzug donnert zweimal über den Bildschirm.'),
+    X(8, 'Fliegende Untertasse', 43, 'Startet mit Regenbogen-Strahl und Magnet.', { weapon: 'beam', magnet: 1 }, { sp: 0.05, tilt: 0.2, bob: 2, ex: '' }, 'tractor', 'Mutterschiff', 4, 'magic', 'Das Mutterschiff saugt Gegner mit seinem Lichtstrahl auf.'),
+    X(11, 'Bastelrakete', 46, 'Startet mit Chili-Flamme und Kometenschweif.', { weapon: 'fire', trail: 1 }, { sp: 0.15, ex: 'tr_fire' }, 'bigrocket', 'Countdown', 2.2, 'engine', 'Eine Riesenrakete fliegt zum stärksten Gegner und macht einen gewaltigen Knall.'),
+    X(17, 'Nachtschatten', 50, 'Startet mit Glückstreffern, Durchschuss und Abprallern.', { weapon: 'laser', crit: 1, pierce: 1, ricochet: 1 }, { sp: 0.12, ex: '' }, 'ghost', 'Schattenflug', 3.4, 'magic', 'Unsichtbar und unverwundbar markierst du Gegner. Am Ende knallt es überall.'),
+    X(24, 'Mecha-Drache', 55, 'Die Legende. Startet mit Chili-Flamme Stufe 3, Popcorn und einem Herz mehr.', { weapon: 'fire', wl: 3, popcorn: 1, hp: 1 }, { sp: 0.1, tilt: 0.8, bob: 1.6, ex: 'tr_fire' }, 'dragonfire', 'Drachenatem', 3.2, 'boom', 'Ein gewaltiger Feuerstrahl schwenkt über den ganzen Himmel.')
+  ].sort((a, b) => a.id - b.id);
   // Workshop upgrades. One source of truth for numbers AND texts:
   //   lv[l]  – cumulative effect at level l (0..5); js/game.js reads these numbers (makePlayer / loadStage / flyHurt),
   //   say(l) – what buying level l adds, built from the same numbers; js/meta.js shows it in the Werkstatt.

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>FLITZ – Kleiner Held, grosse Welt (Testbuild)</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="flitz-build" content="20261222-raster">
+<meta name="flitz-build" content="20261222-hangar25">
 <meta name="theme-color" content="#120d22">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="FLITZ ist ein Pixelart-Arcade-Shooter mit einem Eichhörnchen im Propellerflugzeug.">
@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 img{image-rendering:pixelated}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/flight-deck.css?v=20261222-raster">
+<link rel="stylesheet" href="assets/flight-deck.css?v=20261222-hangar25">
 </head>
 <body>
 
@@ -300,6 +300,8 @@ body.lowfx .ov *,body.lowfx .ov *::before{animation:none!important;transition:no
 .pcd .act{font-size:1em;padding:.5em .9em;margin-left:auto}
 .pcd .skl{grid-column:1/-1;display:grid;grid-template-columns:24px 1fr;gap:2px 7px;align-items:center;background:rgba(18,13,34,.6);padding:5px 6px}
 .pcd .skl img{width:24px;height:24px;grid-row:span 2;align-self:start}
+.pcd.plane>img{grid-row:span 2}
+.pcd.plane .inf{order:1}.pcd.plane .ft{order:2;grid-column:2;align-self:end}.pcd.plane .skl{order:3}.pcd.plane .act{padding:.7em 1.1em}
 .pcd .lk{position:absolute;right:8px;top:8px;width:20px;height:24px}
 @media (orientation:portrait){.hangar{grid-template-columns:1fr}.hprev{position:static}.hprev .pl{width:240px;height:180px}}
 @media (min-width:1000px) and (min-height:600px){.hprev .pl{width:288px;height:216px}#planes{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
@@ -514,12 +516,13 @@ body.lowfx .rv{opacity:1}
 </div>
 
 <script src="../vendor/three-r128.min.js"></script>
-<script src="js/sprites.js?v=20261222-raster"></script>
-<script src="js/scenery.js?v=20261222-raster"></script>
-<script src="js/content.js?v=20261222-raster"></script>
-<script src="js/audio.js?v=20261222-raster"></script>
-<script src="js/game.js?v=20261222-raster"></script>
-<script src="js/meta.js?v=20261222-raster"></script>
+<script src="js/sprites.js?v=20261222-hangar25"></script>
+<script src="js/planes.js?v=20261222-hangar25"></script>
+<script src="js/scenery.js?v=20261222-hangar25"></script>
+<script src="js/content.js?v=20261222-hangar25"></script>
+<script src="js/audio.js?v=20261222-hangar25"></script>
+<script src="js/game.js?v=20261222-hangar25"></script>
+<script src="js/meta.js?v=20261222-hangar25"></script>
 <script>
 if (!window.FLITZ || !window.META) {
   document.getElementById('title').classList.remove('on');
