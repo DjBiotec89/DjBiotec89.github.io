@@ -14,7 +14,7 @@ body,#title {touch-action:auto}
 #app button:focus-visible {outline:3px solid #a7eee0;outline-offset:2px;z-index:1}
 #app .btn.ghost {background:#364556;box-shadow:0 4px #141b22,0 4px 0 2px #131a22}
 #app .hero {min-height:172px;padding:6px;border:2px solid #9c7650;box-shadow:0 4px 0 #111920,inset 0 0 0 2px #1b262c;
- background:linear-gradient(0deg,#152027 0%,#152027 26%,transparent 63%),url('hangar-window.svg?v=20261221-neui-crew') center 47% / cover no-repeat}
+ background:linear-gradient(0deg,#152027 0%,#152027 26%,transparent 63%),url('hangar-window.svg') center 47% / cover no-repeat}
 #app .hero .pl {flex:none;filter:drop-shadow(0 5px 0 #14192266);max-width:100%;object-fit:contain}
 #app .hero b {color:#fff1cf;text-shadow:2px 2px #131a22}
 #app .hero .tx {font:600 11px/1.3 ui-monospace,monospace}
@@ -63,7 +63,7 @@ body,#title {touch-action:auto}
 #app .crewDisplay {width:100%;position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr);align-items:end;justify-items:center;gap:0;isolation:isolate}
 #app .crewDisplay .pilotFig {display:block;width:100%;height:auto;aspect-ratio:1;max-width:146px;max-height:146px;object-fit:contain;z-index:1;filter:drop-shadow(0 4px 0 #14192290)}
 #app .crewDisplay .pl {display:block;width:100%;height:auto;aspect-ratio:4/3;max-width:179px;max-height:142px;object-fit:contain;align-self:center;animation:none}
-#app .hprev .plate {width:100%;padding:5px;border:2px solid #8e7452;background:linear-gradient(0deg,#152027b0,transparent),url('hangar-window.svg?v=20261221-neui-crew') center / cover}
+#app .hprev .plate {width:100%;padding:5px;border:2px solid #8e7452;background:linear-gradient(0deg,#152027b0,transparent),url('hangar-window.svg') center / cover}
 @media (orientation:landscape) and (max-height:460px) {
   #app .crewDisplay .pilotFig {max-width:90px;max-height:90px}
   #app .crewDisplay .pl {max-width:130px;max-height:97px}
@@ -77,3 +77,13 @@ body,#title {touch-action:auto}
 /* The sprite files carry motion; keep controls and the airframe stable. */
 #app .pilotFig,#app .crewCard {image-rendering:pixelated;object-fit:contain;}
 #app .hprev .crewDisplay .pilotFig {animation:none}
+
+/* One big hero figure (pilot in the plane) instead of two small ones */
+#app .crewDisplay {display:flex;justify-content:center}
+#app .crewDisplay .pl {max-width:none;max-height:none;width:auto;height:168px;aspect-ratio:4/3}
+@media (orientation:landscape) and (max-height:460px) {#app .crewDisplay .pl {max-width:none;max-height:none;width:auto;height:138px}}
+@media (orientation:portrait) {#app .crewDisplay .pl {max-width:none;max-height:none;width:auto;height:168px}}
+/* let the painted garden shine through behind the menu */
+#app #title {background:linear-gradient(90deg,rgba(18,24,34,.9),rgba(18,24,34,.62) 30%,rgba(18,24,34,.72))}
+#app .hero {background:none;border:0;box-shadow:none}
+#app .goal {background:rgba(28,38,48,.9)}

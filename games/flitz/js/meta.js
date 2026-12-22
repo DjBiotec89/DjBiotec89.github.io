@@ -7,7 +7,7 @@
   const $ = id => document.getElementById(id);
   const sfx = (n, a) => { try { if (window.SND) window.SND.sfx(n, a); } catch (e) {} };
   const sndInit = () => { try { if (window.SND) window.SND.init(); } catch (e) {} };
-  const ic = n => window.CREW_ART && typeof n === 'string' && /^pilot[0-4]$/.test(n) ? window.CREW_ART.frame(Number(n.slice(-1)), 0, 1) : F.icon(n);
+  const ic = n => F.icon(n);
   const img = (n, cls) => '<img src="' + ic(n) + '" alt=""' + (cls ? ' class="' + cls + '"' : '') + '>';
   const reduced = () => { try { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } };
   const lowFx = () => S.fx === false || reduced();
@@ -121,30 +121,14 @@
   }
 
   // ---------------------------------------------------------------- home
-  const crew = window.CREW_ART;
-  const crewFace = (p, cls) => crew
-    ? '<img class="' + (cls || 'pilotFig') + '" data-crew="' + p + '" data-frame="0" src="' + crew.frame(p, 0, 1) + '" alt="">'
-    : img('pilot' + p, cls);
-  const crewDisplay = (k, p) => '<span class="crewDisplay">' + crewFace(p, 'pilotFig') + img(planeFrame(k, p), 'pl') + '</span>';
+  const crewDisplay = (k, p) => '<span class="crewDisplay"><img class="pl" data-pl="pl_' + k + '_' + p + '_" src="' + ic(planeFrame(k, p)) + '" alt=""></span>';
 
-  // Step through drawn poses, not CSS transforms. Skip hidden pages and honour motion preferences.
-  if (crew) {
-    const cycle = crew.timing.reduce((sum, ms) => sum + ms, 0);
-    const t0 = performance.now();
-    setInterval(() => {
-      if (document.hidden || F.state() !== 'menu' || (tab !== 'home' && tab !== 'hangar')) return;
-      const still = lowFx();
-      $('scr-' + tab).querySelectorAll('[data-crew]').forEach(el => {
-        const id = Number(el.dataset.crew);
-        let phase = 0;
-        if (!still) {
-          let t = (performance.now() - t0 + id * 96) % cycle;
-          while (phase < crew.timing.length - 1 && t >= crew.timing[phase]) t -= crew.timing[phase++];
-        }
-        if (String(phase) !== el.dataset.frame) { el.src = crew.frame(id, phase, 1); el.dataset.frame = String(phase); }
-      });
-    }, 65);
-  }
+  // The hero on the start and hangar screens is alive: turning propeller, blinking, a happy face now and then.
+  setInterval(() => {
+    if (document.hidden || F.state() !== 'menu' || (tab !== 'home' && tab !== 'hangar') || lowFx()) return;
+    const t = performance.now(), b = t % 5200, pose = b > 1500 && b < 1640 || b > 3900 && b < 4030 ? 'pose1_' : b > 4030 ? 'pose2_' : '', pr = Math.floor(t / 90) % 2;
+    $('scr-' + tab).querySelectorAll('[data-pl]').forEach(el => { const n = el.dataset.pl + pose + pr; if (el.dataset.f !== n) { el.src = ic(n); el.dataset.f = n; } });
+  }, 65);
   function renderHome() {
     const k = curPlane(), p = curPilot(), PL = C.PLANES[k], PI = C.PILOTS[p], i = nextStage(), st = C.STAGES[i], all = clears() >= C.STAGES.length;
     $('hero').innerHTML = crewDisplay(k, p) + '<b>' + PI.name + ' · ' + PL.name + '</b><span class="skc">' + img(PL.skill.icon) + '<span>Spezial: ' + PL.skill.name + '</span></span><span class="tx">Antippen: Pilot und Flugzeug wechseln</span>';
@@ -213,7 +197,7 @@
     }).join('');
     $('pilots').innerHTML = C.PILOTS.map(q => {
       const own = !!S.pilots[q.id], sel = q.id === p, can = S.acorns >= q.cost;
-      return '<div class="card pcd pilot' + (sel ? ' sel' : '') + '" data-k="' + q.id + '">' + crewFace(q.id, 'crewCard') +
+      return '<div class="card pcd pilot' + (sel ? ' sel' : '') + '" data-k="' + q.id + '">' + img('pilot' + q.id) +
         '<div class="inf"><b>' + q.name + '</b><span class="gold">' + q.animal + '</span><span class="tx">' + q.desc + '</span></div>' +
         '<div class="ft">' + (own ? (sel ? '<span class="tag g">Gewählt</span>' : '<button type="button" class="btn ghost act">Wählen</button>')
           : (can ? '' : '<span class="tx">Noch ' + (q.cost - S.acorns) + '</span><span class="bar"><i style="width:' + pct(S.acorns, q.cost) + '%"></i></span>') +
