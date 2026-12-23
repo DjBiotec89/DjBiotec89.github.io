@@ -240,7 +240,7 @@
     const M = YM;
     const top = M(st.ceil ? 38 : 32), bot = M(122), ry = () => top + Math.floor(r() * (bot - top)), pick = a => a[Math.floor(r() * a.length)];
     let I = 0;                                            // intensity 0..1.2, rises inside a stage and across the game
-    const n = (a, b) => Math.round(a + (b - a) * Math.min(1, I));
+    const n = (a, b) => Math.max(Math.min(a, 1), Math.round((a + (b - a) * Math.min(1, I)) * 0.72));      // formations are small on purpose: few enemies, each one counts
     const acorns = (t, y, c) => { for (let i = 0; i < c; i++) add(t + i * 0.2, 'acorn', y - Math.round(Math.sin(i / (c - 1) * Math.PI) * 14)); };
     // reusable formation templates; each returns its nominal duration in seconds
     const SEG = {
@@ -299,8 +299,8 @@
       if (gi < 3 && t >= goldAt[gi]) add(t + 1, 'hogc', M(46 + Math.floor(r() * 54)), { drop: 'gold', gi: gi++ });
       if (t >= nextCar) { add(t + 0.6, 'balloon', M(44 + Math.floor(r() * 56)), { drop: drops[ci++ % drops.length] }); acorns(t + 1.6, M(60 + Math.floor(r() * 50)), 5); nextCar = t + 8.5; }
       if (!heart && prog > 0.5) { if (wd === 0) add(t + 1.5, 'heart', ry()); heart = 1; }      // a mid-stage heart only in world 1; later the one before the finale must do
-      if (I > 0.45 && r() < I - 0.25) { const ft = pick(['pplane', 'pplane', 'moth', 'wasp']); for (let i = 0; i < n(2, 4); i++) add(t + dur * 0.5 + i * 0.3, ft, ry(), { ph: i * 0.4 }); }
-      t += dur * (1.04 - 0.45 * Math.min(1.15, I));
+      if (I > 0.6 && r() < (I - 0.45) * 0.6) { const ft = pick(['pplane', 'pplane', 'moth', 'wasp']); for (let i = 0; i < n(2, 4); i++) add(t + dur * 0.5 + i * 0.3, ft, ry(), { ph: i * 0.4 }); }
+      t += dur * (1.22 - 0.34 * Math.min(1.15, I));
     }
     add(st.len * (0.3 + 0.4 * rng(77 + si)()), 'gbug', M(60));      // once per stage: a golden beetle that runs away
     while (gi < 3) add(t - 2 + gi, 'hogc', M(50 + gi * 20), { drop: 'gold', gi: gi++ });
@@ -309,7 +309,7 @@
       const el = ELITES[wd], small = ['wasp', 'pplane', 'moth'].concat(wd >= 1 ? ['mosq'] : []);
       add(t + 0.4, 'msg', 0, { text: 'Elite-Ansturm!' }); add(t + 0.5, 'heart', M(80));
       add(t + 1.6, el[0], M(60), { elite: true }); if (k >= 1) add(t + 5, el[1], M(96), { elite: true }); if (k >= 2) add(t + 8, el[0], M(80), { elite: true });
-      for (let q = 1; q < 11; q += 1.25 - 0.4 * D) { const ft = pick(small), y = ry(); for (let i = 0; i < 3 + Math.round(D * 3); i++) add(t + q + i * 0.22, ft, ft === 'pplane' ? ry() : y, { ph: i * 0.4 }); }
+      for (let q = 1; q < 11; q += 1.9 - 0.4 * D) { const ft = pick(small), y = ry(); for (let i = 0; i < 2 + Math.round(D * 2); i++) add(t + q + i * 0.22, ft, ft === 'pplane' ? ry() : y, { ph: i * 0.4 }); }
       acorns(t + 6, M(80), 6);
       add(t + 12.5, 'end', 0);
     }
@@ -453,6 +453,13 @@
     e.fm = fm;
     L.enemies.push(e); return e;
   }
+  // Keeps the screen readable: when enough enemies are in view, the next ordinary one stays away. Its experience goes into a pot
+  // that the following kills pay out, so the build grows as fast as before.
+  const SHOOTER = { turret: 1, spider: 1, hogc: 1, snail: 1, bat: 1, ufo: 1, guard: 1, storm: 1, armor: 1, hornet: 1, frog: 1 };
+  function feed(w) {
+    const d = EN[w.type]; if (d && !w.drop && !w.elite && w.type !== 'gbug') { let all = 0, sh = 0; for (const e of L.enemies) if (!e.gone) { all++; if (SHOOTER[e.type]) sh++; } if (all >= L.def.capE || (SHOOTER[w.type] && sh >= Math.ceil(L.def.capE * 0.45))) { L.bank = (L.bank || 0) + d.xp; return null; } }
+    return spawnFly(w);
+  }
   function spawnBoss(kind, y) {
     const b = BOSS[kind], hp = b.hp * (L.def.bhp || 1);
     L.boss = { type: 'boss', kind: kind, def: b, x: VW + 46, y: y || YM(76), w: b.w, h: b.h, sc: 1, hp: hp, max: hp, xp: b.xp, t: 0, shoot: 2.2, summon: 5, flash: 0, life: 0, ph: 0, pop: 0, kb: 0, orb: 0, slowT: 0, elite: false, gone: false, spr: Spr.get(b.f + '0', 21), spr2: null };
@@ -473,19 +480,19 @@
     if (e.type === 'balloon') part('beetle0', e.x - 8, e.y + 4, -20, -70, 1.4, 500);
     if (e.elite) { feel(0.7, 0.1, true); for (let k = 0; k < 4; k++) boomFx(cx - 14 + Math.random() * 28, cy - 10 + Math.random() * 20, 1 + Math.random() * 0.6, k * 0.09); }
     else if (small) feel(0.1, 0); else if (!boss) feel(0.32, 0.04);
-    if (!boss && e.spr) { const q = part(e.spr.frame, e.spr.mesh.position.x - L.scroll - e.spr.w * e.sc / 2, -e.spr.mesh.position.y - e.spr.h * e.sc / 2, 46 + Math.random() * 40, -70 - Math.random() * 40, small ? 0.45 : 0.8, 420); q.spin = -(5 + Math.random() * 7); q.spr.sc = e.sc; q.spr.flip = e.spr.flip; q.spr.mesh.renderOrder = 19; }      // knocked out: tumbles away
+    if (!boss && e.spr) { const q = part(e.spr.frame, e.spr.mesh.position.x - L.scroll - e.spr.w * e.sc / 2, -e.spr.mesh.position.y - e.spr.h * e.sc / 2, 46 + Math.random() * 40, -70 - Math.random() * 40, small ? 0.3 : 0.42, 420); q.shrink = 0.9; q.spin = -(5 + Math.random() * 7); q.spr.sc = e.sc; q.spr.flip = e.spr.flip; q.spr.mesh.renderOrder = 19; }      // knocked out: tumbles away
     if (boss) { L.slowmo = 1.1; save.trophy[e.kind] = (save.trophy[e.kind] || 0) + 1; }
     run('kill', e, src);
     L.kills++; stat('kills'); stat('k_' + e.type); if (e.elite) stat('elites'); comboUp();
-    dropXp(cx, cy, e.xp); addMeter(e.xp * (e.elite ? 0.6 : 1) * (boss ? 0.3 : 1));
+    const pot = Math.min(L.bank || 0, 1 + e.xp); L.bank = (L.bank || 0) - pot; dropXp(cx, cy, e.xp * (boss ? 1 : 2) + pot); addMeter((boss ? 1 : 1.6) * e.xp * (e.elite ? 0.6 : 1) * (boss ? 0.3 : 1));
     // acorn drops: generous, boosted by combo, luck, gold rush and the shooting-star skill
     const luck = Math.min(50, L.combo) * 0.004 + P.dropLuck + (lv('luck') >= 2 ? 0.1 : 0);
     if (e.type === 'gbug') { flyItem('bag', cx - 8, cy - 8, { vy: -90 * Z }); dropAcorns(cx, cy, 6); style(40, 'Goldkäfer!'); stat('gbugs'); SND.sfx('gold'); }
-    let ac = boss ? 15 + 5 * L.def.world : e.elite ? 5 : Math.random() < (small ? 0.12 : e.xp >= 4 ? 0.85 : 0.45) + luck ? 1 : 0;
+    let ac = boss ? 15 + 5 * L.def.world : e.elite ? 5 : Math.random() < (small ? 0.55 : 1) + luck ? (e.xp >= 4 ? 2 : 1) : 0;
     if (L.rush > 0) ac++; if (src && src.kind === 'sstar') ac += 2;
     if (ac) dropAcorns(cx, cy, ac);
     if (lv('vamp') && ++P.vampK >= [30, 22, 15][lv('vamp') - 1] && P.hp < P.maxhp) { P.vampK = 0; P.hp++; SND.sfx('heart'); burst('spark', pcx(), pcy(), 6, 60, 0.4); L.hudD = true; }
-    if (e.type === 'dandy' && !L.noPollen) { const n = e.elite ? 10 : 6, sp = 58 * L.def.bul; for (let k = 0; k < n; k++) { const a = k / n * 6.283 + 0.4; eshot('pollen', cx, cy, Math.cos(a) * sp, Math.sin(a) * sp); } }
+    if (e.type === 'dandy' && !L.noPollen) { const n = e.elite ? 8 : 5, sp = 54 * L.def.bul; for (let k = 0; k < n; k++) { const a = k / n * 6.283 + 0.4; eshot('pollen', cx, cy, Math.cos(a) * sp, Math.sin(a) * sp); } }
     if (!boss && !e.drop && cx < VW) {
       if (e.elite) flyItem(anyDrop(), cx - 9, cy - 9, { vy: -90 * Z });
       else if (L.dropCd <= 0) {
@@ -854,8 +861,8 @@
   }
 
   // ---------------------------------------------------------------- enemy bullets + hazards
-  const ESHOT = { spike: [5, 3], ball: [6, 6], egg: [7, 8], ering: [6, 6], pollen: [4, 4], slime: [6, 6] };
-  function eshot(f, x, y, vx, vy, g) { if (L.shots.length >= 130) return; const d = ESHOT[f]; if (save.set.cb) f = 'cb_' + f; L.shots.push({ x: x - d[0] / 2, y: y - d[1] / 2, w: d[0], h: d[1], vx: vx * Z, vy: vy * Z, g: (g || 0) * Z, spr: Spr.get(f, 34) }); }      // vx, vy, g: original-scale numbers
+  const ESHOT = { spike: [7, 5], ball: [8, 8], egg: [9, 9], ering: [8, 8], pollen: [6, 6], slime: [8, 8] };      // hit boxes stay clearly smaller than the pictures
+  function eshot(f, x, y, vx, vy, g) { if (L.shots.length >= L.def.capS * (L.boss ? 2.5 : 1)) return; const d = ESHOT[f]; if (save.set.cb) f = 'cb_' + f; L.shots.push({ x: x - d[0] / 2, y: y - d[1] / 2, w: d[0], h: d[1], vx: vx * Z * 0.92, vy: vy * Z * 0.92, g: (g || 0) * Z, spr: Spr.get(f, 34) }); }      // vx, vy, g: original-scale numbers
   function aimAt(x, y, sp, out) { const dx = pcx() - x, dy = pcy() - y, l = Math.hypot(dx, dy) || 1; out[0] = dx / l * sp; out[1] = dy / l * sp; return out; }
   const AV = [0, 0];
   function fan(f, x, y, sp, n, spread) { aimAt(x, y, sp, AV); const ax = AV[0], ay = AV[1]; for (let i = 0; i < n; i++) { const o = n === 1 ? 0 : (i / (n - 1) - 0.5) * spread, c = Math.cos(o), s = Math.sin(o); eshot(f, x, y, ax * c - ay * s, ax * s + ay * c); } }
@@ -996,7 +1003,7 @@
     const time0 = L.time;
     const p = P, frozen = L.freeze > 0, edt = frozen ? 0 : L.slow > 0 ? dt * 0.4 : dt, top = topY(), E = L.enemies;
     L.scroll += SCROLL * dt; L.ft += dt; L.slow -= dt; L.x2 -= dt; L.freeze -= dt; L.fury -= dt; L.rush -= dt; L.snd -= dt; L.dropCd -= dt;
-    while (L.wi < L.waves.length && L.waves[L.wi].t <= L.ft) spawnFly(L.waves[L.wi++]);
+    while (L.wi < L.waves.length && L.waves[L.wi].t <= L.ft) feed(L.waves[L.wi++]);
     if (L.comboT > 0) { L.comboT -= dt; if (L.comboT <= 0) { L.combo = 0; L.hudD = true; } }
     // ---- player
     if (p.dead) {

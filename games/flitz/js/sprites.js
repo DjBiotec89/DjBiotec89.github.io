@@ -1064,7 +1064,9 @@ const q = B(96, 72); tail(q, tailPts(mood, fl));
   const hiCanvas = document.createElement('canvas'); hiCanvas.width = 1024; hiCanvas.height = 512;
   const hiFrames = {}, addHi = sheet(hiCanvas, hiCanvas.getContext('2d'), hiFrames), addRaw = sheet(canvas, ctx, frames);
   const FINE = /^(cap_|ic_|skill\d|lock|star[01])/;
-  function add(name, buf) { if (FINE.test(name)) addHi(name, buf); addRaw(name, buf.half()); }
+  function add(name, buf) { if (EBUL[name]) return; if (FINE.test(name)) addHi(name, buf); addRaw(name, buf.half()); }
+  // enemy bullets: drawn natively at their own scale (big enough to read on a phone), pale ring outside the dark outline
+  const EBUL = { spike: 1.75, ball: 1.65, egg: 1.5, ering: 1.65, pollen: 1.9, slime: 1.65 };
   // shots in ten sizes: <name>_1 .. <name>_10. Strong shots carry rings of light.
   const SHOTS = ['nut', 'laser', 'wave', 'rocket', 'flame', 'boomr', 'bub', 'star', 'cherryb', 'icicle', 'zap', 'sawb', 'confetti0', 'confetti1', 'confetti2', 'confetti3', 'yoyo', 'vortex', 'melon', 'seed', 'horn', 'popc'];
   const TSCALE = [], RINGS = [[], [], ['#fff6d0'], ['#fff6d0'], ['#ffe680'], ['#ffe680'], ['#fff6d0', '#ffb03c'], ['#fff6d0', '#ffb03c'], ['#ffffff', '#ff8ad0'], ['#ffffff', '#ff8ad0', '#a878f0']];
@@ -1132,6 +1134,7 @@ const q = B(96, 72); tail(q, tailPts(mood, fl));
   for (let k = 0; k < 5; k++) add('pilot' + k, portrait(k));
   [['moth', moth], ['mosq', mosq], ['snail', snail], ['frog', frog], ['ufo', ufo], ['firework', firework], ['dandy', dandy], ['bat', bat], ['storm', storm], ['armor', armor]].forEach(q => { add(q[0] + '0', q[1](0)); add(q[0] + '1', q[1](1)); });
   mkExtra(add);
+  Object.keys(EBUL).forEach(k => { const put = (n, b) => { if (n === k) addRaw(n, b.half().halo(['#ffe3ee'])); }; K = EBUL[k]; mkShots(put); mkExtra(put); K = 1; });
   K = 1.45; Object.keys(ICONS).forEach(k => { const c = capsule(k); addRaw('pk_' + k, c.half().halo(['#fffbe6'])); }); K = 1;
   const dust = B(10, 10); dust.ell(5, 5, 4, 4, '#fff6e4'); dust.ell(6, 6, 2, 2, '#ead9bc', ['#fff6e4']); add('dust', dust);
   const spark = B(11, 11); spark.poly([[5.5, 0], [7, 4], [11, 5.5], [7, 7], [5.5, 11], [4, 7], [0, 5.5], [4, 4]], GLD); spark.ell(5.5, 5.5, 2, 2, WHT, [GLD]); add('spark', spark);

@@ -54,7 +54,7 @@
         else if (q.st === 'spin') { q.look = 1; q.spin -= dt; if (q.spin <= 0) { q.spin = 0.17; for (let i = 0; i < 3; i++) { const a = q.t * 1.5 + i * 2.094; G.eshot('ering', e.x + e.w / 2, my, Math.cos(a) * 74 * bs, Math.sin(a) * 74 * bs); } if (L.snd <= 0) { SND.sfx('throw'); L.snd = 0.1; } } if (q.t > 2.3) { q.st = 'fight'; q.a = 0.9 * bf; q.look = 0; } }
         if (dt > 0) e.vyy = (e.y - y0) / dt;
         // comb wall: the safe gap is marked before the bullets start
-        if (q.wall) { q.wall.t -= dt; if (q.wall.t <= 0) { for (let y = 30; y < GY - 6; y += 12) if (Math.abs(y - q.wall.gap) > 21) G.eshot('ball', mx + 6, y, -84 * bs, 0); SND.sfx('throw'); q.wallS = { gap: q.wall.gap, t: 1.6 }; q.wall = null; } }
+        if (q.wall) { q.wall.t -= dt; if (q.wall.t <= 0) { for (let y = 30; y < GY - 6; y += 14) if (Math.abs(y - q.wall.gap) > 21) G.eshot('ball', mx + 6, y, -84 * bs, 0); SND.sfx('throw'); q.wallS = { gap: q.wall.gap, t: 1.6 }; q.wall = null; } }
         if (q.wallS) { q.wallS.t -= dt; if (q.wallS.t <= 0) q.wallS = null; }
         // honey globs stick, they do not hurt
         for (let i = q.glob.length - 1; i >= 0; i--) { const g = q.glob[i]; g.vy += 270 * dt; g.x += g.vx * dt; g.y += g.vy * dt; const on = !p.dead && p.evT <= 0 && g.x < p.x + p.w + 3 && g.x + 6 > p.x - 3 && g.y < p.y + p.h + 3 && g.y + 8 > p.y - 3; if (on) { p.sticky = 1.3; SND.sfx('web'); G.burst('honeyd', G.pcx(), G.pcy(), 6, 60, 0.5, 200); } if (on || g.y > GY - 6) { if (!on) { G.addObj('honey', g.x - 12); SND.sfx('glob'); } g.s.kill(); q.glob.splice(i, 1); } }

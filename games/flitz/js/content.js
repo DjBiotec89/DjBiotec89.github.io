@@ -24,12 +24,15 @@
   // soft and ramps up; HP0 only follows the workshop upgrades, HP1 is what the in-flight build has to keep up with.
   // (worlds 2-3 lowered after the playfield was zoomed out: the taller band spreads enemies, so straight shots hit less often)
   const HP0 = [1.0, 1.1, 1.15, 1.2,   1.25, 1.3, 1.35, 1.4,   1.45, 1.5, 1.55, 1.6,   1.6, 1.65, 1.7, 1.75,   1.8, 1.85, 1.9, 2.0];
-  const HP1 = [6.5, 12.2, 18.4, 9.2,   23.7, 14.7, 21.4, 11.3,   19.2, 23.3, 25.4, 10.1,   72.2, 58.7, 60.9, 22.6,   60, 45, 50, 52];
+  const HP1 = [6.5, 13.7, 20.6, 10.3, 29.6, 18.4, 26.8, 14.1, 24.0, 29.1, 31.8, 12.6, 86.6, 70.4, 73.1, 27.1, 73.2, 54.9, 61.0, 63.4];
   // (2026-12-22: HP1 raised and FIRE lowered - shots grow with every upgrade now, enemies drop capsules and there are 64 power-ups)
   const DENS = [0.10, 0.44, 0.50, 0.54,   0.44, 0.48, 0.52, 0.56,   0.52, 0.55, 0.59, 0.66,   0.60, 0.63, 0.66, 0.70,   0.78, 0.82, 0.86, 0.90];
   const FIRE = [0.48, 0.29, 0.28, 0.47,   0.28, 0.39, 0.31, 0.55,   0.3, 0.29, 0.29, 0.52,   0.27, 0.27, 0.27, 0.44,   0.27, 0.27, 0.27, 0.27];
   const BUL =  [1.10, 1.16, 1.19, 1.15,   1.24, 1.18, 1.22, 1.18,   1.27, 1.31, 1.31, 1.22,   1.35, 1.28, 1.29, 1.25,   1.43, 1.48, 1.43, 1.45];
   const SPD =  [1.00, 1.01, 1.02, 1.04,   1.05, 1.06, 1.07, 1.08,   1.10, 1.11, 1.12, 1.13,   1.15, 1.16, 1.17, 1.18,   1.21, 1.22, 1.24, 1.25];
+  // Clear view (2026-12-24): never more than CAPE enemies and CAPS enemy bullets on screen (boss fights: bullets x 2.5).
+  const CAPE = [5, 6, 6, 7,   6, 7, 7, 8,   7, 7, 8, 8,   7, 8, 8, 8,   8, 8, 9, 9];
+  const CAPS = [6, 8, 9, 10,   9, 10, 11, 12,   11, 12, 13, 14,   13, 14, 15, 15,   16, 17, 18, 19];
   const BHP = [1, 1, 1, 1, 1], BFIRE = [1.32, 1.45, 1.4, 1.32, 0.62];      // per world: boss HP scale, boss reload scale (lower = more bullets)
   const STAGES = [];
   for (let i = 0; i < 20; i++) {
@@ -43,6 +46,7 @@
       spdMul: SPD[i],                              // enemy speed scale
       fireMul: FIRE[i],                            // enemy reload scale (lower = more bullets)
       dens: DENS[i],                               // wave intensity at the stage start (0..1.2; +0.3 by the end of the stage)
+      capE: CAPE[i], capS: CAPS[i],                // most enemies / enemy bullets at the same time
       bul: BUL[i],                                 // enemy bullet speed scale
       bhp: BHP[w], bfire: BFIRE[w],                // boss stages: boss HP scale and boss reload scale (lower = more bullets)
       sting: [0.1, 0.4, 0.5, 0.5][i] || +Math.min(0.6, 0.25 + i * 0.02).toFixed(2),   // chance that a bee fires a stinger
