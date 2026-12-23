@@ -39,7 +39,7 @@
     $('balIcon').src = ic('acorn'); $('starIcon').src = ic('gold');
     if (balShown !== S.acorns) { countTo($('balN'), balShown, S.acorns, 600); restart($('mAcorns'), 'bump'); balShown = S.acorns; }
     else if (!$('balN')._ct) $('balN').textContent = S.acorns;
-    $('starN').textContent = F.totalStars() + '/60';
+    $('starN').textContent = F.totalStars() + '/' + C.STAGES.length * 3;
   }
   // little acorns flying from a button into the wallet
   function flyAcorns(fromEl, n) {
@@ -102,7 +102,7 @@
     $('hubTitle').textContent = TABS[t];
     if (changed) $('scr-' + t).scrollTop = 0;
     if (!silent && changed) sfx('ui');
-    render();
+    render(); if (t === 'map' && changed) { const n = document.querySelector('#stages .node.cur'); if (n) { const c = n.closest('.wc'), sc = $('scr-map'); sc.scrollTop = Math.max(0, c.offsetTop - 60); } }      // ten worlds: jump to the current one
   }
   function badges() {
     const ms = F.missions().filter(m => m.done && !m.claimed).length;
@@ -187,7 +187,7 @@
       '<span class="tx">' + PI.animal + ': ' + PI.desc + '</span><span class="tx">' + PL.name + ': ' + PL.desc + '</span>' +
       '<span class="skc"><span>' + img(PL.skill.icon) + 'Spezial: ' + PL.skill.name + '</span><span class="tx">' + PL.skill.desc + '</span></span>';
     $('planeInfo').textContent = C.PLANES.filter(q => F.planeOpen(q.id)).length + '/' + C.PLANES.length + ' · ' + ts + ' Goldeicheln';
-    $('pilotInfo').textContent = S.pilots.filter(Boolean).length + '/5';
+    $('pilotInfo').textContent = S.pilots.filter(Boolean).length + '/' + C.PILOTS.length;
     $('planes').innerHTML = C.PLANES.slice().sort((a, b) => a.stars - b.stars).map(q => {
       const open = F.planeOpen(q.id), sel = q.id === k;
       return '<div class="card pcd plane' + (sel ? ' sel' : '') + (open ? '' : ' lock') + '" data-k="' + q.id + '">' + '<b>' + q.name + '</b>' + img(planeFrame(q.id, p)) +
@@ -204,6 +204,21 @@
           : (can ? '' : '<span class="tx">Noch ' + (q.cost - S.acorns) + '</span><span class="bar"><i style="width:' + pct(S.acorns, q.cost) + '%"></i></span>') +
             '<button type="button" class="btn act' + (can ? ' green' : ' poor') + '">Kaufen ' + q.cost + img('acorn') + '</button>') + '</div></div>';
     }).join('');
+    renderWear();
+  }
+  // Garderobe: hats for the pilot, paint for the chosen plane. Looks only.
+  function renderWear() {
+    const k = curPlane(), p = curPilot(), tile = (kind, q, sel) => {
+      const open = F.wearOpen(kind, q.id), can = S.acorns >= q.cost, pic = kind === 'hat' ? (q.id ? img('hat' + q.id) : img('pilot' + p)) : '<img src="' + ic('pl_' + k + '_' + p + '_0@' + S.hat + '.' + q.id) + '" alt="">';
+      return '<button type="button" class="card wtile ' + kind + (sel ? ' sel' : '') + (open ? '' : ' shut') + '" data-kind="' + kind + '" data-k="' + q.id + '" aria-pressed="' + sel + '">' + pic + '<b>' + q.name + '</b>' +
+        (sel ? '<span class="tag g">An</span>' : open ? '<span class="tx">Anziehen</span>' : q.boss ? '<span class="tx">' + img('lock') + 'Besiege ' + C.BOSSES[q.boss].name.replace(/^der /, 'den ') + '</span>' : '<span class="pr' + (can ? ' can' : '') + '">' + q.cost + img('acorn') + '</span>') + '</button>'; };
+    const n = C.HATS.concat(C.PAINTS).filter(q => q.id).length, have = C.HATS.filter(q => q.id && F.wearOpen('hat', q.id)).length + C.PAINTS.filter(q => q.id && F.wearOpen('paint', q.id)).length;
+    $('wearInfo').textContent = have + '/' + n; $('hats').innerHTML = C.HATS.map(q => tile('hat', q, S.hat === q.id)).join(''); $('paints').innerHTML = C.PAINTS.map(q => tile('paint', q, (S.paint[k] || 0) === q.id)).join('');
+  }
+  function wearClick(e) {
+    const t = e.target.closest('.wtile'); if (!t) return; const kind = t.dataset.kind, k = +t.dataset.k; sndInit(); busy = true; let ok = true, bought = false;
+    if (!F.wearOpen(kind, k)) ok = bought = F.buy(kind, k); if (ok) ok = F.select(kind, k); busy = false; if (!ok) { restart(t, 'shake'); return; }
+    if (kind === 'paint') sfx('reward', 1); render(); restart($('hprev').querySelector('.pl'), 'pop'); if (bought) restart(document.querySelector('.wtile.' + kind + '[data-k="' + k + '"]'), 'pop');
   }
   function hangarClick(e) {
     const card = e.target.closest('.pcd'); if (!card) return;
@@ -274,7 +289,7 @@
     const cats = [['w', 'Waffen', 'Eine ist aktiv. Karten verbessern sie oder tauschen sie aus.'], ['p', 'Talente', 'Bleiben den ganzen Flug über aktiv.'], ['i', 'Boni', 'Wirken sofort oder für kurze Zeit.']];
     let h = '<h3 class="sec"><span>Rekorde</span></h3><div class="lexi">' + [['nut', 'Abschüsse', n(T.kills)], ['ic_power', 'Beste Kombo', 'x' + n(T.maxCombo)], ['ic_evade', 'Perfekt ausgewichen', n(T.perfect)], ['acorn', 'Eicheln gesammelt', n(T.acornsTotal)], ['star1', 'Flüge', n(T.runs)], ['it_honey', 'Bienenstöcke geöffnet', n(T.hives)]].map(q => box(q[0], q[1], q[2], true)).join('') + '</div>';
     h += '<h3 class="sec"><span>Boss-Trophäen</span></h3><div class="lexi">' + Object.keys(C.BOSSES).map(k => box(C.BOSSES[k].f + '0', C.BOSSES[k].name.replace(/^d(er|ie) /, ''), S.trophy[k] ? S.trophy[k] + '-mal besiegt' : 'Noch nicht besiegt', S.trophy[k])).join('') + '</div>';
-    h += '<h3 class="sec"><span>Glückskäfer (' + S.lady.length + '/20)</span><small>In jeder Stufe versteckt sich einer.</small></h3><div class="lexi">' + C.STAGES.map((q, i) => box('lady1', q.code + ' ' + q.name, S.lady.indexOf(i) >= 0 ? 'Gefunden' : q.code + ': noch versteckt', S.lady.indexOf(i) >= 0)).filter((q, i) => S.lady.indexOf(i) >= 0 || F.stageOpen(i)).join('') + '</div>';
+    h += '<h3 class="sec"><span>Glückskäfer (' + S.lady.length + '/' + C.STAGES.length + ')</span><small>In jeder Stufe versteckt sich einer.</small></h3><div class="lexi">' + C.STAGES.map((q, i) => box('lady1', q.code + ' ' + q.name, S.lady.indexOf(i) >= 0 ? 'Gefunden' : q.code + ': noch versteckt', S.lady.indexOf(i) >= 0)).filter((q, i) => S.lady.indexOf(i) >= 0 || F.stageOpen(i)).join('') + '</div>';
     h += '<h3 class="sec"><span>Gegner-Lexikon</span></h3><div class="lexi">' + Object.keys(C.ENEMIES).map(k => box(C.ENEMIES[k].f + (C.ENEMIES[k].frames === 1 ? '' : '0'), C.ENEMIES[k].name, T['k_' + k] ? n(T['k_' + k]) + ' besiegt' : 'Noch nie besiegt', T['k_' + k])).join('') + '</div>';
     h += '<h3 class="sec"><span>Synergien (' + Object.keys(S.syn).length + '/' + C.SYNERGIES.length + ')</span><small>Zwei Power-ups, die zusammen mehr können.</small></h3><div class="grid cgrid">' + C.SYNERGIES.map(q => '<div class="card ccd">' + img('cap_' + q.need[0]) + '<b>' + (S.syn[q.id] ? q.name : '???') + '</b><span class="tx">' + C.POWERUPS[q.need[0]].name + ' + ' + C.POWERUPS[q.need[1]].name + (S.syn[q.id] ? ': ' + q.desc : '') + '</span></div>').join('') + '</div>';
     cats.forEach(c => {
@@ -318,8 +333,8 @@
       h += '<div class="rRoute"><span>' + label + '</span><span class="bar g"><i style="width:0%" data-w="' + p + '"></i></span></div>';
     }
     res.newUnlocks.forEach(u => {
-      const icn = u.kind === 'plane' ? planeFrame(u.id, curPilot()) : u.kind === 'world' ? C.BOSSES[C.WORLDS[u.id].boss].f + '0' : 'star1';
-      h += '<div class="rNew rv" data-s="unlock">' + img(icn) + '<span><span class="tag">Neu</span> ' + (u.kind === 'plane' ? 'Flugzeug ' : u.kind === 'world' ? 'Welt ' : 'Stufe ') + u.name + '</span></div>';
+      const icn = u.kind === 'plane' ? planeFrame(u.id, curPilot()) : u.kind === 'world' ? C.BOSSES[C.WORLDS[u.id].boss].f + '0' : u.kind === 'hat' ? 'hat' + u.id : u.kind === 'paint' ? 'pl_' + curPlane() + '_' + curPilot() + '_0@' + S.hat + '.' + u.id : 'star1';
+      h += '<div class="rNew rv" data-s="unlock">' + img(icn) + '<span><span class="tag">Neu</span> ' + (u.kind === 'plane' ? 'Flugzeug ' : u.kind === 'world' ? 'Welt ' : u.kind === 'hat' ? 'Hut ' : u.kind === 'paint' ? 'Lackierung ' : 'Stufe ') + u.name + '</span></div>';
     });
     res.missions.forEach(m => { h += '<button type="button" class="goal rdy rNew m rv" data-go="missions" data-s="mission">' + img('acorn') + '<span><span class="tag g">Auftrag</span> ' + m.name + ': +' + m.reward + ' abholen</span></button>'; });
     h += goalHtml(goalData(next).filter(r => r.go !== 'missions' || !res.missions.length), res.acorns, 'rv');
@@ -395,7 +410,7 @@
     }
     else if (e.code === 'Enter' || e.code === 'Space') { e.stopImmediatePropagation(); }
   }, true);
-  $('planes').addEventListener('click', hangarClick); $('pilots').addEventListener('click', hangarClick);
+  $('planes').addEventListener('click', hangarClick); $('pilots').addEventListener('click', hangarClick); $('hats').addEventListener('click', wearClick); $('paints').addEventListener('click', wearClick);
   $('shop').addEventListener('click', shopClick);
   $('missions').addEventListener('click', missionClick);
   $('btnClaimAll').addEventListener('click', claimAll);

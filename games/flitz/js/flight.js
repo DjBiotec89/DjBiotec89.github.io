@@ -20,7 +20,7 @@
       stage: function () { evAge = 9; gotP = false; swCd = 0; lowT = 0; dl0 = -1; ring = null; tm.visible = false; G.P.intro = G.state === 'menu' ? 0 : 1.1; },
       evade: function () {
         const p = G.P; if (p.dead || G.L.endT > 0) return; if (p.evCd > 0 || (G.L.skill && (G.L.skill.hold || G.L.skill.id === 'sk_dash'))) { G.SND.sfx('deny'); return; }
-        const fast = G.inp.right || p.vx > 75; p.ev = fast ? 'dash' : 'roll'; const q = TUNE[p.ev]; p.evT = p.evD = q.dur; p.evCd = TUNE.cd - 0.15 * G.lv('turbo'); evAge = 0; gotP = false; p.evDir = p.vy2 < -25 || G.inp.up ? -1 : p.vy2 > 25 || G.inp.down ? 1 : 0;
+        const fast = G.inp.right || p.vx > 75; p.ev = fast ? 'dash' : 'roll'; const q = TUNE[p.ev]; p.evT = p.evD = q.dur; p.evCd = (TUNE.cd - 0.15 * G.lv('turbo')) * (p.evK || 1); evAge = 0; gotP = false; p.evDir = p.vy2 < -25 || G.inp.up ? -1 : p.vy2 > 25 || G.inp.down ? 1 : 0;
         if (fast) { p.pushX = Math.max(p.pushX, TUNE.dash.sp * Z); for (let i = 0; i < 2; i++) { const g = G.part('gustl', p.x - 34 - i * 12, p.y - 6 + i * 6, -60, 0, 0.24, 0); g.spr.mesh.renderOrder = 28; } G.SND.sfx('dash'); }
         else { p.pushY += p.evDir * TUNE.roll.hop * Z * 1.4; G.SND.sfx('roll'); if (ring) ring.forEach(s => s.kill()); ring = [G.Spr.get('roll0', 29), G.Spr.get('roll1', 32)]; }
         G.stat('evades'); face(5, q.dur + 0.1, 2); p.pop = 0.18;

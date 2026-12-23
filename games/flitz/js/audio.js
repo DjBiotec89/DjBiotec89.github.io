@@ -286,6 +286,48 @@
       A: { ch: 'G D Em C', lead: ['G5 . . D5 G5 B5 D6 .', 'F#6 . . D6 A5 D6 F#6 .', 'G6 . . E6 B5 E6 G6 .', 'E6 . D6 C6 D6 . B5 .'] },
       B: { ch: 'C D Bm D', lead: ['C6 E6 G6 . E6 . C6 .', 'D6 F#6 A6 . F#6 . D6 .', 'B5 D6 F#6 . D6 . B5 .', 'A5 . D6 . F#6 A6 . -'] }
     },
+    forest: {                         // music box in the mist, D minor
+      bpm: 134, form: 'AABA', lw: 'triangle', lv: 0.2, aw: 'square', av: 0.024, echo: 1,
+      arp: '0-2-3-2-1-2-3-2-', bass: 'r...f...o...f.r.', drum: 'K--hS-h-K-khS--h', fill: 'K--hS-h-K-sSs-SS',
+      A: { ch: 'Dm C Bb A', lead: ['D5 . F5 A5 D6 . A5 F5', 'C5 . E5 G5 C6 . G5 E5', 'Bb4 . D5 F5 Bb5 . F5 D5', 'A4 . C#5 E5 A5 G5 E5 C#5'] },
+      B: { ch: 'F C Gm A', lead: ['A5 . C6 . F6 . C6 A5', 'G5 . C6 . E6 . C6 G5', 'Bb5 . D6 . G6 F6 D6 Bb5', 'A5 . C#6 . E6 . C#6 -'] }
+    },
+    pond: {                           // lazy summer afternoon, B flat
+      bpm: 128, form: 'AABA', lw: 'triangle', lv: 0.2, aw: 'triangle', av: 0.07, echo: 1,
+      arp: '0--1--2--3--2-1-', bass: 'r--r--f-r--r--f-', drum: 'K--hS--hK-h-S--h', fill: 'K--hS--hK-s-S-ss',
+      A: { ch: 'Bb Gm Eb F', lead: ['F5 . D5 F5 Bb5 . . F5', 'G5 . D5 G5 Bb5 . A5 G5', 'G5 . Eb5 G5 C6 . Bb5 .', 'A5 . F5 A5 C6 . . -'] },
+      B: { ch: 'Eb Bb Cm F', lead: ['Bb5 . G5 . Eb6 . D6 Bb5', 'D6 . Bb5 . F5 . Bb5 .', 'C6 . Eb6 D6 C6 . G5 .', 'A5 . C6 . F6 . Eb6 C6'] }
+    },
+    snow: {                           // sleigh ride with bells, D major
+      bpm: 158, form: 'AABA', lw: 'triangle', lv: 0.19, aw: 'square', av: 0.028, echo: 1,
+      arp: '3-5-3-5-3-5-3-5-', bass: 'r-f-r-f-r-f-r-of', drum: 'KhhhShhhKhhhShhh', fill: 'KhhhShhhKhshShss',
+      A: { ch: 'D Bm G A', lead: ['F#5 A5 D6 . A5 . F#5 A5', 'F#5 B5 D6 . B5 . F#5 .', 'G5 B5 D6 . B5 D6 G6 .', 'E6 . C#6 A5 E6 . C#6 .'] },
+      B: { ch: 'G A F#m Bm', lead: ['B5 . D6 . G6 . F#6 D6', 'C#6 . E6 . A6 . G6 E6', 'F#6 . C#6 A5 C#6 . F#6 .', 'D6 . B5 . F#5 B5 D6 -'] }
+    },
+    storm: {                          // riding the thunder, C minor
+      bpm: 170, form: 'AABA', lw: 'square', lv: 0.072, aw: 'square', av: 0.028,
+      arp: '0123210401232104', bass: 'r-r-o-r-r-r-o-rf', drum: 'K-hhS-hkK-KhS-hh', fill: 'K-hhS-hkKsSsSSSS',
+      A: { ch: 'Cm Ab Bb G', lead: ['C5 . G5 C6 Eb6 . D6 C6', 'C6 . Ab5 C6 Eb6 . C6 .', 'D6 . Bb5 D6 F6 . Eb6 D6', 'B5 . D6 G6 F6 D6 B5 .'] },
+      B: { ch: 'Ab Bb Cm Eb', lead: ['Eb6 . . C6 Ab5 C6 Eb6 .', 'F6 . . D6 Bb5 D6 F6 .', 'G6 . Eb6 . C6 Eb6 G6 .', 'Bb6 . G6 Eb6 G6 . Eb6 -'] }
+    },
+    paper: {                          // hopping paper folk, E flat
+      bpm: 162, form: 'AABA', lw: 'square', lv: 0.07, aw: 'triangle', av: 0.09, echo: 1,
+      arp: '0-2-3-2-1-2-3-2-', bass: 'r-r-f-r-o-r-f-r-', drum: 'K-h-S-h-K-hkS-h-', fill: 'K-h-S-hsK-s-SsSs',
+      A: { ch: 'Eb Cm Ab Bb', lead: ['G5 - Bb5 - Eb6 - Bb5 G5', 'G5 - C6 - Eb6 D6 C6 -', 'Ab5 - C6 - Eb6 C6 Ab5 C6', 'Bb5 D6 F6 . D6 . Bb5 -'] },
+      B: { ch: 'Ab Bb Gm Cm', lead: ['C6 . Eb6 . Ab6 . Eb6 C6', 'D6 . F6 . Bb6 . F6 D6', 'Bb5 D6 G6 . D6 . Bb5 D6', 'C6 . Eb6 G6 Eb6 C6 G5 -'] }
+    },
+    boss2: {                          // night hunters: owl, eagle, whale. A minor, dark and wide
+      bpm: 172, form: 'AABA', lw: 'sawtooth', lv: 0.056, aw: 'square', av: 0.03, echo: 1,
+      arp: '0-030-030-030-03', bass: 'r-rrr-rro-orf-fr', drum: 'K-hkS-hhKkhkS-hh', fill: 'K-hkS-hhKsSsSSSS',
+      A: { ch: 'Am F G E', lead: ['A5 . E5 A5 C6 . B5 A5', 'A5 . F5 A5 C6 . D6 C6', 'B5 . G5 B5 D6 . C6 B5', 'G#5 B5 E6 . D6 B5 G#5 E5'] },
+      B: { ch: 'Dm Am F E', arp: '0123432101234321', lead: ['F6 . D6 . A5 . D6 F6', 'E6 . C6 . A5 . C6 E6', 'F6 . C6 A5 C6 F6 A6 .', 'G#6 . E6 . B5 E6 G#6 -'] }
+    },
+    boss3: {                          // the last page: Origami-Drache. F minor, fast
+      bpm: 190, form: 'AABA', lw: 'sawtooth', lv: 0.058, aw: 'square', av: 0.03, echo: 1,
+      arp: '0132013201320132', bass: 'rrorrrorrrorfrof', drum: 'KhKhShKkKhKhShKh', fill: 'KhKhSsKhSsSsSSSS',
+      A: { ch: 'Fm Db Eb C', lead: ['F5 - F5 Ab5 - C6 F6 - Eb6 - C6 - Ab5 - C6 -', 'F5 - F5 Ab5 - Db6 F6 - Eb6 - Db6 - Ab5 - Db6 -', 'G5 - G5 Bb5 - Eb6 G6 - F6 - Eb6 - Bb5 - Eb6 -', 'E5 - G5 C6 - E6 G6 - F6 E6 C6 - G5 - E5 -'] },
+      B: { ch: 'Bbm Fm Db C', arp: '0123012301230123', lead: ['F6 . Db6 . Bb5 Db6 F6 .', 'Ab6 . F6 . C6 F6 Ab6 .', 'F6 . Db6 Ab5 Db6 . F6 Ab6', 'G6 . E6 . C6 E6 G6 -'] }
+    },
     queen: {                          // Brummkönigin: a buzzing royal waltz-march in G minor
       bpm: 176, form: 'AABA', lw: 'sawtooth', lv: 0.055, aw: 'square', av: 0.028, echo: 1,
       arp: '0102010201020102', bass: 'r-rrf-r-r-rro-f-', drum: 'K-hhS-hKK-hhS-hh', fill: 'K-hhS-hKSsSsSSSS',

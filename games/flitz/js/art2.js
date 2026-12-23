@@ -13,6 +13,7 @@
   const DIG = ['757557', '262227', '717477', '717117', '557117', '747177', '747577', '711222', '757577', '757117']; DIG.forEach((d, k) => { const m = { 1: [2], 2: [1], 4: [0], 5: [0, 2], 6: [0, 1], 7: [0, 1, 2] }; const f = new Buf(5, 8).flat(); [...d].forEach((c, y) => m[c].forEach(x => f.rect(x + 1, y + 1, 1, 1, W))); f.outline('#3a1c2c'); A.addRaw('dg' + k, f); });
   add('scrap', flat(12, 10, b => { b.poly([[1, 3], [8, 1], [11, 7], [4, 9]], '#fff8ea'); b.rect(4, 4, 4, 1, '#d8ccb8'); }, '#8a7a9c'));
   add('smoke', flat(16, 16, b => { b.ell(8, 8, 6.5, 6.5, '#6a6078'); b.ell(6.5, 6, 3, 3, '#8c829a'); }));
+  add('steam', flat(16, 16, b => { b.ell(8, 8, 6, 6, '#fffaf0'); }));
   add('petp', flat(12, 10, b => { b.ell(6, 5, 5, 3.2, '#ffb4cc', null, 0.5); b.ell(5, 4, 2, 1.2, '#ffe0ea'); }, '#d8709c'));
   add('bonus', flat(18, 18, b => { b.rect(7, 2, 4, 14, '#8af2a0'); b.rect(2, 7, 14, 4, '#8af2a0'); b.rect(8, 3, 1, 5, W); }, '#1c5a34'));
   [0, 1, 2].forEach(i => add('ring' + i, flat(72, 72, b => { K.ring(b, 36, 36, 16 + i * 9, 16 + i * 9, 6 - i * 1.7, i ? '#bfe8ff' : W); if (i < 2) K.ring(b, 36, 36, 13 + i * 9, 13 + i * 9, 2, '#fff3a6'); })));

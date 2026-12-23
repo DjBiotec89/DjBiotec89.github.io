@@ -30,13 +30,19 @@
     snow:    { name: 'Schnee',         sky: ['#7f9cd0', '#98b2dc', '#b2c8e6', '#cadaee', '#dde8f4', '#ecf2f8'], tint: '#dfe8fc', gnd: '#e4ecff', sun: null, cloud: 0.8, ccol: '#f2f7ff', wind: -0.15, snow: 1 },
     night:   { name: 'Nacht',          sky: ['#0e1440', '#182056', '#24306e', '#344486', '#4a5c9c', '#6474ac'], tint: '#7484c4', gnd: '#7e88c0', sun: [0.72, 40, '#fdfbe6', '#8c9ae0'], moon: true, cloud: 0.35, ccol: '#5c6cae', wind: 0.1, stars: 1, flies: 1 },
     hive:    { name: 'Bienenstock',    sky: ['#4a2410', '#6e3814', '#94501a', '#b86c22', '#d88c30', '#f0b04c'], tint: '#ffd9a0', gnd: '#f2c48a', sun: null, cloud: 0, ccol: '#ffd890', wind: 0, pollen: 0.8 },
-    room:    { name: '',               sky: null, tint: '#ffffff', gnd: '#ffffff', sun: null, cloud: 0, ccol: '#ffffff', wind: 0, dust: 1 }
+    aurora:  { name: 'Polarlicht',     sky: ['#0c1440', '#16245c', '#1f3c78', '#2c5c90', '#4a84a8', '#7cb0c0'], tint: '#8c9cd8', gnd: '#9aa8e0', sun: [0.3, 38, '#fdfbe6', '#8c9ae0'], moon: true, cloud: 0.2, ccol: '#6c84c0', wind: 0.1, stars: 1, snow: 0.25, rays: 1.5, rcol: '#7cf0b8' },
+    autumn:  { name: 'Herbstlicht',    sky: ['#5a8cd0', '#84a8dc', '#b0c4dc', '#e0d4c0', '#f8d8a0', '#ffe4a8'], tint: '#ffd890', gnd: '#ffdca0', sun: [0.6, 84, '#fff3c0', '#ffd890'], cloud: 0.5, ccol: '#fff0dc', wind: 0.6, rays: 0.8, pollen: 0.6, leafy: 1 },
+    blizzard:{ name: 'Schneesturm',    sky: ['#6a7ca8', '#7e90b8', '#94a4c6', '#aab8d2', '#c0cadc', '#d0d8e4'], tint: '#c4d0ec', gnd: '#ccd6f0', sun: null, cloud: 1, ccol: '#c8d2e8', wind: 0.85, snow: 1.6, fog: 0.5 },
+    room:    { name: '',               sky: null, tint: '#ffffff', gnd: '#ffffff', sun: null, cloud: 0, ccol: '#ffffff', wind: 0, dust: 1, rays: 0.35 },
+    roomdawn:{ name: 'Morgenlicht',    sky: null, tint: '#ffe8d4', gnd: '#fff0e0', sun: null, cloud: 0, ccol: '#ffffff', wind: 0, dust: 1.2, rays: 1 },
+    roomeve: { name: 'Abendlicht',     sky: null, tint: '#ffd2a4', gnd: '#ffdcb8', sun: null, cloud: 0, ccol: '#ffffff', wind: 0, dust: 1, rays: 0.7, rcol: '#ffc070' },
+    roomnight:{ name: 'Nachtlicht',    sky: null, tint: '#8f9ade', gnd: '#a4ace4', sun: null, cloud: 0, ccol: '#ffffff', wind: 0, dust: 0.4, flies: 0.5 },
+    cave:    { name: '',               sky: null, tint: '#f0f0ff', gnd: '#ffffff', sun: null, cloud: 0, ccol: '#ffffff', wind: 0, dust: 0.5, flies: 0.8, rays: 0.4, rcol: '#9ab8ff' },
+    cavefog: { name: 'Kellernebel',    sky: null, tint: '#d4d8f4', gnd: '#e4e6fa', sun: null, cloud: 0, ccol: '#ffffff', wind: 0, dust: 0.4, flies: 1, fog: 0.55 }
   };
-  // per stage: [second, weather] – the light travels while you fly
-  const PLAN = {
-    0: [[0, 'dawn'], [22, 'sun']], 1: [[0, 'sun'], [24, 'cloudy'], [36, 'rain'], [56, 'sun']], 2: [[0, 'cloudy'], [24, 'sun'], [50, 'dusk']], 3: [[0, 'sun'], [26, 'dusk']],
-    16: [[0, 'dusk'], [26, 'snow']], 17: [[0, 'rain'], [18, 'storm'], [38, 'thunder']], 18: [[0, 'fog'], [28, 'dusk']], 19: [[0, 'dusk'], [22, 'night']]
-  };
+  // ================================================================ lands: how each world is put together (garden here, the others in js/lands.js)
+  // { sky: live weather sky?, strips: [{ paint() -> Pix or canvas, f: speed, dy }], haze, things(put, tools), near: groups, marks, far: groups, farY(x), hang, fgn, plan: [per stage [[second, weather]..]], leaves, birds, flutter }
+  const LANDS = window.LANDS = {};
 
   // ================================================================ painting: far strips of the garden (native game pixels)
   function ridge(p, cx, top, base, slope, r, ramp, snow) {      // one mountain: lit left face, shaded right face, zigzag ridge and snow line
@@ -120,6 +126,28 @@
   function bird(fr) { const b = B(20, 14).flat(); if (fr) { b.cap(2, 9, 9, 7, 1, 1.3, '#4a5a8c'); b.cap(9, 7, 17, 9, 1.3, 1, '#4a5a8c'); } else { b.cap(2, 2, 9, 7, 1, 1.3, '#4a5a8c'); b.cap(9, 7, 17, 2, 1.3, 1, '#4a5a8c'); } return b; }
   function cloudPix(w, h, seed) { const p = new Pix(w, h, false), r = K.rng(seed); const s = K.cumulus(w / 2, h - 6, w - 30, h - 14, r).filter(q => q[0] - q[2] > 0 && q[0] + q[2] < w); p.blobs(s, ['#9db8e8', '#b8d0f4', '#d3e4fb', '#eaf4fe', '#ffffff', '#ffffff'], { glob: 0.45 }); for (let y = h - 5; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4 + 3; p.a[i] = 0; } return p; }
 
+  LANDS.garden = {
+    sky: true, lip: 7, haze: '#cdeee6', flutter: 1, birds: 1, leaves: ['leaf', 'leaf', 'leaf2'], fgn: ['fg1', 'fg2', 'fg3', 'fg3'],
+    strips: [{ paint: mountains, f: 0.05, dy: 2 }, { paint: farHills, f: 0.2 }, { paint: hedge, f: 0.42 }],
+    plan: [[[0, 'dawn'], [22, 'sun']], [[0, 'sun'], [24, 'cloudy'], [36, 'rain'], [56, 'sun']], [[0, 'cloudy'], [24, 'sun'], [50, 'dusk']], [[0, 'sun'], [26, 'dusk']]],
+    farY: X => HILLB(X) - 8, far: [['hou1', 'hou2', 'chap', 'hou3'], ['mill'], ['hou2', 'hou1'], ['mill', 'hou3'], ['chap', 'hou1']],
+    near: k => { const g = [['sun1', 'gr2', 'dai2'], ['tul1', 'tul2', 'tul1', 'gr1'], ['msh1', 'msh2', 'gr3'], ['dai1', 'dai2', 'dai1', 'gr1', 'dai2'], ['pop1', 'pop2', 'pop1', 'gr2'], ['lav', 'lav', 'gr1', 'lav'], ['sun2', 'sun1', 'gr1'], ['shr1', 'bell', 'gr3'], ['shr3'], ['tul3', 'bell', 'tul3', 'gr2'], ['msh3', 'gr1', 'msh2'], ['clk', 'gr3', 'clk', 'dai2'], ['shr2', 'pop2', 'gr1']]; if (k === 2) for (let i = 0; i < 7; i++) g.push(['clk', 'gr3', 'clk']); if (k === 1) for (let i = 0; i < 4; i++) g.push(['lav', 'sun2', 'gr1', 'lav']); return g; },
+    marks: ['can', 'gnome', 'bird', 'scare', 'boots', 'fen5', 'fen3'],
+    things: function (put, T) {
+      const H = 0.36, s = T.s, fw = T.fw;
+      put('sun1', K.sunflower(250, 1, 5), H, fw(1)); put('sun2', K.sunflower(200, 1, -6), H, fw(1.1));
+      put('tul1', K.tulip('#e8507c', '#ff8aa8', 138), H, fw(1.2)); put('tul2', K.tulip('#f0a020', '#ffd45c', 112), H, fw(1.1)); put('tul3', K.tulip('#8a5cd8', '#b894f4', 146), H, fw(1.2));
+      put('msh1', K.toadstool(120, 104, '#e0463e'), H, { sway: 0.12 }); put('msh2', K.toadstool(74, 66, '#e88a34'), H, { sway: 0.12 }); put('msh3', K.toadstool(92, 82, '#c0509c'), H, { sway: 0.12 });
+      put('dai1', daisy(130, '#ffffff'), H, fw(1.3)); put('dai2', daisy(96, '#ffd9ec', '#f2b62c'), H, fw(1.3)); put('pop1', poppy(116, '#f0483c'), H, fw(1.4)); put('pop2', poppy(88, '#ff7a4c'), H, fw(1.4)); put('lav', lavender(108), H, fw(1.2)); put('bell', bell(120), H, fw(1.1)); put('clk', clock(140), H, fw(1.5));
+      put('can', can(), H, s); put('gnome', gnome(), H, s); put('bird', birdhouse(), H, s); put('scare', scarecrow(), H, { sway: 0.18 }); put('boots', boots(), H, s); put('fen3', fence(3), H + 0.06, s); put('fen5', fence(5), H + 0.06, s);
+      put('shr1', shrub(150, 84, 3), 0.08, { sway: 0.35, react: 1 }); put('shr2', shrub(110, 64, 4), 0.08, { sway: 0.35, react: 1 }); put('shr3', shrub(190, 100, 9), 0.08, { sway: 0.3, react: 1 });
+      const GR = [['#2f8a5c', '#54b862'], ['#3a9c58', '#7ed070'], ['#24785c', '#46a868']]; put('gr1', grassTuft(80, 60, 16, 2, GR), 0.05, fw(1.6)); put('gr2', grassTuft(110, 84, 20, 5, GR), 0.05, fw(1.6)); put('gr3', grassTuft(60, 44, 12, 8, GR), 0.05, fw(1.6));
+      put('hou1', farHouse('#e0644c', '#fbeed2'), 0.3, s); put('hou2', farHouse('#c07a4c', '#fff6e6'), 0.3, s); put('hou3', farHouse('#7a8cd0', '#fbeed2'), 0.3, s); put('chap', chapel(), 0.3, s); put('mill', mill(), 0.26, { sway: 0, top: 'blad' }); put('blad', blades(), 0.26, s);
+      put('fg1', fgLeaf(90, 50, 3), 0, fw(1.5)); put('fg2', fgLeaf(64, 38, 6), 0, fw(1.5)); put('fg3', grassTuft(110, 50, 26, 11, [['#174a3c', '#236650'], ['#1c5a46', '#2f8058']]), 0, fw(1.8));
+    }
+  };
+  window.WORLDKIT = { ridge: ridge, land: land, w1: w1, tree: tree, fir: fir, daisy: daisy, poppy: poppy, bell: bell, clock: clock, shrub: shrub, fence: fence, grassTuft: grassTuft, fgLeaf: fgLeaf, blades: blades, GW: GW, GH: GH, GG: GG };
+
   // ================================================================ module
   MODS.push(function (G) {
     const THREE = G.THREE, scene = G.scene, VH = G.VH, GY = G.GROUND_Y, clamp = G.clamp;
@@ -134,7 +162,7 @@
     // sky: two gradients that fade into each other
     const skies = [0, 1].map(i => { const c = document.createElement('canvas'); c.width = 4; c.height = VH; const m = new THREE.Mesh(G.unit, G.mat(G.tex(c))); m.renderOrder = 0.1 + i * 0.1; m.visible = false; grp.add(m); return { m: m, c: c, k: '' }; });
     function paintSky(s, id) {
-      if (s.k === id) return; s.k = id; const w = WEATHER[id], g = s.c.getContext('2d'), im = g.createImageData(4, VH), n = w.sky.length - 1, cs = w.sky.map(hex), N = 34;      // 34 clean bands, one soft row pair between them
+      if (s.k === theme + id) return; s.k = theme + id; const w = { sky: land && land.skies && land.skies[id] || WEATHER[id].sky }, g = s.c.getContext('2d'), im = g.createImageData(4, VH), n = w.sky.length - 1, cs = w.sky.map(hex), N = 34;      // 34 clean bands, one soft row pair between them
       for (let y = 0; y < VH; y++) for (let x = 0; x < 4; x++) { const t = Math.min(0.999, y / 206), q = t * N, b = Math.floor(q) + (q % 1 > 0.72 && ((x + y) & 1) ? 1 : 0), p = Math.min(n - 0.001, b / N * n), k = Math.floor(p), c = mix(cs[k], cs[k + 1], p - k), i = (y * 4 + x) * 4; im.data[i] = c[0]; im.data[i + 1] = c[1]; im.data[i + 2] = c[2]; im.data[i + 3] = 255; }
       g.putImageData(im, 0, 0); s.m.material.map.repeat.x = 1; s.m.material.map.needsUpdate = true;
     }
@@ -142,30 +170,24 @@
     const orb = [0, 1].map(k => { const c = document.createElement('canvas'); c.width = c.height = 160; const g = c.getContext('2d'); if (!k) { [78, 62, 48, 36].forEach((r, i) => { g.globalAlpha = 0.13 + i * 0.05; g.fillStyle = '#fff'; for (let y = -r; y <= r; y++) { const w = Math.floor(Math.sqrt(r * r - y * y)); g.fillRect(80 - w, 80 + y, w * 2, 1); } }); } else { const r = 17; g.fillStyle = '#fff'; for (let y = -r; y <= r; y++) { const w = Math.floor(Math.sqrt(r * r - y * y)); g.fillRect(80 - w, 80 + y, w * 2, 1); } } const m = new THREE.Mesh(G.unit, G.mat(G.tex(c))); m.scale.set(160, 160, 1); m.renderOrder = 0.4 + k * 0.05; m.visible = false; grp.add(m); return m; });
     const crater = (() => { const c = document.createElement('canvas'); c.width = c.height = 34; const g = c.getContext('2d'); g.fillStyle = '#c9cce8'; [[9, 10, 4], [20, 18, 5], [11, 23, 3], [23, 8, 2]].forEach(q => { for (let y = -q[2]; y <= q[2]; y++) { const w = Math.floor(Math.sqrt(q[2] * q[2] - y * y)); g.fillRect(q[0] - w, q[1] + y, w * 2, 1); } }); const m = new THREE.Mesh(G.unit, G.mat(G.tex(c))); m.scale.set(34, 34, 1); m.renderOrder = 0.5; m.visible = false; grp.add(m); return m; })();
     const rays = [0, 1, 2, 3].map(i => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3)); g.setIndex([0, 1, 2, 1, 3, 2]); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#fff2b8', transparent: true, opacity: 0, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); m.renderOrder = 8.2; m.frustumCulled = false; grp.add(m); return m; });
-    const S2 = strip(1), S4 = strip(3), S5 = strip(5), HV = strip(8, 512); S2.f = 0.05; S4.f = 0.2; S5.f = 0.42; HV.f = 0.5;
+    const ST3 = [strip(1), strip(3), strip(5)], HV = strip(8, 512); HV.f = 0.5;
     const tint = plain('#ffffff', 9, THREE.MultiplyBlending), gtint = plain('#ffffff', 12, THREE.MultiplyBlending); tint.material.premultipliedAlpha = gtint.material.premultipliedAlpha = false; grp.add(tint, gtint);
     const boltFl = plain('#cfd8ff', 9.1, THREE.AdditiveBlending); boltFl.visible = false; grp.add(boltFl);
 
     // -------- prop atlas: every plant exists once, instances bend in the wind
-    let pmat = null, PF = {};
-    function atlas() {
-      const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 1024; const g = cv.getContext('2d'); let x = 1, y = 1, rh = 0; const hz = hex('#cdeee6');
-      const put = (n, b, haze, o) => { const c = document.createElement('canvas'), pix = b instanceof Pix; const h = b.half(); c.width = h.w; c.height = h.h; if (pix) { if (haze) for (let yy = 0; yy < h.h; yy++) for (let xx = 0; xx < h.w; xx++) h.blend(xx, yy, hz, haze); g.drawImage(h.canvas(), (x + h.w + 1 > 1024 ? (x = 1, y += rh + 1, rh = 0, x) : x), y); } else { h.draw(c.getContext('2d'), 0, 0, haze ? hz : null, haze || 0); if (x + h.w + 1 > 1024) { x = 1; y += rh + 1; rh = 0; } g.drawImage(c, x, y); } if (y + h.h > 1024) console.error('world atlas overflow ' + n); PF[n] = Object.assign({ x: x, y: y, w: h.w, h: h.h, sway: 1 }, o || {}); x += h.w + 1; rh = Math.max(rh, h.h); };
-      const H = 0.36, s = { sway: 0 }, fw = (k) => ({ sway: k, react: 1 });
-      put('sun1', K.sunflower(250, 1, 5), H, fw(1)); put('sun2', K.sunflower(200, 1, -6), H, fw(1.1));
-      put('tul1', K.tulip('#e8507c', '#ff8aa8', 138), H, fw(1.2)); put('tul2', K.tulip('#f0a020', '#ffd45c', 112), H, fw(1.1)); put('tul3', K.tulip('#8a5cd8', '#b894f4', 146), H, fw(1.2));
-      put('msh1', K.toadstool(120, 104, '#e0463e'), H, { sway: 0.12 }); put('msh2', K.toadstool(74, 66, '#e88a34'), H, { sway: 0.12 }); put('msh3', K.toadstool(92, 82, '#c0509c'), H, { sway: 0.12 });
-      put('dai1', daisy(130, '#ffffff'), H, fw(1.3)); put('dai2', daisy(96, '#ffd9ec', '#f2b62c'), H, fw(1.3)); put('pop1', poppy(116, '#f0483c'), H, fw(1.4)); put('pop2', poppy(88, '#ff7a4c'), H, fw(1.4)); put('lav', lavender(108), H, fw(1.2)); put('bell', bell(120), H, fw(1.1)); put('clk', clock(140), H, fw(1.5));
-      put('can', can(), H, s); put('gnome', gnome(), H, s); put('bird', birdhouse(), H, s); put('scare', scarecrow(), H, { sway: 0.18 }); put('boots', boots(), H, s); put('fen3', fence(3), H + 0.06, s); put('fen5', fence(5), H + 0.06, s);
-      put('shr1', shrub(150, 84, 3), 0.08, { sway: 0.35, react: 1 }); put('shr2', shrub(110, 64, 4), 0.08, { sway: 0.35, react: 1 }); put('shr3', shrub(190, 100, 9), 0.08, { sway: 0.3, react: 1 });
-      const GR = [['#2f8a5c', '#54b862'], ['#3a9c58', '#7ed070'], ['#24785c', '#46a868']]; put('gr1', grassTuft(80, 60, 16, 2, GR), 0.05, fw(1.6)); put('gr2', grassTuft(110, 84, 20, 5, GR), 0.05, fw(1.6)); put('gr3', grassTuft(60, 44, 12, 8, GR), 0.05, fw(1.6));
-      put('hou1', farHouse('#e0644c', '#fbeed2'), 0.3, s); put('hou2', farHouse('#c07a4c', '#fff6e6'), 0.3, s); put('hou3', farHouse('#7a8cd0', '#fbeed2'), 0.3, s); put('chap', chapel(), 0.3, s); put('mill', mill(), 0.26, s); put('blad', blades(), 0.26, s);
-      put('fg1', fgLeaf(90, 50, 3), 0, fw(1.5)); put('fg2', fgLeaf(64, 38, 6), 0, fw(1.5)); put('fg3', grassTuft(110, 50, 26, 11, [['#174a3c', '#236650'], ['#1c5a46', '#2f8058']]), 0, fw(1.8));
+    let pmat = null, PF = {}, ptex = null;
+    function atlas(L) {
+      const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 1024; const g = cv.getContext('2d'); let x = 1, y = 1, rh = 0; const hz = hex(L.haze || '#cdeee6'); PF = {};
+      const put = (n, b, haze, o) => {
+        const pix = b instanceof Pix, h = b.half(), c = document.createElement('canvas'); c.width = h.w; c.height = h.h; if (x + h.w + 1 > 1024) { x = 1; y += rh + 1; rh = 0; } if (y + h.h > 1024) console.error('world atlas overflow ' + n);
+        if (pix) { if (haze) for (let yy = 0; yy < h.h; yy++) for (let xx = 0; xx < h.w; xx++) h.blend(xx, yy, hz, haze); g.drawImage(h.canvas(), x, y); } else { h.draw(c.getContext('2d'), 0, 0, haze ? hz : null, haze || 0); g.drawImage(c, x, y); }
+        PF[n] = Object.assign({ x: x, y: y, w: h.w, h: h.h, sway: 1 }, o || {}); x += h.w + 1; rh = Math.max(rh, h.h); };
+      const s = { sway: 0 }; L.things(put, { s: s, fw: k => ({ sway: k, react: 1 }) });
       [['#ff9c3c', '#ffd05c', '#7a3418'], ['#5aa8f0', '#a8d8ff', '#284a80'], ['#ff8ab8', '#ffd0e0', '#80305c'], ['#fff6d8', '#ffffff', '#8a7a9c']].forEach((c, i) => { put('but' + i + '0', flutter(0, c), 0, s); put('but' + i + '1', flutter(1, c), 0, s); });
       put('brd0', bird(0), 0, s); put('brd1', bird(1), 0, s);
       [[190, 74, 4], [140, 58, 9], [250, 92, 14], [96, 42, 21], [170, 64, 33]].forEach((q, i) => put('cl' + i, cloudPix(q[0], q[1], q[2]), 0, s));
       const lf = B(16, 12); lf.ell(8, 6, 6.4, 3.4, '#6cc65a', null, 0.4); lf.cap(3, 4, 13, 8, 0.5, 0.5, '#c4f09a', ['#6cc65a']); lf.outline('#2c6a48'); put('leaf', lf, 0, s); const lf2 = B(16, 12); lf2.ell(8, 6, 6.4, 3.4, '#f2a23c', null, -0.4); lf2.outline('#9a4a1c'); put('leaf2', lf2, 0, s); const pt = B(12, 10); pt.ell(6, 5, 4.6, 3, '#ffb4cc', null, 0.5); pt.outline('#d8709c'); put('petal', pt, 0, s);
-      pmat = G.mat(G.tex(cv)); M.atlas = cv;
+      if (ptex) ptex.dispose(); ptex = G.tex(cv); if (pmat) { pmat.map = ptex; pmat.needsUpdate = true; } else pmat = G.mat(ptex); M.atlas = cv;
     }
     const pool = [];
     function prop(name, order, own) {
@@ -177,23 +199,22 @@
     function free(p) { p.m.visible = false; pool.push(p); }
 
     // -------- seeded planting plans: groups with gaps and landmarks, different in every stage
-    let lay = [], clouds = [], flock = null, crit = [], leaves = [], garden = false, live = false, plan = null, cur = 'room', nxt = 'room', fade = 1, hive = 0, hiveOn = false, moods = [], flash = 0, boltT = 0, theme = '';
-    function sow(seed, len) {
-      const r = K.rng(900 + seed * 77), pick = a => a[Math.floor(r() * a.length)], near = [], far = [], fg = [];
-      const groups = [() => ['sun1', 'gr2', 'dai2'], () => ['tul1', 'tul2', 'tul1', 'gr1'], () => ['msh1', 'msh2', 'gr3'], () => ['dai1', 'dai2', 'dai1', 'gr1', 'dai2'], () => ['pop1', 'pop2', 'pop1', 'gr2'], () => ['lav', 'lav', 'gr1', 'lav'], () => ['sun2', 'sun1', 'gr1'], () => ['shr1', 'bell', 'gr3'], () => ['shr3'], () => ['tul3', 'bell', 'tul3', 'gr2'], () => ['msh3', 'gr1', 'msh2'], () => ['clk', 'gr3', 'clk', 'dai2'], () => ['shr2', 'pop2', 'gr1']];
-      if (seed === 2) for (let i = 0; i < 7; i++) groups.push(() => ['clk', 'gr3', 'clk']); if (seed === 1) for (let i = 0; i < 4; i++) groups.push(() => ['lav', 'sun2', 'gr1', 'lav']);
-      const marks = ['can', 'gnome', 'bird', 'scare', 'boots', 'fen5', 'fen3']; let x = 20, last = -1, mk = 0;
-      while (x < len * 0.45 + 900) {
-        if (mk++ % 4 === 2) { const n = marks[(mk >> 2) % marks.length + (seed % 2 && mk < 8 ? 0 : 0)]; near.push([x + PF[n].w / 2, n, 6.2]); x += PF[n].w + 8 + r() * 14; }
-        let g; do { g = Math.floor(r() * groups.length); } while (g === last); last = g;
-        for (const n of groups[g]()) { const f = PF[n]; near.push([x + f.w / 2, n, n[0] === 'g' ? 7 : 6 + r() * 0.8]); x += f.w * (0.5 + r() * 0.34); }
-        x += 8 + (r() < 0.3 ? 46 : 16) * r();
+    let lay = [], clouds = [], flock = null, crit = [], leaves = [], land = null, garden = false, live = false, plan = null, cur = 'room', nxt = 'room', fade = 1, hive = 0, hiveOn = false, moods = [], flash = 0, boltT = 0, theme = '';
+    function sow(D, seed, idx, len) {
+      const r = K.rng(900 + seed * 77), pick = a => a[Math.floor(r() * a.length)], near = [], far = [], fg = [], hang = [], groups = typeof D.near === 'function' ? D.near(idx) : D.near, marks = D.marks || [], dens = D.gap || 1; let x = 20, last = -1, mk = 0;
+      while (groups && x < len * 0.45 + 900) {
+        if (mk++ % 4 === 2 && marks.length) { const n = marks[(mk >> 2) % marks.length]; near.push([x + PF[n].w / 2, n, 6.2]); x += PF[n].w + 8 + r() * 14; }
+        let g; do { g = Math.floor(r() * groups.length); } while (g === last && groups.length > 1); last = g;
+        for (const n of groups[g]) { const f = PF[n]; near.push([x + f.w / 2, n, n[0] === 'g' ? 7 : 6 + r() * 0.8]); x += f.w * (f.tight || 0.5 + r() * 0.34); }
+        x += (8 + (r() < 0.3 ? 46 : 16) * r()) * dens;
       }
-      x = 60; const fm = [['hou1', 'hou2', 'chap', 'hou3'], ['mill'], ['hou2', 'hou1'], ['mill', 'hou3'], ['chap', 'hou1']]; let q = seed; while (x < len * 0.2 + 900) { for (const n of fm[q % fm.length]) { far.push([x, n]); x += PF[n].w * 0.86 + r() * 8; } q++; x += 70 + r() * 110; }
-      x = 0; while (x < len * 1.3 + 900) { const n = pick(['fg1', 'fg2', 'fg3', 'fg3']); fg.push([x, n]); x += 46 + r() * 150; }
-      return [{ f: 0.2, it: far, y: X => HILLB(((X % GW) + GW) % GW) - 16 + 8, o: 3.5, far: true }, { f: 0.45, it: near, y: () => GY + 3 }, { f: 1.3, it: fg, y: () => VH + 2, o: 41 }].map(l => Object.assign(l, { act: [], i0: 0 }));
+      x = 60; const fm = D.far; let q = seed; while (fm && x < len * 0.2 + 900) { for (const n of fm[q % fm.length]) { far.push([x, n]); x += PF[n].w * 0.86 + r() * 8; } q++; x += (70 + r() * 110) * (D.farGap || 1); }
+      x = 0; while (D.fgn && x < len * 1.3 + 900) { fg.push([x, pick(D.fgn)]); x += (46 + r() * 150) * (D.fgGap || 1); }
+      x = 70; while (D.hang && x < len * 0.32 + 900) { const n = pick(D.hang); hang.push([x, n]); x += PF[n].w + (60 + r() * 130) * (D.hangGap || 1); }
+      const wr = X => ((X % GW) + GW) % GW;
+      return [{ f: 0.2, it: far, y: X => D.farY(wr(X)), o: 3.5, far: true }, { f: 0.32, it: hang, o: 5.5, hang: true, y: () => 0 }, { f: 0.45, it: near, y: () => GY + 3 }, { f: 1.3, it: fg, y: () => VH + 2, o: 41 }].map(l => Object.assign(l, { act: [], i0: 0 }));
     }
-    function mkClouds(n) { while (clouds.length < n) { const i = clouds.length, r = Math.random; const mm = pmat.clone(); const p = prop('cl' + i % 5, 2 + (i % 5) * 0.05, mm); const deep = r(); clouds.push({ p: p, m: mm, x: r() * (G.VW + 200) - 60, y: 18 + deep * 96, v: 1.5 + (1 - deep) * 5, f: 0.06 + (1 - deep) * 0.07, k: i / n }); } }
+    function mkClouds(n) { while (clouds.length < n) { const i = clouds.length, r = Math.random; const mm = pmat.clone(); const p = prop('cl' + i % 5, 2 + (i % 5) * 0.05, mm); const deep = r(); clouds.push({ p: p, m: mm, x: r() * (G.VW + 200) - 60, y: 18 + deep * (land && land.cloudY || 96), v: 1.5 + (1 - deep) * 5, f: 0.06 + (1 - deep) * 0.07, k: i / n }); } }
 
     // -------- weather particles: one mesh each, so rain costs one draw call
     const PTS = 90, pts = (n, size, color, order, add) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ color: color, size: size, sizeAttenuation: false, transparent: true, depthTest: false, depthWrite: false })); if (add) m.material.blending = THREE.AdditiveBlending; m.frustumCulled = false; m.renderOrder = order; m.visible = false; grp.add(m); const q = []; for (let i = 0; i < n; i++) q.push({ x: Math.random() * 600, y: Math.random() * 230, v: 0.5 + Math.random(), p: Math.random() * 6.28 }); return { m: m, q: q, n: n }; };
@@ -209,20 +230,19 @@
     G.weatherName = () => WEATHER[nxt].name; G.WEATHER = WEATHER;
     G.setHive = function (v) { hiveOn = v; if (v && !HV.tex) { HV.tex = G.tex(hiveWall().canvas(), true); HV.m.material = G.mat(HV.tex); const c = document.createElement('canvas'); c.width = 40; c.height = GH; const p = new Pix(40, GH, false), cs = ['#3a1a0e', '#7a3e14', '#c07624', '#ffc860'].map(hex); for (let y = 0; y < GH; y++) { const v = (y % 28) - 14, o = Math.floor(y / 28) & 1 ? 16 : 0, e = 4 + o + Math.max(0, Math.abs(v) - 7) * 1.7; for (let x = Math.round(e); x < 40; x++) p.set(x, y, cs[x < e + 1 ? 0 : x < e + 3 ? 3 : x < e + 6 ? 2 : 1]); } HE = new THREE.Mesh(G.unit, G.mat(G.tex(p.canvas()))); HE.scale.set(40, GH, 1); HE.renderOrder = 8.05; HE.visible = false; grp.add(HE); } };
 
-    let built = false, HE = null;                          // HE: comb edge of the hive wall while it rolls in
+    let HE = null;                          // HE: comb edge of the hive wall while it rolls in
     return {
       stage: function (L) {
-        theme = L.def.theme; const wantLive = theme === 'garden', out = wantLive || theme === 'roofs';
+        const D = LANDS[L.def.theme], fresh = theme !== L.def.theme; theme = L.def.theme; land = D;
         lay.forEach(l => { l.act.forEach(a => { free(a.p); if (a.bl) free(a.bl); }); }); lay = []; crit.forEach(c => free(c.p)); crit = []; leaves.forEach(c => free(c.p)); leaves = []; if (flock) { flock.p.forEach(free); flock = null; }
         clouds.forEach(c => { c.p.m.material = pmat; free(c.p); c.m.dispose(); }); clouds = []; hive = 0; hiveOn = false; HV.m.visible = false; if (HE) HE.visible = false; flash = 0; boltFl.visible = false;
-        if (out && !built) { atlas(); built = true; }
-        garden = wantLive; live = out; plan = PLAN[L.i] || (garden ? PLAN[0] : null); moods = plan ? plan.slice() : [];
-        if (garden) {
-          if (!S2.tex) { [[S2, mountains], [S4, farHills], [S5, hedge]].forEach(q => { q[0].tex = G.tex(q[1]().canvas(), true); q[0].m.material = G.mat(q[0].tex); }); }
-          lay = sow(L.i, (L.def.len + 40) * G.SCROLL); mkClouds(9);
+        if (fresh) {
+          atlas(D); ST3.forEach((s, i) => { const d = D.strips[i]; s.on = !!d; if (s.tex) { s.tex.dispose(); s.tex = null; } if (!d) return; let c = d.paint(); if (c.canvas) c = c.canvas(); s.w = c.width; s.tex = G.tex(c, true); if (s.m.material) { s.m.material.map = s.tex; s.m.material.needsUpdate = true; } else s.m.material = G.mat(s.tex); s.f = d.f; s.dy = d.dy || 0; });
         }
-        [S2, S4, S5].forEach(s => { s.m.visible = garden; }); skies.forEach(s => { s.m.visible = garden; }); orb.forEach(o => { o.visible = garden; });
-        G.hideOld(garden); G.setWeather(moods.length ? moods.shift()[1] : garden ? 'sun' : 'room', true); boltT = 4;
+        const idx = L.i % 4; garden = !!D.sky; live = true; plan = D.plan && D.plan[idx]; moods = plan ? plan.slice() : [];
+        lay = sow(D, L.i, idx, (L.def.len + 40) * G.SCROLL); if (D.sky) mkClouds(9);
+        ST3.forEach(s => { s.m.visible = s.on; }); skies.forEach(s => { s.m.visible = garden; }); orb.forEach(o => { o.visible = garden; }); crater.visible = false;
+        G.hideOld(true); G.setWeather(moods.length ? moods.shift()[1] : garden ? 'sun' : 'room', true); boltT = 4;
         G.env.wx = G.env.wy = G.env.wet = 0;
       },
       // simulation: weather plan and its effect on flying
@@ -237,7 +257,8 @@
       draw: function (dt, time, c0) {
         const VW = G.VW, low = G.low(), scroll = c0, L = G.L; T += dt; windNow += (val('wind') - windNow) * Math.min(1, dt); if (fade < 1) fade = Math.min(1, fade + dt / 5);
         lerpC(WEATHER[cur].tint, WEATHER[nxt].tint, fade, tint.material.color); lerpC(WEATHER[cur].gnd, WEATHER[nxt].gnd, fade, gtint.material.color);
-        const mx = c0 + VW / 2, my = -VH / 2, hy = G.P ? clamp((116 - G.P.y) / 92, -1, 1) : 0; vy += (hy - vy) * Math.min(1, dt * 3);      // the layers also shift a little with the height of the plane tint.scale.set(VW + 20, VH + 20, 1); tint.position.set(mx, my, 0); gtint.scale.set(VW + 20, VH - GY + 14, 1); gtint.position.set(mx, -(GY - 7 + (VH - GY + 14) / 2), 0);
+        const mx = c0 + VW / 2, my = -VH / 2, hy = G.P ? clamp((116 - G.P.y) / 92, -1, 1) : 0; vy += (hy - vy) * Math.min(1, dt * 3);      // the layers also shift a little with the height of the plane
+        tint.scale.set(VW + 20, VH + 20, 1); tint.position.set(mx, my, 0); { const lp = land && land.lip || 1; gtint.scale.set(VW + 20, VH - GY + 14, 1); gtint.position.set(mx, -(GY - lp + (VH - GY + 14) / 2), 0); }
         tint.visible = gtint.visible = live;
         if (flash > 0) { flash -= dt * 3; boltFl.visible = !G.set.noflash; boltFl.material.opacity = Math.max(0, flash) * 0.5; boltFl.scale.set(VW + 20, VH + 20, 1); boltFl.position.set(mx, my, 0); } else boltFl.visible = false;
         // layer 1
@@ -246,18 +267,21 @@
           const a = WEATHER[cur].sun, b = WEATHER[nxt].sun, q = !a ? b : !b ? a : fade < 1 ? a.map((v, i) => i < 2 ? v + (b[i] - v) * fade : fade < 0.5 ? v : b[i]) : b, op = (a ? 1 - fade : 0) + (b ? fade : 0);
           orb.forEach((o, i) => { o.visible = !!q && op > 0.02; if (q) { const x = c0 + VW * q[0] - (scroll * 0.02) % 200, y = q[1]; o.position.set(Math.round(x), -Math.round(y), 0); o.material.color.set(q[3 - i]); o.material.opacity = op * (i ? 1 : 0.85 + 0.15 * Math.sin(time * 0.9)); o.scale.setScalar(i ? 160 : 160 * (1 + 0.04 * Math.sin(time * 0.7))); crater.position.set(Math.round(x), -Math.round(y), 0); } });
           crater.visible = !!q && !!WEATHER[nxt].moon && fade > 0.4; crater.material.opacity = fade;
-          [S2, S4, S5].forEach(s => { const o = Math.round(c0 * s.f); s.m.scale.set(VW, GH, 1); s.m.position.set(mx, -(VH - GH / 2 + 16 - (s === S2 ? 14 : 16)) - Math.round((vy + 1) * (s === S2 ? 1 : s === S4 ? 2 : 3)), 0); s.tex.repeat.x = VW / GW; s.tex.offset.x = (o % GW) / GW; });
           // layer 3
           const cover = val('cloud'), cc = new THREE.Color(); lerpC(WEATHER[cur].ccol, WEATHER[nxt].ccol, fade, cc);
           clouds.forEach(c => { c.x -= (c.v * (1 + Math.abs(windNow) * 2.2)) * dt; let x = c.x - (scroll * c.f) % (VW + 320); while (x < -160) x += VW + 320; const on = clamp((cover - c.k) * 6, 0, 1); c.m.opacity = on; c.m.color.copy(cc); c.p.m.visible = on > 0.02; place(c.p, c0 + x, c.y + Math.sin(time * 0.3 + c.k * 9) * 1.5); });
         }
-        // layers 4, 5, 7: single plants
+        ST3.forEach((s, i) => { if (!s.on) return; const o = Math.round(c0 * s.f); s.m.scale.set(VW, GH, 1); s.m.position.set(mx, -(VH - GH / 2 + s.dy) - Math.round((vy + 1) * (i + 1)), 0); s.tex.repeat.x = VW / s.w; s.tex.offset.x = (o % s.w) / s.w; });
+        // layers 4, 5, 7: single plants and things
         const P = G.P, px = P.x + P.w / 2, py = P.y;
         for (const l of lay) {
-          const off = c0 * l.f, A = l.act; while (l.i0 < l.it.length && l.it[l.i0][0] - off < VW + 90) { const q = l.it[l.i0++], p = prop(q[1], l.o || q[2]); A.push({ p: p, x: q[0], ph: (q[0] * 0.37) % 6.28, v: 0, a: 0, bl: q[1] === 'mill' ? prop('blad', l.o + 0.1) : null }); }
+          const off = c0 * l.f, A = l.act; while (l.i0 < l.it.length && l.it[l.i0][0] - off < VW + 90) { const q = l.it[l.i0++], p = prop(q[1], l.o || q[2]); A.push({ p: p, x: q[0], ph: (q[0] * 0.37) % 6.28, v: 0, a: 0, bl: PF[q[1]].top ? prop(PF[q[1]].top, (l.o || q[2]) + 0.1) : null }); }
           for (let i = A.length - 1; i >= 0; i--) {
             const a = A[i], f = a.p.f, sx = a.x - off; if (sx < -110) { free(a.p); if (a.bl) free(a.bl); A[i] = A[A.length - 1]; A.pop(); continue; }
-            const y = l.y(a.x) - f.h / 2 + Math.round((vy + 1) * (l.o === 41 ? 2.5 : l.far ? 2 : 3)); place(a.p, c0 + sx, y); if (a.bl) { place(a.bl, c0 + sx, y - f.h / 2 + 19); a.bl.m.rotation.z = -T * (0.5 + Math.abs(windNow) * 1.7) - a.ph; }
+            if (l.hang) { const w = Math.sin(T * 1.1 + a.ph) * 0.05 + Math.sin(T * 2.3 + a.ph * 2) * 0.02 + clamp(G.windAt(a.x, a.ph) * 0.05, -0.1, 0.1); a.p.m.rotation.z = w; place(a.p, c0 + sx + w * f.h * 0.5, f.h / 2 - 3 + (f.drop || 0)); continue; }
+            if (f.air) { place(a.p, c0 + sx, f.air + 26 * Math.sin(a.ph * 3) + Math.sin(T * 0.8 + a.ph) * 3); continue; }
+            const y = l.y(a.x) - f.h / 2 + Math.round((vy + 1) * (l.o === 41 ? 2.5 : l.far ? 2 : 3)); place(a.p, c0 + sx, y); if (a.bl) { place(a.bl, c0 + sx, y - f.h / 2 + (f.ty || 19)); a.bl.m.rotation.z = -T * (0.5 + Math.abs(windNow) * 1.7) - a.ph; }
+            if (f.steam && !low && L.parts.length < 60 && Math.random() < dt * 2.2 && G.state !== 'menu') { const q = G.part('steam', sx - 3 + (f.sx || 0) + Math.random() * 6, y - f.h / 2 - 4, -26, -13, 1.6, 0); if (q && q.spr) q.spr.mesh.renderOrder = 7.8; }
             if (f.sway) {
               if (f.react && !low && l.f > 0.3) { const dx = sx - px, top = y - f.h / 2; if (Math.abs(dx) < 26 && py > top - 26) a.v += (dx < 0 ? -1 : 1) * 90 * dt * (1 - Math.abs(dx) / 26); }      // the slipstream pushes plants aside
               a.v += (-a.a * 60 - a.v * 5) * dt; a.a += a.v * dt; bend(a.p, (G.windAt(a.x, a.ph) * 7 + clamp(a.a * 9, -9, 9)) * f.sway * f.h / 90);
@@ -265,16 +289,16 @@
           }
         }
         // light beams
-        const ry = garden ? val('rays') * (low ? 0.5 : 1) : 0; rays.forEach((m, i) => { m.visible = ry > 0.03; if (!m.visible) return; m.material.opacity = ry * (0.09 + 0.05 * Math.sin(time * 0.5 + i * 1.8)); const x = c0 + VW * (0.2 + i * 0.24) + 14 * Math.sin(time * 0.13 + i * 2), w = 16 + (i % 3) * 12, a = m.geometry.attributes.position; a.setXYZ(0, x, 0, 0); a.setXYZ(1, x + w, 0, 0); a.setXYZ(2, x - 96, -GY, 0); a.setXYZ(3, x - 96 + w * 2.1, -GY, 0); a.needsUpdate = true; });
+        const ry = val('rays') * (low ? 0.5 : 1); if (ry > 0.03) { const rc = WEATHER[nxt].rcol || '#fff2b8'; if (rays.c !== rc) { rays.c = rc; rays.forEach(m => m.material.color.set(rc)); } } rays.forEach((m, i) => { m.visible = ry > 0.03; if (!m.visible) return; m.material.opacity = ry * (0.09 + 0.05 * Math.sin(time * 0.5 + i * 1.8)); const x = c0 + VW * (0.2 + i * 0.24) + 14 * Math.sin(time * 0.13 + i * 2), w = 16 + (i % 3) * 12, a = m.geometry.attributes.position; a.setXYZ(0, x, 0, 0); a.setXYZ(1, x + w, 0, 0); a.setXYZ(2, x - 96, -GY, 0); a.setXYZ(3, x - 96 + w * 2.1, -GY, 0); a.needsUpdate = true; });
         // hive: the wax wall rolls in from the right
         hive += ((hiveOn ? 1 : 0) - hive) * Math.min(1, dt * 0.9); if (HV.tex) { const k = 1 - clamp(hive * 1.12, 0, 1); HV.m.visible = hive > 0.02; HV.m.material.opacity = 1; const o = Math.round(c0 * HV.f), wv = Math.round(VW * (1 - k)); if (wv > 0) { HV.m.scale.set(wv, GH, 1); HV.m.position.set(c0 + VW - wv / 2, -(GY - GH / 2 + 24), 0); HV.tex.repeat.x = wv / 512; HV.tex.offset.x = ((o + VW - wv) % 512) / 512; } else HV.m.visible = false; HE.visible = HV.m.visible && wv < VW - 2; HE.position.set(Math.round(c0 + VW - wv) - 16, -(GY - GH / 2 + 24), 0); }
         // creatures
-        if (garden && !low && hive < 0.1) {
-          const calm = val('rain') < 0.2; if (crit.length < 2 && calm && Math.random() < dt * 0.4) { const i = Math.floor(Math.random() * 2), p = prop('but' + i + '0', 7.4); crit.push({ p: p, k: i, x: VW + 20, y: GY - 30 - Math.random() * 90, ph: Math.random() * 6, v: 20 + Math.random() * 18, fr: 0 }); }
+        if (land && !low && hive < 0.1) {
+          const calm = val('rain') < 0.2; if (land.flutter && crit.length < 2 && calm && Math.random() < dt * 0.4) { const i = Math.floor(Math.random() * 2), p = prop('but' + i + '0', 7.4); crit.push({ p: p, k: i, x: VW + 20, y: GY - 30 - Math.random() * 90, ph: Math.random() * 6, v: 20 + Math.random() * 18, fr: 0 }); }
           for (let i = crit.length - 1; i >= 0; i--) { const c = crit[i]; c.x -= (c.v + 14) * dt; c.ph += dt * 3; const dx = c.x - px, dy = c.y - py, near = Math.hypot(dx, dy) < 34; if (near) { c.y -= 46 * dt * (dy > 0 ? -1 : 1); c.x += 40 * dt; } const fr = Math.floor(time * 9 + c.k) & 1; if (fr !== c.fr) { c.fr = fr; const m = c.p.m; free(c.p); c.p = prop('but' + c.k + fr, 7.4); } place(c.p, c0 + c.x, c.y + Math.sin(c.ph) * 7 + Math.sin(c.ph * 2.3) * 3); if (c.x < -20 || !calm && c.x < 0) { free(c.p); crit.splice(i, 1); } }
-          if (!flock && calm && Math.random() < dt * 0.06) { const n = 5 + Math.floor(Math.random() * 4); flock = { x: VW + 30, y: 30 + Math.random() * 46, p: [], n: n, t: 0, fr: -1 }; }
+          if (land.birds && !flock && calm && Math.random() < dt * 0.06) { const n = 5 + Math.floor(Math.random() * 4); flock = { x: VW + 30, y: 30 + Math.random() * 46, p: [], n: n, t: 0, fr: -1 }; }
           if (flock) { flock.x -= 24 * dt; flock.t += dt; const fr = Math.floor(flock.t * 5) & 1; if (fr !== flock.fr) { flock.fr = fr; flock.p.forEach(free); flock.p = []; for (let k = 0; k < flock.n; k++) flock.p.push(prop('brd' + ((fr + k) & 1), 2.6)); } flock.p.forEach((p, k) => place(p, c0 + flock.x + Math.ceil(k / 2) * 12, flock.y + (k & 1 ? 1 : -1) * Math.ceil(k / 2) * 6 + Math.sin(flock.t * 2 + k) * 2)); if (flock.x < -80) { flock.p.forEach(free); flock = null; } }
-          const want = Math.abs(windNow) > 0.45 ? 4 : 2; if (leaves.length < want && Math.random() < dt * 1.2) leaves.push({ p: prop(['leaf', 'leaf', 'leaf', nxt === 'dusk' ? 'leaf2' : 'leaf'][Math.floor(Math.random() * 4)], Math.random() < 0.3 ? 38 : 7.6), x: Math.random() * VW * 1.2, y: -8, ph: Math.random() * 6 });
+          const want = !land.leaves ? 0 : val('leafy') > 0.5 ? 9 : Math.abs(windNow) > 0.45 ? 4 : 2; if (leaves.length < want && Math.random() < dt * 1.2) leaves.push({ p: prop(land.leaves[Math.floor(Math.random() * land.leaves.length)], Math.random() < 0.3 ? 38 : 7.6), x: Math.random() * VW * 1.2, y: -8, ph: Math.random() * 6 });
           for (let i = leaves.length - 1; i >= 0; i--) { const c = leaves[i]; c.ph += dt * 2.4; c.y += (15 + 9 * Math.sin(c.ph)) * dt; c.x -= (34 + G.windAt(c.x, c.ph) * 70 + 16 * Math.cos(c.ph)) * dt; c.p.m.rotation.z = Math.round(Math.sin(c.ph) * 4) / 4; place(c.p, c0 + c.x, c.y); if (c.y > GY || c.x < -12) { free(c.p); leaves.splice(i, 1); } }
         }
         // motes, fireflies, stars, snow
@@ -283,7 +307,7 @@
         drift(dust, (val('pollen') + val('dust') * 0.7) * 46 * pk, q => { q.p += dt; q.x -= (9 * q.v + G.windAt(q.x, q.p) * 40) * dt; q.y += Math.sin(q.p * 1.3) * 7 * dt - 2 * dt; if (q.y < 0) q.y = GY; });
         drift(snowP, val('snow') * PTS * pk, q => { q.p += dt; q.x -= (40 * q.v + Math.sin(q.p * 2) * 12) * dt; q.y += (26 + 22 * q.v) * dt; if (q.y > GY) q.y = -4; });
         drift(flies, val('flies') * 16 * pk, q => { q.p += dt; q.x += (Math.sin(q.p * 0.9) * 16 - 12) * dt; q.y = clamp(q.y + Math.cos(q.p * 1.2 + q.v) * 12 * dt, 90, GY - 4); }); flies.m.material.opacity = 0.6 + 0.4 * Math.sin(time * 3);
-        drift(starsP, garden || theme === 'roofs' ? val('stars') * 60 : 0, q => { if (q.y > 130) q.y *= 0.5; }); starsP.m.material.opacity = 0.7 + 0.3 * Math.sin(time * 2);
+        drift(starsP, garden ? val('stars') * 60 : 0, q => { if (q.y > 130) q.y *= 0.5; }); starsP.m.material.opacity = 0.7 + 0.3 * Math.sin(time * 2);
         const rn = Math.round(val('rain') * RN * (low ? 0.5 : 1)); rainM.visible = rn > 0; if (rn) { rainG.setDrawRange(0, rn * 2); const a = rainG.attributes.position, sl = 0.22 + windNow * 0.4; for (let i = 0; i < rn; i++) { const q = rq[i]; q.y += 430 * q.v * dt; q.x -= 430 * q.v * sl * dt + 40 * dt; if (q.y > GY + 2) { if (i % 4 === 0 && L && G.state !== 'menu') G.part('drop', q.x, GY - 2, 0, -14, 0.12, 0); q.y = -10; q.x = Math.random() * (VW + 140); } a.setXYZ(i * 2, c0 + q.x, -q.y, 0); a.setXYZ(i * 2 + 1, c0 + q.x + 9 * sl, -q.y + 9, 0); } a.needsUpdate = true; rainM.material.opacity = 0.3 + val('rain') * 0.35; }
         const fg = val('fog'); fogs.forEach((m, i) => { m.visible = fg > 0.02; if (!m.visible) return; m.material.opacity = fg * [0.7, 0.5, 0.3][i]; m.scale.set(VW, [70, 60, 40][i], 1); m.position.set(mx, -[150, 178, 206][i], 0); m.material.map.repeat.x = VW / 256; m.material.map.offset.x = ((c0 * [0.12, 0.3, 0.8][i] + time * 6) % 256) / 256; });
         const ws = Math.abs(G.env.wx) > 3 || G.env.gust; wlM.visible = !!ws && !low; if (wlM.visible) { const a = wlG.attributes.position, d = G.env.gust || Math.sign(G.env.wx); for (let i = 0; i < WL; i++) { const q = wq[i]; q.x += d * 330 * q.v * dt; if (q.x < -50) { q.x = VW + 20; q.y = 28 + Math.random() * 172; } else if (q.x > VW + 50) { q.x = -20; q.y = 28 + Math.random() * 172; } const yy = -Math.round(q.y) - 0.5; a.setXYZ(i * 2, c0 + q.x, yy, 0); a.setXYZ(i * 2 + 1, c0 + q.x + q.l, yy, 0); } a.needsUpdate = true; }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>FLITZ – Kleiner Held, grosse Welt (Testbuild)</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="flitz-build" content="20261224-klar1">
+<meta name="flitz-build" content="20261223-welten10">
 <meta name="theme-color" content="#2a160c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="FLITZ ist ein Pixelart-Arcade-Shooter mit einem Eichhörnchen im Flugzeug.">
@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 img{image-rendering:pixelated}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/flight-deck.css?v=20261224-klar1">
+<link rel="stylesheet" href="assets/flight-deck.css?v=20261223-welten10">
 </head>
 <body>
 
@@ -254,6 +254,7 @@ body.lowfx .ov *,body.lowfx .ov *::before{animation:none!important;transition:no
 /* world map */
 .wc{--c:#58b84a;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px;align-items:center;margin-bottom:9px;padding:7px 9px;background:linear-gradient(90deg,var(--c) -30%,rgba(34,26,68,.96) 46%)}
 .wc.garden{--c:#4fae45}.wc.kitchen{--c:#e98a35}.wc.toys{--c:#3f8fe6}.wc.cellar{--c:#7d62c9}.wc.roofs{--c:#e2564f}
+.wc.forest{--c:#2f8a6c}.wc.pond{--c:#2c9cc4}.wc.snow{--c:#8ab4f0}.wc.storm{--c:#5a68b8}.wc.paper{--c:#e87c9c}
 .wh{display:flex;align-items:center;gap:8px;min-width:0}
 .wh>img{width:64px;height:56px;flex:none;filter:drop-shadow(2px 2px 0 rgba(28,14,8,.6))}
 .wh>span{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -305,6 +306,11 @@ body.lowfx .ov *,body.lowfx .ov *::before{animation:none!important;transition:no
 .pcd .skl img{width:24px;height:24px;grid-row:span 2;align-self:start}
 .pcd.plane>img{grid-row:span 2}
 .pcd.plane .inf{order:1}.pcd.plane .ft{order:2;grid-column:2;align-self:end}.pcd.plane .skl{order:3}.pcd.plane .act{padding:.7em 1.1em}
+.wgrid{display:grid;gap:7px;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));margin-bottom:10px}
+.wtile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 5px;text-align:center;font:inherit;color:inherit;cursor:pointer;min-height:104px}
+.wtile>img{width:96px;height:72px;object-fit:contain;image-rendering:pixelated}.wtile.hat>img{width:72px;height:60px}.wtile.shut>img{opacity:.55}
+.wtile .tx img{width:11px;height:13px;margin-right:4px;vertical-align:-2px}.wtile .pr{display:inline-flex;gap:4px;align-items:center;color:var(--dim)}.wtile .pr.can{color:var(--gold)}.wtile .pr img{width:12px;height:14px}
+.wtile b{font-family:'VT323',monospace;font-weight:400;font-size:18px;line-height:1;overflow-wrap:normal;max-width:100%}#app .wtile .tag{align-self:center}
 .pcd .lk{position:absolute;right:8px;top:8px;width:20px;height:24px}
 @media (orientation:portrait){.hangar{grid-template-columns:1fr}.hprev{position:static}.hprev .pl{width:240px;height:180px}}
 @media (min-width:1000px) and (min-height:600px){.hprev .pl{width:288px;height:216px}#planes{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
@@ -422,7 +428,7 @@ body.lowfx .rv{opacity:1}
       <h2 id="hubTitle"></h2>
       <div class="wallet">
         <span class="chip" id="mAcorns" title="Eicheln"><img id="balIcon" alt="Eicheln"><span id="balN">0</span></span>
-        <span class="chip" title="Goldeicheln"><img id="starIcon" alt="Goldeicheln"><span id="starN">0/60</span></span>
+        <span class="chip" title="Goldeicheln"><img id="starIcon" alt="Goldeicheln"><span id="starN">0/120</span></span>
         <button class="chip gear" id="btnSet" type="button" aria-label="Einstellungen"><img id="gearIcon" alt=""></button>
       </div>
     </header>
@@ -447,6 +453,9 @@ body.lowfx .rv{opacity:1}
         <div class="grid" id="planes"></div>
         <h3 class="sec">Piloten <small id="pilotInfo"></small></h3>
         <div class="grid" id="pilots"></div>
+        <h3 class="sec">Garderobe <small id="wearInfo"></small></h3>
+        <div class="wgrid" id="hats" aria-label="Hüte"></div>
+        <div class="wgrid" id="paints" aria-label="Lackierungen"></div>
       </div>
     </div></div>
 
@@ -525,19 +534,24 @@ body.lowfx .rv{opacity:1}
 </div>
 
 <script src="../vendor/three-r128.min.js"></script>
-<script src="js/sprites.js?v=20261224-klar1"></script>
-<script src="js/planes.js?v=20261224-klar1"></script>
-<script src="js/art2.js?v=20261224-klar1"></script>
-<script src="js/hud.js?v=20261224-klar1"></script>
-<script src="js/scenery.js?v=20261224-klar1"></script>
-<script src="js/content.js?v=20261224-klar1"></script>
-<script src="js/audio.js?v=20261224-klar1"></script>
-<script src="js/world.js?v=20261224-klar1"></script>
-<script src="js/flight.js?v=20261224-klar1"></script>
-<script src="js/objects.js?v=20261224-klar1"></script>
-<script src="js/bosses.js?v=20261224-klar1"></script>
-<script src="js/game.js?v=20261224-klar1"></script>
-<script src="js/meta.js?v=20261224-klar1"></script>
+<script src="js/sprites.js?v=20261223-welten10"></script>
+<script src="js/planes.js?v=20261223-welten10"></script>
+<script src="js/art2.js?v=20261223-welten10"></script>
+<script src="js/art3.js?v=20261223-welten10"></script>
+<script src="js/hud.js?v=20261223-welten10"></script>
+<script src="js/scenery.js?v=20261223-welten10"></script>
+<script src="js/content.js?v=20261223-welten10"></script>
+<script src="js/audio.js?v=20261223-welten10"></script>
+<script src="js/world.js?v=20261223-welten10"></script>
+<script src="js/lands.js?v=20261223-welten10"></script>
+<script src="js/lands2.js?v=20261223-welten10"></script>
+<script src="js/flight.js?v=20261223-welten10"></script>
+<script src="js/objects.js?v=20261223-welten10"></script>
+<script src="js/foes.js?v=20261223-welten10"></script>
+<script src="js/bosses.js?v=20261223-welten10"></script>
+<script src="js/bosses2.js?v=20261223-welten10"></script>
+<script src="js/game.js?v=20261223-welten10"></script>
+<script src="js/meta.js?v=20261223-welten10"></script>
 <script>
 if (!window.FLITZ || !window.META) {
   document.getElementById('title').classList.remove('on');

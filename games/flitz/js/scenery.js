@@ -4,6 +4,7 @@
 // Strips are 1024x512 px, tile horizontally and stand on the bottom edge of the view (ground line = y 448).
 (function () {
   'use strict';
+  let CAP = null;                                         // see SCENE.parts()
   const Buf = window.ART.Buf, W = 1024, H = 512, GL = 448;
   const hex = s => [parseInt(s.substr(1, 2), 16), parseInt(s.substr(3, 2), 16), parseInt(s.substr(5, 2), 16)];
   const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
@@ -16,7 +17,7 @@
   const DEPTH = { garden: 0.14, kitchen: 0.2, toys: 0.3, cellar: 0, roofs: 0 }; let EXTRA = 0;
 
   class Pix {
-    constructor(w, h, wrap) { this.w = w; this.h = h; this.wrap = wrap; this.a = new Uint8ClampedArray(w * h * 4); }
+    constructor(w, h, wrap) { this.w = w; this.h = h; this.wrap = wrap; this.a = new Uint8ClampedArray(w * h * 4); if (CAP && wrap && !CAP.far) CAP.far = this; }
     i(x, y) { if (this.wrap) x = ((x % this.w) + this.w) % this.w; else if (x < 0 || x >= this.w) return -1; return y < 0 || y >= this.h ? -1 : (y * this.w + x) * 4; }
     set(x, y, c) { const i = this.i(x, y); if (i < 0) return; const a = this.a; a[i] = c[0]; a[i + 1] = c[1]; a[i + 2] = c[2]; a[i + 3] = 255; }
     blend(x, y, c, k) { const i = this.i(x, y); if (i < 0) return; const a = this.a; if (!a[i + 3]) return; a[i] += (c[0] - a[i]) * k; a[i + 1] += (c[1] - a[i + 1]) * k; a[i + 2] += (c[2] - a[i + 2]) * k; }
@@ -58,6 +59,7 @@
     hill(fn, cols, depth) { const cs = cols.map(hex), n = cs.length - 1; for (let x = 0; x < this.w; x++) { const t = Math.round(fn(x)); for (let y = Math.max(0, t); y < this.h; y++) { const p = Math.min(n - 0.001, (y - t) / depth * n), k = Math.floor(p); this.set(x, y, cs[bay(x, y) < p - k ? k + 1 : k]); } } }
     // lit Buf prop, pushed back into the distance with haze
     prop(b, x, y, haze, k) {
+      if (CAP && this !== CAP.far) { CAP.list.push(b); return; }      // SCENE.parts(): hand the single things over instead of painting them
       const c = document.createElement('canvas'); c.width = b.w; c.height = b.h; const g = c.getContext('2d'); b.draw(g, 0, 0, haze ? hex(haze) : null, haze ? k + (1 - k) * EXTRA : 0); const d = g.getImageData(0, 0, b.w, b.h).data; x = Math.round(x); y = Math.round(y);
       for (let yy = 0; yy < b.h; yy++) for (let xx = 0; xx < b.w; xx++) { const i = (yy * b.w + xx) * 4; if (d[i + 3]) this.set(x + xx, y + yy, [d[i], d[i + 1], d[i + 2]]); }
     }
@@ -331,6 +333,11 @@
       EXTRA = DEPTH[deco];
       if (!cache[deco]) cache[deco] = BUILD[deco]().concat([front(deco)]).map((p, i) => { const o = p.half(), a = AIR[deco][i]; return (a ? o.air(HZ[deco], a[0], 150, GL / 2, a[1]) : o).canvas(); });
       return cache[deco];
+    },
+    // far wall as a strip plus all single things of a painted world as sprites (used by js/lands.js)
+    parts(deco) {
+      EXTRA = DEPTH[deco]; CAP = { far: null, list: [] }; const l = BUILD[deco](), things = CAP.list; CAP = null;
+      return { strips: l.map((p, i) => { const o = p.half(), a = AIR[deco][i]; return (a ? o.air(HZ[deco], a[0], 150, GL / 2, a[1]) : o).canvas(); }), things: things };
     },
     ground(deco, h, top, ceil) { return ground(deco, h * 2, top * 2, ceil).half().canvas(); }
   };

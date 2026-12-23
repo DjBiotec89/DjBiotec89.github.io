@@ -7,35 +7,53 @@
     { id: 1, name: 'Küchenflug', theme: 'kitchen', boss: 'beetle', ceil: false, intro: ['mosq', 'snail'], desc: 'Zwischen Tassen, Töpfen und Krümeln.' },
     { id: 2, name: 'Spielzimmer', theme: 'toys', boss: 'robot', ceil: false, intro: ['ufo', 'firework'], desc: 'Bauklötze, Raketen und Aufziehfiguren.' },
     { id: 3, name: 'Kellergewölbe', theme: 'cellar', boss: 'spider', ceil: true, intro: ['bat', 'frog'], desc: 'Dunkel, feucht und voller Augen.' },
-    { id: 4, name: 'Dächermeer', theme: 'roofs', boss: 'crow', ceil: false, intro: ['storm', 'armor'], desc: 'Hoch über der Stadt im Abendrot.' }
+    { id: 4, name: 'Dächermeer', theme: 'roofs', boss: 'crow', ceil: false, intro: ['storm', 'armor'], desc: 'Hoch über der Stadt im Abendrot.' },
+    { id: 5, name: 'Verwunschener Wald', theme: 'forest', boss: 'owl', ceil: false, intro: ['wisp', 'owlet'], desc: 'Irrlichter, alte Bäume und Augen im Dunkeln.' },
+    { id: 6, name: 'Gartenteich', theme: 'pond', boss: 'baron', ceil: false, intro: ['dfly', 'fish'], desc: 'Seerosen, Libellen und Fische, die springen.' },
+    { id: 7, name: 'Schneegipfel', theme: 'snow', boss: 'eagle', ceil: false, intro: ['pengu', 'snowm'], desc: 'Pinguine, Schneestürme und Polarlicht.' },
+    { id: 8, name: 'Gewitterhimmel', theme: 'storm', boss: 'whale', ceil: false, intro: ['spark', 'sheep'], desc: 'Über den Wolken, wo der Donner wohnt.' },
+    { id: 9, name: 'Papieruniversum', theme: 'paper', boss: 'dragon', ceil: false, intro: ['crane', 'fstar'], desc: 'Gefaltet, geschnitten und lebendig.' }
   ];
   const STAGE_NAMES = [
     ['Morgentau', 'Bienenwiese', 'Pusteblumenfeld', 'Die Brummkönigin'],
     ['Frühstückstisch', 'Krümelpfad', 'Dampf und Töpfe', 'Der Käferkönig'],
     ['Bauklotzstadt', 'Raketenstart', 'Murmelbahn', 'Der Aufzieh-Roboter'],
     ['Kellertreppe', 'Tropfsteingang', 'Flatterhöhle', 'Die Riesenspinne'],
-    ['Schornsteinwald', 'Gewitterfront', 'Abendsturm', 'Die freche Krähe']
+    ['Schornsteinwald', 'Gewitterfront', 'Abendsturm', 'Die freche Krähe'],
+    ['Nebelpfad', 'Irrlichtmoor', 'Goldener Herbst', 'Die Geistereule'],
+    ['Seerosenbucht', 'Sommerregen', 'Libellenufer', 'Baron Frosch'],
+    ['Tannenhang', 'Polarlicht', 'Schneesturm', 'Der Frostadler'],
+    ['Wolkeninseln', 'Blitzpass', 'Sturmschloss', 'Der Donnerwal'],
+    ['Papierwald', 'Faltgebirge', 'Bastelstadt', 'Der Origami-Drache']
   ];
-  // Difficulty tables, one value per stage (1-1 .. 5-4). They are tuned, not derived: test/tune.js searches per stage for the values at
+  // Difficulty tables, one value per stage (1-1 .. 10-4, one line per world block). They are tuned, not derived: test/tune.js searches per stage for the values at
   // which the sloppy "kid" test bot wins about 90% (1-1) down to 35% (late boss stages) of its attempts with the upgrades it can afford
   // at that point; test/economy.js then plays the whole game with real purchases. The irregular steps mirror the stage scripts
   // (which enemies a stage mixes in), boss stages keep their waves light because the boss is the test.
   // Enemy HP scale at the start (HP0) and at the end (HP1) of a stage's waves. The build resets every stage, so every stage starts
   // soft and ramps up; HP0 only follows the workshop upgrades, HP1 is what the in-flight build has to keep up with.
   // (worlds 2-3 lowered after the playfield was zoomed out: the taller band spreads enemies, so straight shots hit less often)
-  const HP0 = [1.0, 1.1, 1.15, 1.2,   1.25, 1.3, 1.35, 1.4,   1.45, 1.5, 1.55, 1.6,   1.6, 1.65, 1.7, 1.75,   1.8, 1.85, 1.9, 2.0];
-  const HP1 = [6.5, 13.7, 20.6, 10.3, 29.6, 18.4, 26.8, 14.1, 24.0, 29.1, 31.8, 12.6, 86.6, 70.4, 73.1, 27.1, 73.2, 54.9, 61.0, 63.4];
+  const HP0 = [1.0, 1.1, 1.15, 1.2,   1.25, 1.3, 1.35, 1.4,   1.45, 1.5, 1.55, 1.6,   1.6, 1.65, 1.7, 1.75,   1.8, 1.85, 1.9, 2.0,
+               2.0, 2.05, 2.1, 2.15,   2.15, 2.2, 2.25, 2.3,   2.3, 2.35, 2.4, 2.45,   2.45, 2.5, 2.55, 2.6,   2.6, 2.7, 2.8, 2.9];
+  const HP1 = [6.5, 13.7, 20.6, 10.3, 29.6, 18.4, 26.8, 14.1, 24.0, 29.1, 31.8, 12.6, 86.6, 70.4, 73.1, 27.1, 73.2, 54.9, 57.0, 63.4,
+               64, 66, 68, 50,   72, 75, 78, 58,   80, 84, 88, 64,   88, 92, 96, 70,   95, 100, 106, 74];
   // (2026-12-22: HP1 raised and FIRE lowered - shots grow with every upgrade now, enemies drop capsules and there are 64 power-ups)
-  const DENS = [0.10, 0.44, 0.50, 0.54,   0.44, 0.48, 0.52, 0.56,   0.52, 0.55, 0.59, 0.66,   0.60, 0.63, 0.66, 0.70,   0.78, 0.82, 0.86, 0.90];
-  const FIRE = [0.48, 0.29, 0.28, 0.47,   0.28, 0.39, 0.31, 0.55,   0.3, 0.29, 0.29, 0.52,   0.27, 0.27, 0.27, 0.44,   0.27, 0.27, 0.27, 0.27];
-  const BUL =  [1.10, 1.16, 1.19, 1.15,   1.24, 1.18, 1.22, 1.18,   1.27, 1.31, 1.31, 1.22,   1.35, 1.28, 1.29, 1.25,   1.43, 1.48, 1.43, 1.45];
-  const SPD =  [1.00, 1.01, 1.02, 1.04,   1.05, 1.06, 1.07, 1.08,   1.10, 1.11, 1.12, 1.13,   1.15, 1.16, 1.17, 1.18,   1.21, 1.22, 1.24, 1.25];
-  // Clear view (2026-12-24): never more than CAPE enemies and CAPS enemy bullets on screen (boss fights: bullets x 2.5).
-  const CAPE = [5, 6, 6, 7,   6, 7, 7, 8,   7, 7, 8, 8,   7, 8, 8, 8,   8, 8, 9, 9];
-  const CAPS = [6, 8, 9, 10,   9, 10, 11, 12,   11, 12, 13, 14,   13, 14, 15, 15,   16, 17, 18, 19];
-  const BHP = [1, 1, 1, 1, 1], BFIRE = [1.32, 1.45, 1.4, 1.32, 0.62];      // per world: boss HP scale, boss reload scale (lower = more bullets)
+  const DENS = [0.10, 0.44, 0.50, 0.54,   0.44, 0.48, 0.52, 0.56,   0.52, 0.55, 0.59, 0.66,   0.60, 0.63, 0.66, 0.70,   0.78, 0.82, 0.86, 0.90,
+               0.78, 0.82, 0.86, 0.80,   0.80, 0.84, 0.88, 0.82,   0.86, 0.90, 0.94, 0.86,   0.92, 0.96, 1.00, 0.92,   0.98, 1.02, 1.06, 0.98];
+  const FIRE = [0.48, 0.29, 0.28, 0.47,   0.28, 0.39, 0.31, 0.55,   0.3, 0.29, 0.29, 0.52,   0.27, 0.27, 0.27, 0.44,   0.27, 0.27, 0.30, 0.27,
+               0.36, 0.34, 0.32, 0.36,   0.34, 0.32, 0.30, 0.34,   0.32, 0.30, 0.28, 0.32,   0.30, 0.28, 0.27, 0.30,   0.28, 0.27, 0.26, 0.28];
+  const BUL =  [1.10, 1.16, 1.19, 1.15,   1.24, 1.18, 1.22, 1.18,   1.27, 1.31, 1.31, 1.22,   1.35, 1.28, 1.29, 1.25,   1.43, 1.48, 1.43, 1.45,
+               1.40, 1.42, 1.44, 1.40,   1.42, 1.44, 1.46, 1.42,   1.46, 1.48, 1.50, 1.46,   1.51, 1.53, 1.55, 1.50,   1.54, 1.57, 1.60, 1.54];
+  const SPD =  [1.00, 1.01, 1.02, 1.04,   1.05, 1.06, 1.07, 1.08,   1.10, 1.11, 1.12, 1.13,   1.15, 1.16, 1.17, 1.18,   1.21, 1.22, 1.24, 1.25,
+               1.22, 1.23, 1.24, 1.24,   1.24, 1.25, 1.26, 1.26,   1.26, 1.27, 1.28, 1.28,   1.28, 1.29, 1.30, 1.30,   1.30, 1.31, 1.32, 1.32];
+  // Clear view (2026-12-23): never more than CAPE enemies and CAPS enemy bullets on screen (boss fights: bullets x 2.5).
+  const CAPE = [5, 6, 6, 7,   6, 7, 7, 8,   7, 7, 8, 8,   7, 8, 8, 8,   8, 8, 9, 9,
+               7, 8, 8, 8,   7, 8, 8, 8,   8, 8, 9, 8,   8, 8, 9, 8,   8, 9, 9, 9];
+  const CAPS = [6, 8, 9, 10,   9, 10, 11, 12,   11, 12, 13, 14,   13, 14, 15, 15,   16, 17, 18, 19,
+               14, 15, 16, 16,   15, 16, 17, 17,   16, 17, 18, 18,   17, 18, 19, 19,   18, 19, 20, 20];
+  const BHP = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], BFIRE = [1.32, 1.45, 1.4, 1.32, 1.15, 1.2, 1.15, 1.1, 1.05, 1];      // per world: boss HP scale, boss reload scale (lower = more bullets)
   const STAGES = [];
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < WORLDS.length * 4; i++) {
     const w = Math.floor(i / 4), k = i % 4, W = WORLDS[w];
     STAGES.push({
       id: i, world: w, idx: k, code: (w + 1) + '-' + (k + 1), name: STAGE_NAMES[w][k], theme: W.theme, ceil: W.ceil,
@@ -56,6 +74,9 @@
       star3: 30 + w * 10                           // bonus for collecting all 3 gold acorns the first time
     });
   }
+
+  // Worlds 6-10 meet a fully upgraded plane (9 hearts), so the tables above are raised once more, step by step (test/economy.js, kid bot: ~1.3 tries).
+  STAGES.forEach((s, i) => { if (i < 20) return; const k = (i - 19) / 20; s.hp1 *= 1.3 + k * 0.5; s.fireMul -= 0.04 + k * 0.05; s.bul += 0.08 + k * 0.14; s.spdMul += k * 0.12; s.dens += 0.08; s.capS += 2; s.bfire *= 1 - k * 0.25; });
 
   // cx/cy: body centre in px inside the sprite frame (cy1: for frame 1), foot: feet y in px (ground enemies)
   // speed: horizontal units per second (ground types ride with the scroll); xp: gems dropped
@@ -78,7 +99,19 @@
     guard: { name: 'Wächterbiene', hp: 7, xp: 4, speed: 52, w: 20, h: 15, f: 'guard', cx: 34, cy: 34 },
     gbug: { name: 'Goldkäfer', hp: 9, xp: 5, speed: 66, w: 18, h: 13, f: 'gbug', cx: 28, cy: 26 },
     storm: { name: 'Gewitterwolke', hp: 10, xp: 5, speed: 40, w: 24, h: 15, f: 'storm', cx: 32, cy: 26 },
-    armor: { name: 'Panzerkäfer', hp: 11, xp: 5, speed: 46, w: 22, h: 16, f: 'armor', cx: 36, cy: 28 }
+    armor: { name: 'Panzerkäfer', hp: 11, xp: 5, speed: 46, w: 22, h: 16, f: 'armor', cx: 36, cy: 28 },
+    // worlds 6-10: behaviour in js/foes.js, art in js/art3.js
+    wisp: { name: 'Irrlicht', hp: 6, xp: 3, speed: 46, w: 13, h: 14, f: 'wisp', cx: 21, cy: 32 },
+    owlet: { name: 'Käuzchen', hp: 6, xp: 4, speed: 84, w: 18, h: 15, f: 'owlet', cx: 27, cy: 27 },
+    dfly: { name: 'Libelle', hp: 5, xp: 3, speed: 78, w: 22, h: 9, f: 'dfly', cx: 28, cy: 27 },
+    fish: { name: 'Springfisch', hp: 6, xp: 3, speed: 0, w: 20, h: 14, f: 'fish', cx: 26, cy: 23 },
+    pengu: { name: 'Rutsch-Pinguin', hp: 7, xp: 3, speed: 72, w: 24, h: 13, f: 'pengu', cx: 28, cy: 24, foot: 39, ground: true },
+    snowm: { name: 'Schneemann', hp: 13, xp: 5, speed: 0, w: 16, h: 26, f: 'snowm', cx: 29, cy: 38, foot: 67, ground: true },
+    spark: { name: 'Funkenkobold', hp: 8, xp: 4, speed: 0, w: 16, h: 16, f: 'spark', cx: 26, cy: 26 },
+    sheep: { name: 'Wolkenschaf', hp: 14, xp: 5, speed: 34, w: 28, h: 19, f: 'sheep', cx: 37, cy: 27 },
+    lamb: { name: 'Wolkenlamm', hp: 3, xp: 1, speed: 70, w: 16, h: 11, f: 'lamb', cx: 22, cy: 17, small: true },
+    crane: { name: 'Papierkranich', hp: 6, xp: 4, speed: 84, w: 20, h: 11, f: 'crane', cx: 36, cy: 31 },
+    fstar: { name: 'Faltstern', hp: 10, xp: 5, speed: 60, w: 17, h: 17, f: 'fstar', cx: 28, cy: 28 }
   };
   // w/h: hit box; cx/cy: body centre inside the 128x112 px sprite
   const BOSSES = {
@@ -86,7 +119,12 @@
     beetle: { name: 'der Käferkönig', f: 'bossB', w: 44, h: 26, cx: 66, cy: 66, hp: 620, xp: 40 },
     robot: { name: 'der Aufzieh-Roboter', f: 'bossR', w: 30, h: 40, cx: 68, cy: 58, hp: 1500, xp: 50 },
     spider: { name: 'die Riesenspinne', f: 'bossS', w: 32, h: 30, cx: 64, cy: 58, hp: 590, xp: 60 },
-    crow: { name: 'die freche Krähe', f: 'bossC', w: 46, h: 26, cx: 64, cy: 60, hp: 550, xp: 80 }
+    crow: { name: 'die freche Krähe', f: 'bossC', w: 46, h: 26, cx: 64, cy: 60, hp: 850, xp: 80 },
+    owl: { name: 'die Geistereule', f: 'bossO', w: 38, h: 38, cx: 57, cy: 62, hp: 1250, xp: 80 },
+    baron: { name: 'Baron Frosch', f: 'bossF', w: 44, h: 36, cx: 64, cy: 62, hp: 900, xp: 80 },
+    eagle: { name: 'der Frostadler', f: 'bossE', w: 44, h: 28, cx: 60, cy: 60, hp: 1000, xp: 80 },
+    whale: { name: 'der Donnerwal', f: 'bossW', w: 50, h: 32, cx: 58, cy: 60, hp: 1100, xp: 80 },
+    dragon: { name: 'der Origami-Drache', f: 'bossP', w: 44, h: 32, cx: 58, cy: 58, hp: 1200, xp: 90 }
   };
 
   // cat: w = weapon, p = passive, i = instant/timed. max: highest level. weight: card draw weight (0 = capsule only).
@@ -188,7 +226,23 @@
     { id: 1, name: 'Mimi', animal: 'Maus', cost: 300, desc: 'Kleinere Trefferfläche und flinker.', perk: { small: true, speed: 0.15 } },
     { id: 2, name: 'Bruno', animal: 'Bär', cost: 600, desc: '2 Herzen mehr, feuert etwas langsamer.', perk: { hp: 2, rate: -0.1 } },
     { id: 3, name: 'Pips', animal: 'Küken', cost: 1000, desc: 'Startet mit Glühwürmchen-Freund, 15% mehr Erfahrung.', perk: { opt: 1, xp: 0.15 } },
-    { id: 4, name: 'Kiki', animal: 'Katze', cost: 1500, desc: '15% Glückstreffer, startet mit Schutzblase.', perk: { crit: 0.15, shield: true } }
+    { id: 4, name: 'Kiki', animal: 'Katze', cost: 1500, desc: '15% Glückstreffer, startet mit Schutzblase.', perk: { crit: 0.15, shield: true } },
+    { id: 5, name: 'Rudi', animal: 'Fuchs', cost: 1800, desc: '15% mehr Schaden mit allen Waffen.', perk: { dmg: 0.15 } },
+    { id: 6, name: 'Hoppel', animal: 'Hase', cost: 2200, desc: 'Kann viel schneller wieder ausweichen und ist flinker.', perk: { evade: 0.4, speed: 0.1 } },
+    { id: 7, name: 'Ringo', animal: 'Waschbär', cost: 2600, desc: 'Findet mehr Eicheln und startet mit Magnet.', perk: { loot: 0.25, kit: { magnet: 1 } } },
+    { id: 8, name: 'Luna', animal: 'Eule', cost: 3000, desc: 'Sieht alles kommen: Gegnerkugeln fliegen 12% langsamer.', perk: { calm: 0.12 } },
+    { id: 9, name: 'Frosti', animal: 'Pinguin', cost: 3500, desc: 'Startet mit Dauer-Schutzblase und Kreisel-Nüssen.', perk: { kit: { reshield: 1, orbit: 1 } } },
+    { id: 10, name: 'Bao', animal: 'Panda', cost: 4200, desc: '1 Herz mehr und heilt sich beim Naschen von Gegnern.', perk: { hp: 1, kit: { vamp: 1 } } },
+    { id: 11, name: 'Quax', animal: 'Frosch', cost: 5000, desc: 'Spezial lädt 30% schneller, 1 Ladung mehr.', perk: { charge: 1, meter: 0.3 } }
+  ];
+  // Outfits: only looks, no advantage. cost in acorns, or boss: free as a trophy once that boss is beaten. Art: HATS / PAINTS in js/sprites.js
+  const HATS = [
+    { id: 0, name: 'Ohne Hut', cost: 0 }, { id: 1, name: 'Partyhut', cost: 100 }, { id: 7, name: 'Blumenkranz', cost: 180 }, { id: 2, name: 'Zipfelmütze', cost: 260 }, { id: 8, name: 'Kochmütze', boss: 'beetle' }, { id: 10, name: 'Propellerhut', boss: 'robot' },
+    { id: 11, name: 'Kopfhörer', cost: 420 }, { id: 5, name: 'Kapitän', cost: 600 }, { id: 9, name: 'Piratenhut', boss: 'crow' }, { id: 12, name: 'Pilzhut', cost: 800 }, { id: 6, name: 'Zauberhut', boss: 'owl' }, { id: 3, name: 'Zylinder', boss: 'baron' }, { id: 4, name: 'Königskrone', boss: 'queen' }, { id: 13, name: 'Papierhut', boss: 'dragon' }
+  ];
+  const PAINTS = [
+    { id: 0, name: 'Original', cost: 0 }, { id: 1, name: 'Himmelblau', cost: 150 }, { id: 2, name: 'Zuckerwatte', cost: 150 }, { id: 3, name: 'Minze', cost: 150 }, { id: 4, name: 'Sonnengelb', cost: 200 }, { id: 5, name: 'Lavendel', cost: 200 }, { id: 7, name: 'Kirschrot', cost: 200 }, { id: 13, name: 'Waldgrün', cost: 250 },
+    { id: 6, name: 'Nachtblau', cost: 350 }, { id: 8, name: 'Schneeweiss', cost: 350 }, { id: 11, name: 'Biene', boss: 'queen' }, { id: 12, name: 'Eiskristall', boss: 'eagle' }, { id: 9, name: 'Goldglanz', boss: 'whale' }, { id: 10, name: 'Regenbogen', cost: 1500 }
   ];
   // Each plane keeps a small passive perk (init) and owns one active signature skill (B button / key X).
   const X = (id, name, stars, desc, init, fly, sk, sn, dur, snd, sd) => ({ id: id, name: name, stars: stars, desc: desc, init: init, fly: fly, skill: { id: 'sk_' + sk, name: sn, icon: 'skill' + id, sound: 'sk_' + snd, dur: dur, desc: sd } });
@@ -272,7 +326,8 @@
     M('boss2', 'Endgegner-Schreck', 'Besiege 5 Endgegner.', 'bosses', 5, 400),
     M('stars1', 'Goldsucher', 'Sammle 6 Goldeicheln.', 'stars', 6, 80),
     M('stars2', 'Goldrausch', 'Sammle 24 Goldeicheln.', 'stars', 24, 250),
-    M('stars3', 'Schatzmeister', 'Sammle alle 60 Goldeicheln.', 'stars', 60, 1000),
+    M('stars3', 'Schatzmeister', 'Sammle 60 Goldeicheln.', 'stars', 60, 1000),
+    M('stars4', 'Goldrausch', 'Sammle alle 120 Goldeicheln.', 'stars', 120, 2500),
     M('combo1', 'In Fahrt', 'Erreiche eine 30er-Kombo.', 'maxCombo', 30, 50),
     M('combo2', 'Nicht zu stoppen', 'Erreiche eine 120er-Kombo.', 'maxCombo', 120, 200),
     M('nohit', 'Ohne Kratzer', 'Besiege einen Endgegner, ohne im Flug getroffen zu werden.', 'noHitBoss', 1, 250),
@@ -286,5 +341,5 @@
     M('syn', 'Tüftler', 'Entdecke 4 Synergien.', 'syn', 4, 200)
   ];
 
-  window.CONTENT = { SYNERGIES: SYNERGIES, RARITY: RARITY, WORLDS: WORLDS, STAGES: STAGES, ENEMIES: ENEMIES, BOSSES: BOSSES, POWERUPS: POWERUPS, PILOTS: PILOTS, PLANES: PLANES, UPGRADES: UPGRADES, UPG: UPG, MISSIONS: MISSIONS };
+  window.CONTENT = { HATS: HATS, PAINTS: PAINTS, SYNERGIES: SYNERGIES, RARITY: RARITY, WORLDS: WORLDS, STAGES: STAGES, ENEMIES: ENEMIES, BOSSES: BOSSES, POWERUPS: POWERUPS, PILOTS: PILOTS, PLANES: PLANES, UPGRADES: UPGRADES, UPG: UPG, MISSIONS: MISSIONS };
 })();
