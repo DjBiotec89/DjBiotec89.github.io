@@ -12,7 +12,9 @@
     { id: 6, name: 'Gartenteich', theme: 'pond', boss: 'baron', ceil: false, intro: ['dfly', 'fish'], desc: 'Seerosen, Libellen und Fische, die springen.' },
     { id: 7, name: 'Schneegipfel', theme: 'snow', boss: 'eagle', ceil: false, intro: ['pengu', 'snowm'], desc: 'Pinguine, Schneestürme und Polarlicht.' },
     { id: 8, name: 'Gewitterhimmel', theme: 'storm', boss: 'whale', ceil: false, intro: ['spark', 'sheep'], desc: 'Über den Wolken, wo der Donner wohnt.' },
-    { id: 9, name: 'Papieruniversum', theme: 'paper', boss: 'dragon', ceil: false, intro: ['crane', 'fstar'], desc: 'Gefaltet, geschnitten und lebendig.' }
+    { id: 9, name: 'Papieruniversum', theme: 'paper', boss: 'dragon', ceil: false, intro: ['crane', 'fstar'], desc: 'Gefaltet, geschnitten und lebendig.' },
+    { id: 10, name: 'Bauernhof', theme: 'farm', boss: 'rooster', ceil: false, intro: ['hen', 'pigl'], desc: 'Hühner in der Luft und Schweine mit Flügeln.' },
+    { id: 11, name: 'Vorstadt', theme: 'suburb', boss: 'tomcat', ceil: false, intro: ['parc', 'mower'], desc: 'Paketdrohnen, Rasenmäher und ein dicker Kater.' }
   ];
   const STAGE_NAMES = [
     ['Morgentau', 'Bienenwiese', 'Pusteblumenfeld', 'Die Brummkönigin'],
@@ -24,9 +26,11 @@
     ['Seerosenbucht', 'Sommerregen', 'Libellenufer', 'Baron Frosch'],
     ['Tannenhang', 'Polarlicht', 'Schneesturm', 'Der Frostadler'],
     ['Wolkeninseln', 'Blitzpass', 'Sturmschloss', 'Der Donnerwal'],
-    ['Papierwald', 'Faltgebirge', 'Bastelstadt', 'Der Origami-Drache']
+    ['Papierwald', 'Faltgebirge', 'Bastelstadt', 'Der Origami-Drache'],
+    ['Hahnenschrei', 'Weizenmeer', 'Erntezeit', 'Der Riesengockel'],
+    ['Gartenzaun', 'Gewitterguss', 'Laternenweg', 'Kater Krümel']
   ];
-  // Difficulty tables, one value per stage (1-1 .. 10-4, one line per world block). They are tuned, not derived: test/tune.js searches per stage for the values at
+  // Difficulty tables, one value per stage (1-1 .. 12-4, one line per world block). They are tuned, not derived: test/tune.js searches per stage for the values at
   // which the sloppy "kid" test bot wins about 90% (1-1) down to 35% (late boss stages) of its attempts with the upgrades it can afford
   // at that point; test/economy.js then plays the whole game with real purchases. The irregular steps mirror the stage scripts
   // (which enemies a stage mixes in), boss stages keep their waves light because the boss is the test.
@@ -34,24 +38,32 @@
   // soft and ramps up; HP0 only follows the workshop upgrades, HP1 is what the in-flight build has to keep up with.
   // (worlds 2-3 lowered after the playfield was zoomed out: the taller band spreads enemies, so straight shots hit less often)
   const HP0 = [1.0, 1.1, 1.15, 1.2,   1.25, 1.3, 1.35, 1.4,   1.45, 1.5, 1.55, 1.6,   1.6, 1.65, 1.7, 1.75,   1.8, 1.85, 1.9, 2.0,
-               2.0, 2.05, 2.1, 2.15,   2.15, 2.2, 2.25, 2.3,   2.3, 2.35, 2.4, 2.45,   2.45, 2.5, 2.55, 2.6,   2.6, 2.7, 2.8, 2.9];
+               2.0, 2.05, 2.1, 2.15,   2.15, 2.2, 2.25, 2.3,   2.3, 2.35, 2.4, 2.45,   2.45, 2.5, 2.55, 2.6,   2.6, 2.7, 2.8, 2.9,
+               2.8, 2.85, 2.9, 2.95,   2.95, 3.0, 3.05, 3.1];
   const HP1 = [6.5, 13.7, 20.6, 10.3, 29.6, 18.4, 26.8, 14.1, 24.0, 29.1, 31.8, 12.6, 86.6, 70.4, 73.1, 27.1, 73.2, 54.9, 57.0, 63.4,
-               64, 66, 68, 50,   72, 75, 78, 58,   80, 84, 88, 64,   88, 92, 96, 70,   95, 100, 106, 74];
+               64, 66, 68, 50,   72, 75, 78, 58,   80, 84, 88, 64,   88, 92, 96, 70,   95, 100, 106, 74,
+               98, 103, 108, 76,   102, 107, 112, 80];
   // (2026-12-22: HP1 raised and FIRE lowered - shots grow with every upgrade now, enemies drop capsules and there are 64 power-ups)
   const DENS = [0.10, 0.44, 0.50, 0.54,   0.44, 0.48, 0.52, 0.56,   0.52, 0.55, 0.59, 0.66,   0.60, 0.63, 0.66, 0.70,   0.78, 0.82, 0.86, 0.90,
-               0.78, 0.82, 0.86, 0.80,   0.80, 0.84, 0.88, 0.82,   0.86, 0.90, 0.94, 0.86,   0.92, 0.96, 1.00, 0.92,   0.98, 1.02, 1.06, 0.98];
+               0.78, 0.82, 0.86, 0.80,   0.80, 0.84, 0.88, 0.82,   0.86, 0.90, 0.94, 0.86,   0.92, 0.96, 1.00, 0.92,   0.98, 1.02, 1.06, 0.98,
+               0.98, 1.02, 1.06, 0.98,   1.00, 1.04, 1.08, 1.00];
   const FIRE = [0.48, 0.29, 0.28, 0.47,   0.28, 0.39, 0.31, 0.55,   0.3, 0.29, 0.29, 0.52,   0.27, 0.27, 0.27, 0.44,   0.27, 0.27, 0.30, 0.27,
-               0.36, 0.34, 0.32, 0.36,   0.34, 0.32, 0.30, 0.34,   0.32, 0.30, 0.28, 0.32,   0.30, 0.28, 0.27, 0.30,   0.28, 0.27, 0.26, 0.28];
+               0.36, 0.34, 0.32, 0.36,   0.34, 0.32, 0.30, 0.34,   0.32, 0.30, 0.28, 0.32,   0.30, 0.28, 0.27, 0.30,   0.28, 0.27, 0.26, 0.28,
+               0.28, 0.27, 0.26, 0.28,   0.28, 0.27, 0.26, 0.28];
   const BUL =  [1.10, 1.16, 1.19, 1.15,   1.24, 1.18, 1.22, 1.18,   1.27, 1.31, 1.31, 1.22,   1.35, 1.28, 1.29, 1.25,   1.43, 1.48, 1.43, 1.45,
-               1.40, 1.42, 1.44, 1.40,   1.42, 1.44, 1.46, 1.42,   1.46, 1.48, 1.50, 1.46,   1.51, 1.53, 1.55, 1.50,   1.54, 1.57, 1.60, 1.54];
+               1.40, 1.42, 1.44, 1.40,   1.42, 1.44, 1.46, 1.42,   1.46, 1.48, 1.50, 1.46,   1.51, 1.53, 1.55, 1.50,   1.54, 1.57, 1.60, 1.54,
+               1.54, 1.57, 1.60, 1.54,   1.56, 1.59, 1.62, 1.56];
   const SPD =  [1.00, 1.01, 1.02, 1.04,   1.05, 1.06, 1.07, 1.08,   1.10, 1.11, 1.12, 1.13,   1.15, 1.16, 1.17, 1.18,   1.21, 1.22, 1.24, 1.25,
-               1.22, 1.23, 1.24, 1.24,   1.24, 1.25, 1.26, 1.26,   1.26, 1.27, 1.28, 1.28,   1.28, 1.29, 1.30, 1.30,   1.30, 1.31, 1.32, 1.32];
+               1.22, 1.23, 1.24, 1.24,   1.24, 1.25, 1.26, 1.26,   1.26, 1.27, 1.28, 1.28,   1.28, 1.29, 1.30, 1.30,   1.30, 1.31, 1.32, 1.32,
+               1.31, 1.32, 1.33, 1.33,   1.32, 1.33, 1.34, 1.34];
   // Clear view (2026-12-23): never more than CAPE enemies and CAPS enemy bullets on screen (boss fights: bullets x 2.5).
   const CAPE = [5, 6, 6, 7,   6, 7, 7, 8,   7, 7, 8, 8,   7, 8, 8, 8,   8, 8, 9, 9,
-               7, 8, 8, 8,   7, 8, 8, 8,   8, 8, 9, 8,   8, 8, 9, 8,   8, 9, 9, 9];
+               7, 8, 8, 8,   7, 8, 8, 8,   8, 8, 9, 8,   8, 8, 9, 8,   8, 9, 9, 9,
+               8, 9, 9, 9,   8, 9, 9, 9];
   const CAPS = [6, 8, 9, 10,   9, 10, 11, 12,   11, 12, 13, 14,   13, 14, 15, 15,   16, 17, 18, 19,
-               14, 15, 16, 16,   15, 16, 17, 17,   16, 17, 18, 18,   17, 18, 19, 19,   18, 19, 20, 20];
-  const BHP = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], BFIRE = [1.32, 1.45, 1.4, 1.32, 1.15, 1.2, 1.15, 1.1, 1.05, 1];      // per world: boss HP scale, boss reload scale (lower = more bullets)
+               14, 15, 16, 16,   15, 16, 17, 17,   16, 17, 18, 18,   17, 18, 19, 19,   18, 19, 20, 20,
+               18, 19, 20, 20,   18, 19, 20, 20];
+  const BHP = WORLDS.map(() => 1), BFIRE = [1.32, 1.45, 1.4, 1.32, 1.15, 1.2, 1.15, 1.1, 1.05, 1, 1, 1];      // per world: boss HP scale, boss reload scale (lower = more bullets)
   const STAGES = [];
   for (let i = 0; i < WORLDS.length * 4; i++) {
     const w = Math.floor(i / 4), k = i % 4, W = WORLDS[w];
@@ -75,8 +87,8 @@
     });
   }
 
-  // Worlds 6-10 meet a fully upgraded plane (9 hearts), so the tables above are raised once more, step by step (test/economy.js, kid bot: ~1.3 tries).
-  STAGES.forEach((s, i) => { if (i < 20) return; const k = (i - 19) / 20; s.hp1 *= 1.3 + k * 0.5; s.fireMul -= 0.04 + k * 0.05; s.bul += 0.08 + k * 0.14; s.spdMul += k * 0.12; s.dens += 0.08; s.capS += 2; s.bfire *= 1 - k * 0.25; });
+  // Worlds 6-12 meet a fully upgraded plane (9 hearts), so the tables above are raised once more, step by step (test/economy.js, kid bot: ~1.3 tries).
+  STAGES.forEach((s, i) => { if (i < 20) return; const k = Math.min(1, (i - 19) / 20); s.hp1 *= 1.3 + k * 0.5; s.fireMul -= 0.04 + k * 0.05; s.bul += 0.08 + k * 0.14; s.spdMul += k * 0.12; s.dens += 0.08; s.capS += 2; s.bfire *= 1 - k * 0.25; });
 
   // cx/cy: body centre in px inside the sprite frame (cy1: for frame 1), foot: feet y in px (ground enemies)
   // speed: horizontal units per second (ground types ride with the scroll); xp: gems dropped
@@ -111,7 +123,11 @@
     sheep: { name: 'Wolkenschaf', hp: 14, xp: 5, speed: 34, w: 28, h: 19, f: 'sheep', cx: 37, cy: 27 },
     lamb: { name: 'Wolkenlamm', hp: 3, xp: 1, speed: 70, w: 16, h: 11, f: 'lamb', cx: 22, cy: 17, small: true },
     crane: { name: 'Papierkranich', hp: 6, xp: 4, speed: 84, w: 20, h: 11, f: 'crane', cx: 36, cy: 31 },
-    fstar: { name: 'Faltstern', hp: 10, xp: 5, speed: 60, w: 17, h: 17, f: 'fstar', cx: 28, cy: 28 }
+    fstar: { name: 'Faltstern', hp: 10, xp: 5, speed: 60, w: 17, h: 17, f: 'fstar', cx: 28, cy: 28 },
+    hen: { name: 'Flatterhuhn', hp: 7, xp: 4, speed: 62, w: 18, h: 16, f: 'hen', cx: 28, cy: 28 },
+    pigl: { name: 'Flugschwein', hp: 14, xp: 5, speed: 44, w: 26, h: 18, f: 'pigl', cx: 32, cy: 30 },
+    parc: { name: 'Paketdrohne', hp: 9, xp: 4, speed: 80, w: 24, h: 12, f: 'parc', cx: 34, cy: 18 },
+    mower: { name: 'Mäh-Roboter', hp: 13, xp: 5, speed: 30, w: 28, h: 14, f: 'mower', cx: 35, cy: 26, foot: 41, ground: true }
   };
   // w/h: hit box; cx/cy: body centre inside the 128x112 px sprite
   const BOSSES = {
@@ -124,7 +140,9 @@
     baron: { name: 'Baron Frosch', f: 'bossF', w: 44, h: 36, cx: 64, cy: 62, hp: 900, xp: 80 },
     eagle: { name: 'der Frostadler', f: 'bossE', w: 44, h: 28, cx: 60, cy: 60, hp: 1000, xp: 80 },
     whale: { name: 'der Donnerwal', f: 'bossW', w: 50, h: 32, cx: 58, cy: 60, hp: 1100, xp: 80 },
-    dragon: { name: 'der Origami-Drache', f: 'bossP', w: 44, h: 32, cx: 58, cy: 58, hp: 1200, xp: 90 }
+    dragon: { name: 'der Origami-Drache', f: 'bossP', w: 44, h: 32, cx: 58, cy: 58, hp: 1200, xp: 90 },
+    rooster: { name: 'der Riesengockel', f: 'bossG', w: 42, h: 38, cx: 60, cy: 62, hp: 1350, xp: 90 },
+    tomcat: { name: 'Kater Krümel', f: 'bossK', w: 48, h: 38, cx: 62, cy: 60, hp: 1900, xp: 100 }
   };
 
   // cat: w = weapon, p = passive, i = instant/timed. max: highest level. weight: card draw weight (0 = capsule only).
@@ -238,7 +256,7 @@
   // Outfits: only looks, no advantage. cost in acorns, or boss: free as a trophy once that boss is beaten. Art: HATS / PAINTS in js/sprites.js
   const HATS = [
     { id: 0, name: 'Ohne Hut', cost: 0 }, { id: 1, name: 'Partyhut', cost: 100 }, { id: 7, name: 'Blumenkranz', cost: 180 }, { id: 2, name: 'Zipfelmütze', cost: 260 }, { id: 8, name: 'Kochmütze', boss: 'beetle' }, { id: 10, name: 'Propellerhut', boss: 'robot' },
-    { id: 11, name: 'Kopfhörer', cost: 420 }, { id: 5, name: 'Kapitän', cost: 600 }, { id: 9, name: 'Piratenhut', boss: 'crow' }, { id: 12, name: 'Pilzhut', cost: 800 }, { id: 6, name: 'Zauberhut', boss: 'owl' }, { id: 3, name: 'Zylinder', boss: 'baron' }, { id: 4, name: 'Königskrone', boss: 'queen' }, { id: 13, name: 'Papierhut', boss: 'dragon' }
+    { id: 11, name: 'Kopfhörer', cost: 420 }, { id: 5, name: 'Kapitän', cost: 600 }, { id: 9, name: 'Piratenhut', boss: 'crow' }, { id: 12, name: 'Pilzhut', cost: 800 }, { id: 6, name: 'Zauberhut', boss: 'owl' }, { id: 3, name: 'Zylinder', boss: 'baron' }, { id: 4, name: 'Königskrone', boss: 'queen' }, { id: 13, name: 'Papierhut', boss: 'dragon' }, { id: 14, name: 'Strohhut', boss: 'rooster' }, { id: 15, name: 'Katzenohren', boss: 'tomcat' }
   ];
   const PAINTS = [
     { id: 0, name: 'Original', cost: 0 }, { id: 1, name: 'Himmelblau', cost: 150 }, { id: 2, name: 'Zuckerwatte', cost: 150 }, { id: 3, name: 'Minze', cost: 150 }, { id: 4, name: 'Sonnengelb', cost: 200 }, { id: 5, name: 'Lavendel', cost: 200 }, { id: 7, name: 'Kirschrot', cost: 200 }, { id: 13, name: 'Waldgrün', cost: 250 },
@@ -327,7 +345,7 @@
     M('stars1', 'Goldsucher', 'Sammle 6 Goldeicheln.', 'stars', 6, 80),
     M('stars2', 'Goldrausch', 'Sammle 24 Goldeicheln.', 'stars', 24, 250),
     M('stars3', 'Schatzmeister', 'Sammle 60 Goldeicheln.', 'stars', 60, 1000),
-    M('stars4', 'Goldrausch', 'Sammle alle 120 Goldeicheln.', 'stars', 120, 2500),
+    M('stars4', 'Goldrausch', 'Sammle 120 Goldeicheln.', 'stars', 120, 2500),
     M('combo1', 'In Fahrt', 'Erreiche eine 30er-Kombo.', 'maxCombo', 30, 50),
     M('combo2', 'Nicht zu stoppen', 'Erreiche eine 120er-Kombo.', 'maxCombo', 120, 200),
     M('nohit', 'Ohne Kratzer', 'Besiege einen Endgegner, ohne im Flug getroffen zu werden.', 'noHitBoss', 1, 250),

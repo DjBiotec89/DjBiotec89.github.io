@@ -316,6 +316,18 @@
       A: { ch: 'Eb Cm Ab Bb', lead: ['G5 - Bb5 - Eb6 - Bb5 G5', 'G5 - C6 - Eb6 D6 C6 -', 'Ab5 - C6 - Eb6 C6 Ab5 C6', 'Bb5 D6 F6 . D6 . Bb5 -'] },
       B: { ch: 'Ab Bb Gm Cm', lead: ['C6 . Eb6 . Ab6 . Eb6 C6', 'D6 . F6 . Bb6 . F6 D6', 'Bb5 D6 G6 . D6 . Bb5 D6', 'C6 . Eb6 G6 Eb6 C6 G5 -'] }
     },
+    farm: {                           // barn dance, G major
+      bpm: 148, form: 'AABA', lw: 'square', lv: 0.068, aw: 'triangle', av: 0.085,
+      arp: '--2-3---2-3-2-3-', bass: 'r---f---r---f-of', drum: 'K-h-S-h-K-hhS-h-', fill: 'K-h-S-hsK-s-SsSs',
+      A: { ch: 'G C G D', lead: ['D5 G5 B5 G5 D6 B5 G5 B5', 'E5 G5 C6 G5 E6 C6 G5 C6', 'D6 B5 G5 B5 D6 . G5 A5', 'F#5 A5 D6 A5 F#6 . D6 -'] },
+      B: { ch: 'C G Am D', lead: ['E6 . C6 E6 G6 . E6 C6', 'D6 . B5 D6 G6 . D6 B5', 'C6 E6 A6 . E6 C6 A5 .', 'D6 F#6 A6 . F#6 . D6 -'] }
+    },
+    suburb: {                         // sunny street on a bicycle, A major
+      bpm: 152, form: 'AABA', lw: 'triangle', lv: 0.2, aw: 'square', av: 0.026, echo: 1,
+      arp: '0-23-1-20-23-1-2', bass: 'r-rf-r-or-rf-rof', drum: 'K-hhS-hK-KhhS-hh', fill: 'K-hhS-hKs-SsSsSS',
+      A: { ch: 'A F#m D E', lead: ['C#6 . A5 . E6 . C#6 A5', 'C#6 . A5 F#5 A5 . C#6 .', 'D6 . F#6 . D6 A5 . D6', 'B5 . E6 . G#5 . B5 -'] },
+      B: { ch: 'D A Bm E', lead: ['F#6 . D6 A5 D6 . F#6 .', 'E6 . C#6 A5 C#6 . E6 .', 'D6 . F#6 . B6 . F#6 D6', 'E6 G#6 B6 . G#6 . E6 -'] }
+    },
     boss2: {                          // night hunters: owl, eagle, whale. A minor, dark and wide
       bpm: 172, form: 'AABA', lw: 'sawtooth', lv: 0.056, aw: 'square', av: 0.03, echo: 1,
       arp: '0-030-030-030-03', bass: 'r-rrr-rro-orf-fr', drum: 'K-hkS-hhKkhkS-hh', fill: 'K-hkS-hhKsSsSSSS',

@@ -22,6 +22,7 @@
     for (let x = 0; x < w; x++) { const t = Math.round(f(x)); for (let y = t; y < h; y++) { const d = y - t + 1.4 * Math.sin(x * 0.3) + Math.sin(x * 0.13 + y); p.set(x, y, cs[d < 2 ? 0 : d < 5 ? 1 : d < 8 ? 2 : d < 18 ? 3 : 4]); } }
     for (let i = 0; i < (o.stones || 0); i++) { const x = r() * w, y = top + 13 + r() * (h - top - 16), q = 2 + r() * 3.4; p.blobs([[x, y, q, q * 0.7]], o.sc); } if (o.more) o.more(p, r, f, w); return p;
   }
+  Object.assign(LK, { wrap: wrap, veil: veil, under: under, wv: wv, dirt: dirt });      // also used by js/lands3.js
   LANDS.forest = {
     sky: true, cloudY: 40, lip: 5, haze: '#a4d0bc', flutter: 1, leaves: ['leaf', 'leaf2', 'leaf2'], fgn: ['fern', 'fern2', 'fgb'], fgGap: 1.3, hang: ['vine', 'vine2', 'bough', 'glow'], hangGap: 1,
     strips: [{ paint: forFar, f: 0.05 }, { paint: forMid, f: 0.18 }, { paint: forNear, f: 0.38 }],

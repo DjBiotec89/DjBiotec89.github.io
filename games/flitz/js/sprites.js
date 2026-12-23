@@ -741,6 +741,8 @@ const q = B(96, 72); tail(q, tailPts(mood, fl));
     10: b => [[q => { q.ell(42, 12, 12.6, 8, '#e5423c'); q.ell(42, 12, 7, 8, '#ffd23e', '*'); q.ell(42, 12, 2.6, 8, '#3f86e8', '*'); for (let y = 14; y < 26; y++) for (let x = 0; x < 64; x++) q.d[y * 64 + x] = 0; }], [q => { q.cap(33, 2, 51, 2, 1.8, 1.8, '#5cd0b0'); q.rect(41, 2, 2, 4, '#8890b0'); }]],
     11: b => [[q => { for (let a = 0; a < 20; a++) { const t = Math.PI * (1.02 + a / 20 * 0.86), v = t + 0.16; q.cap(42 + Math.cos(t) * 14, 20 + Math.sin(t) * 15, 42 + Math.cos(v) * 14, 20 + Math.sin(v) * 15, 1.6, 1.6, '#5a5478'); } }], [q => { q.ell(29.6, 22, 4, 5.4, '#ff6a9c'); q.ell(29, 22, 2, 3, '#ffc0d8', '*'); }]],
     12: b => [[q => { q.ell(42, 12, 16, 10.6, '#e5423c'); [[35, 8, 2.6], [45, 5, 2.4], [52, 10, 2.2], [29, 12, 1.6]].forEach(d => q.ell(d[0], d[1], d[2], d[2] * 0.8, '#fff6e6', '*')); for (let y = 14; y < 26; y++) for (let x = 0; x < 64; x++) q.d[y * 64 + x] = 0; }], [q => q.cap(29, 14, 56, 13, 1.6, 1.6, '#f8e0c0')]],
+    14: b => [[q => { q.ell(42, 12, 18, 3.4, '#f0c458'); q.ell(42, 8, 10, 7, '#f0c458'); q.rect(32, 9, 20, 2, '#e5504c', '*'); q.cap(37, 4, 46, 3, 0.8, 0.8, '#fff0a8', '*'); for (let y = 16; y < 26; y++) for (let x = 0; x < 64; x++) q.d[y * 64 + x] = 0; }]],
+    15: b => [[q => { for (let a = 0; a < 20; a++) { const t = Math.PI * (1.08 + a / 20 * 0.84), v = t + 0.16; q.cap(42 + Math.cos(t) * 14, 22 + Math.sin(t) * 13, 42 + Math.cos(v) * 14, 22 + Math.sin(v) * 13, 1.4, 1.4, '#3c3458'); } }], [q => { q.poly([[29, 14], [29, 0], [40, 9]], '#5a5078'); q.poly([[45, 8], [56, 0], [56, 13]], '#5a5078'); q.poly([[31, 11], [31, 4], [36, 9]], '#ff9cb8', '*'); q.poly([[49, 8], [54, 4], [54, 11]], '#ff9cb8', '*'); }]],
     13: b => [[q => { q.flat(); q.poly([[30, 14], [42, 0], [56, 12]], '#ffffff'); q.poly([[42, 0], [56, 12], [43, 13]], '#b8d4f8'); q.poly([[26, 15], [30, 9], [57, 7], [59, 13]], '#e4eefc'); }]]
   };
   const headOf = (k, fl, ex, hat) => { const f = pilotHead(k, fl, ex); if (hat && HATS[hat]) { if (k !== 3) for (let y = 0; y < 11; y++) for (let x = hat === 7 || hat === 11 ? 99 : 34; x < 51; x++) if (f.d[y * 64 + x]) f.d[y * 64 + x] = 0; HATS[hat]().forEach(q => { const b = B(); q[0](b); b.outline(O); f.blit(b); }); } return f; };
@@ -1100,7 +1102,7 @@ const q = B(96, 72); tail(q, tailPts(mood, fl));
   }
 
   // ---------- atlas ----------
-  const canvas = document.createElement('canvas'); canvas.width = 1024; canvas.height = 1280;
+  const canvas = document.createElement('canvas'); canvas.width = 1024; canvas.height = 1536;
   const ctx = canvas.getContext('2d'), frames = {};
   function sheet(cv, g, list) {
     let x = 1, y = 1, rowH = 0;

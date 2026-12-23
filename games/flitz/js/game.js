@@ -234,11 +234,11 @@
   }
 
   // ---------------------------------------------------------------- stage scripts (deterministic, seeded)
-  const ELITES = [['hogc', 'guard'], ['snail', 'hogc'], ['ufo', 'hogc'], ['bat', 'frog'], ['armor', 'storm'], ['wisp', 'owlet'], ['fish', 'dfly'], ['snowm', 'pengu'], ['sheep', 'spark'], ['fstar', 'crane']];
+  const ELITES = [['hogc', 'guard'], ['snail', 'hogc'], ['ufo', 'hogc'], ['bat', 'frog'], ['armor', 'storm'], ['wisp', 'owlet'], ['fish', 'dfly'], ['snowm', 'pengu'], ['sheep', 'spark'], ['fstar', 'crane'], ['pigl', 'hen'], ['parc', 'mower']];
   // first weapon capsule of each stage: dependable forward weapons only (short-range ones like the confetti cannon are a trap as a forced first pick)
   const FIRST_CAP = ['spread', 'double', 'wave', 'laser',   'ice', 'wave', 'double', 'spread',   'lightning', 'bubble', 'laser', 'ice',   'cherry', 'beam', 'spread', 'double',   'star', 'saw', 'beam', 'ice',
-    'laser', 'spread', 'wave', 'double',   'bubble', 'lightning', 'spread', 'beam',   'ember', 'laser', 'double', 'wave',   'beam', 'ice', 'saw', 'spread',   'pfly', 'laser', 'star', 'beam'];
-  const NATIVE = { fish: 1, pengu: 1, snowm: 1 };           // never leave their own world: no fish without water, no snowman without snow
+    'laser', 'spread', 'wave', 'double',   'bubble', 'lightning', 'spread', 'beam',   'ember', 'laser', 'double', 'wave',   'beam', 'ice', 'saw', 'spread',   'pfly', 'laser', 'star', 'beam',   'cherry', 'spread', 'laser', 'double',   'bubble', 'wave', 'beam', 'star'];
+  const NATIVE = { fish: 1, pengu: 1, snowm: 1, mower: 1 };           // never leave their own world: no fish without water, no snowman without snow
   function buildWaves(si) {
     const st = STG[si], wd = st.world, k = st.idx, r = rng(4242 + si * 131), w = [], D = Math.min(1, si / 19);
     const add = (t, type, y, o) => { const q = o || {}; q.t = t; q.type = type; q.y = y; w.push(q); };
@@ -464,7 +464,7 @@
   }
   // Keeps the screen readable: when enough enemies are in view, the next ordinary one stays away. Its experience goes into a pot
   // that the following kills pay out, so the build grows as fast as before.
-  const SHOOTER = { turret: 1, spider: 1, hogc: 1, snail: 1, bat: 1, ufo: 1, guard: 1, storm: 1, armor: 1, hornet: 1, frog: 1, wisp: 1, owlet: 1, dfly: 1, fish: 1, snowm: 1, spark: 1, crane: 1, fstar: 1 };
+  const SHOOTER = { turret: 1, spider: 1, hogc: 1, snail: 1, bat: 1, ufo: 1, guard: 1, storm: 1, armor: 1, hornet: 1, frog: 1, wisp: 1, owlet: 1, dfly: 1, fish: 1, snowm: 1, spark: 1, crane: 1, fstar: 1, hen: 1, pigl: 1, parc: 1, mower: 1 };
   function feed(w) {
     const d = EN[w.type]; if (d && !w.drop && !w.elite && w.type !== 'gbug') { let all = 0, sh = 0; for (const e of L.enemies) if (!e.gone) { all++; if (SHOOTER[e.type]) sh++; } if (all >= L.def.capE || (SHOOTER[w.type] && sh >= Math.ceil(L.def.capE * 0.45))) { L.bank = (L.bank || 0) + d.xp; return null; } }
     return spawnFly(w);
@@ -478,7 +478,7 @@
   }
   // ground enemies: put the feet (def.foot, px inside the frame) on the ground line
   function groundY(e) { const d = e.def; return d.foot !== undefined ? GROUND_Y - (d.foot - d.cy) / DP * e.sc - e.h / 2 : GROUND_Y - e.h; }
-  function killSpr(o) { if (o.spr) { o.spr.kill(); o.spr = null; } if (o.spr2) { o.spr2.kill(); o.spr2 = null; } }
+  function killSpr(o) { if (o.spr) { o.spr.kill(); o.spr = null; } if (o.spr2) { o.spr2.kill(); o.spr2 = null; } if (o.sb) { o.sb.kill(); o.sb = null; } }
 
   // ---------------------------------------------------------------- enemies: damage + death
   function flyKill(e, src) {

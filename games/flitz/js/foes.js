@@ -1,5 +1,5 @@
-// FLITZ – enemies of worlds 6 to 10. One entry per type in G.FOES: init(e, w) after spawning, upd(e, dt) every step,
-// fr(e, time) picks the frame (0 / 1 or a frame name), draw(e, c0, time) for extras, die(e) when it is beaten, off(e) frees extra sprites.
+// FLITZ – enemies of worlds 6 to 12. One entry per type in G.FOES: init(e, w) after spawning, upd(e, dt) every step,
+// fr(e, time) picks the frame (0 / 1 or a frame name), draw(e, c0, time) for extras, die(e) when it is beaten; extra sprites e.spr2 and e.sb are freed by the engine.
 // window.FOESEG: their formations for the stage scripts (buildWaves in game.js). Rule: every attack is announced, few bullets, all pink.
 (function () {
   'use strict';
@@ -17,7 +17,11 @@
       spark(t) { const c = n(1, 3); for (let i = 0; i < c; i++) add(t + i * 1.1, 'spark', ry(), { ph: i }); for (let i = 0; i < n(1, 4); i++) add(t + 0.8 + i * 0.35, 'pplane', ry()); return 4; },
       sheep(t) { const c = n(1, 3); for (let i = 0; i < c; i++) add(t + i * 1.5, 'sheep', sp(i, c)); for (let i = 0; i < n(1, 3); i++) add(t + 1 + i * 0.4, 'wasp', ry()); return 4.4; },
       crane(t) { const c = n(2, 4); for (let i = 0; i < c; i++) add(t + i * 0.8, 'crane', sp((i * 2) % c, c)); return 3.8; },
-      fstar(t) { const c = n(1, 3); for (let i = 0; i < c; i++) add(t + i * 1.2, 'fstar', sp(i, c), { ph: i * 0.4 }); for (let i = 0; i < n(1, 4); i++) add(t + 0.7 + i * 0.3, 'pplane', ry()); return 4.2; }
+      fstar(t) { const c = n(1, 3); for (let i = 0; i < c; i++) add(t + i * 1.2, 'fstar', sp(i, c), { ph: i * 0.4 }); for (let i = 0; i < n(1, 4); i++) add(t + 0.7 + i * 0.3, 'pplane', ry()); return 4.2; },
+      hen(t) { const c = n(2, 4); for (let i = 0; i < c; i++) add(t + i * 0.9, 'hen', M(34 + (i * 13) % 34), { ph: i * 1.3 }); for (let i = 0; i < n(1, 3); i++) add(t + 0.6 + i * 0.4, 'wasp', ry()); return 4; },
+      pigl(t) { const c = n(1, 3); for (let i = 0; i < c; i++) add(t + i * 1.4, 'pigl', sp(i, c), { ph: i }); for (let i = 0; i < n(1, 4); i++) add(t + 0.8 + i * 0.4, 'moth', M(70), { ph: i * 0.4 }); return 4.2; },
+      parc(t) { const c = n(1, 3); for (let i = 0; i < c; i++) add(t + i * 1.2, 'parc', M(32 + i * 10), { ph: i }); for (let i = 0; i < n(1, 4); i++) add(t + 0.8 + i * 0.4, 'pplane', ry()); return 4.2; },
+      mower(t) { const c = n(1, 3); for (let i = 0; i < c; i++) add(t + i * 1.5, 'mower', 0); for (let i = 0; i < n(1, 4); i++) add(t + 0.5 + i * 0.4, 'mosq', ry()); return 4; }
     };
   };
   MODS.push(function (G) {
@@ -77,7 +81,30 @@
       fstar: {                                             // turns and fires a cross, the next one is rotated
         init(e) { e.shoot = 1.1 * e.fm + 0.4; e.k = 0; }, upd(e, dt) {
           const bs = G.L.def.bul; if (e.life < 9 && e.x < G.VW - 60 * Z) e.x -= e.sp * 0.25 * dt; else e.x -= e.sp * dt; e.y = e.by + Math.sin(e.t * 1.3 + e.ph) * 14; e.shoot -= dt; if (e.shoot <= 0 && e.x < G.VW - 14) { e.shoot = 2 * e.fm + 0.7; e.pop = 0.18; G.ring('ering', cx(e), cy(e), 76 * bs, e.elite ? 8 : 4, (e.k++ & 1) * Math.PI / 4 + Math.PI / 4); }
-        }, fr: e => e.shoot < 0.4 ? 1 : 0, draw(e, c0, t) { e.spr.mesh.rotation.z = Math.round(e.t * (e.shoot < 0.4 ? 6 : 1.4) * 4) / 4; } }
+        }, fr: e => e.shoot < 0.4 ? 1 : 0, draw(e, c0, t) { e.spr.mesh.rotation.z = Math.round(e.t * (e.shoot < 0.4 ? 6 : 1.4) * 4) / 4; } },
+      hen: {                                               // flutters up and down across the picture and lays eggs on the way
+        init(e) { e.shoot = 0.8 + rand() * e.fm; }, upd(e, dt) {
+          e.x -= e.sp * dt; e.y = clamp(e.by + Math.sin(e.t * 3 + e.ph) * 13, G.topY() + 2, GY - 30); e.shoot -= dt;
+          if (e.shoot <= 0 && e.x < G.VW - 16 && e.x > 30) { e.shoot = 1.9 * e.fm + 0.6; e.pop = 0.18; for (let i = 0; i < (e.elite ? 3 : 1); i++) G.eshot('egg', cx(e), e.y + e.h, -30 - i * 34, -30, 230); G.part('feaw', cx(e), cy(e), 20, -20, 0.8, 50); if (G.L.snd <= 0) { SND.sfx('glob'); G.L.snd = 0.08; } }
+        }, fr: (e, t) => Math.floor(t * 9 + e.ph) & 1, die(e) { G.burst('feaw', cx(e), cy(e), 7, 90, 0.9, 60); } },
+      pigl: {                                              // a fat pig on tiny wings: breathes in, then snorts and is pushed back
+        init(e) { e.shoot = (1 + rand()) * e.fm + 0.5; }, upd(e, dt) {
+          const bs = G.L.def.bul; e.x -= (e.shoot < 0.5 ? 4 : e.sp) * dt; e.k = Math.max(0, (e.k || 0) - dt * 120); e.x += e.k * dt; e.y = clamp(e.by + Math.sin(e.t * 1.6 + e.ph) * 16, G.topY() + 2, GY - 26); const s0 = e.shoot; e.shoot -= dt; if (s0 > 0.5 && e.shoot <= 0.5 && e.x < G.VW - 8) warn(e);
+          if (e.shoot <= 0 && e.x > 30) { e.shoot = 2.3 * e.fm + 0.9; if (e.x < G.VW - 10) { e.pop = 0.18; e.k = 70; G.fan('ball', e.x, cy(e) + 2, 92 * bs, e.elite ? 5 : 3, 0.7); G.burst('puff', e.x - 2, cy(e), 3, 40, 0.4); SND.sfx('throw'); } }
+        }, fr: (e, t) => Math.floor(t * 10) & 1, draw(e) { const k = e.shoot < 0.5 && e.shoot > 0 ? 1 - e.shoot / 0.5 : 0; if (k) { e.spr.sx = e.spr.sy = 1 + k * 0.16; } } },
+      parc: {                                              // a delivery drone: hovers above the plane, blinks, lets the parcel fall. Shot down first, the parcel is yours
+        init(e) { e.tx = G.VW * (0.5 + rand() * 0.34); e.shoot = 1.3; e.box = true; e.b = null; }, upd(e, dt) {
+          if (e.b) { const b = e.b; b.vy += 380 * Z * dt; b.y += b.vy * dt; b.x -= SC * 0.2 * dt; const p = G.P; if (!p.dead && G.hit(p, b)) { G.flyHurt('shot'); b.y = GY; } if (b.y > GY - 12) { G.burst('papr', b.x + 8, GY - 6, 6, 80, 0.6, 200); if (G.L.snd <= 0) { SND.sfx('hit'); G.L.snd = 0.06; } if (e.sb) { e.sb.kill(); e.sb = null; } e.b = null; } }
+          e.y = e.by + Math.sin(e.t * 3 + e.ph) * 3; if (e.st === 0) { const d = clamp(e.tx - e.x, -1, 1); e.x += (Math.abs(e.tx - e.x) > 2 ? d * e.sp * 1.5 : 0) * dt; if (Math.abs(e.tx - e.x) < 4) { e.st = 1; e.shoot = 0.7; } }
+          else if (e.st === 1) { const d = clamp(G.pcx() + 14 - cx(e), -1, 1); if (e.shoot > 0.35) e.x += d * 60 * Z * dt; e.shoot -= dt; if (e.shoot <= 0) { e.st = 2; e.pop = 0.18; e.box = false; e.b = { x: cx(e) - 8, y: e.y + e.h, w: 16, h: 13, vy: 20 }; SND.sfx('glob'); } }
+          else e.x -= e.sp * 1.4 * dt; if (e.x < -30 && e.b) e.x = -29; if (e.x < -60) e.x = -99;
+        }, fr: (e, t) => Math.floor(t * 24) & 1, draw(e, c0) { mark(e, c0, e.st === 1); const on = e.box || e.b; if (on && !e.sb) e.sb = G.Spr.get('parcel', 19); if (e.sb) { e.sb.mesh.visible = !!on; if (e.b) e.sb.mid(c0 + e.b.x + 8, e.b.y + 6); else if (e.box) e.sb.mid(c0 + cx(e), e.y + e.h + 9); } },
+        die(e) { if (e.box) { G.burst('papr', cx(e), e.y + e.h, 8, 90, 0.7, 160); G.dropAcorns(cx(e), e.y + e.h, 3); if (rand() < 0.18) G.flyItem(['honey', 'bag', 'cookie'][Math.floor(rand() * 3)], cx(e), e.y + e.h, { vy: -30 }); } } },
+      mower: {                                             // drives along the ground and throws grass clippings up in a fan
+        init(e) { e.y = floor(e); e.shoot = 1 + rand() * e.fm; }, upd(e, dt) {
+          const bs = G.L.def.bul; e.x -= (SC + e.sp) * dt; e.shoot -= dt; if (Math.random() < dt * 12) G.part('grass', e.x + e.w, e.y + e.h - 4, 40, -40 - Math.random() * 30, 0.5, 200);
+          if (e.shoot <= 0 && e.x < G.VW - 8 && e.x > 24) { e.shoot = 2.1 * e.fm + 0.7; e.pop = 0.18; const c = e.elite ? 5 : 3; for (let i = 0; i < c; i++) { const a = -Math.PI / 2 - 0.75 + i * 1.1 / (c - 1); G.eshot('spike', e.x + 6, e.y - 2, Math.cos(a) * 88 * bs, Math.sin(a) * 88 * bs); } SND.sfx('throw'); }
+        }, fr: e => e.shoot < 0.5 ? 1 : 0, draw(e, c0, t) { if (e.shoot < 0.5) e.spr.mesh.position.x += Math.round(Math.sin(t * 60)); } }
     };
     return {};
   });
