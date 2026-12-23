@@ -69,7 +69,8 @@
     free(s, nodes);
   }
   // sfx shorthands: d = delay in seconds from now
-  function T(f0, f1, dur, type, v, d) { const t = ac.currentTime + (d || 0); osc(f0, f1, dur, type, v, t, sfxBus); ends.push(t + dur); }
+  let vr = 1;                         // small random detune per sound, so repeats never sound identical
+  function T(f0, f1, dur, type, v, d) { f0 *= vr; f1 *= vr; const t = ac.currentTime + (d || 0); osc(f0, f1, dur, type, v, t, sfxBus); ends.push(t + dur); }
   function Z(dur, v, d, ft, c0, c1) { const t = ac.currentTime + (d || 0); nz(dur, v, t, sfxBus, ft, c0, c1); ends.push(t + dur); }
   function H(f0, f1, dur, type, v, d, sus) { const t = ac.currentTime + (d || 0); osc(f0, f1, dur, type, v, t, sfxBus, sus || 0.8); ends.push(t + dur); }   // sustained
   function seq(notes, gap, dur, type, v, d) { for (let i = 0; i < notes.length; i++) T(notes[i], notes[i], dur, type, v, (d || 0) + i * gap); }
@@ -184,6 +185,29 @@
       for (let i = 0; i < m.length; i++) { T(f * m[i], f * m[i], 0.09, 'square', 0.1, i * 0.05); if (k > 1) T(f * m[i] * 2, f * m[i] * 2, 0.09, 'triangle', 0.07, i * 0.05); }
       if (k === 3) { Z(0.2, 0.06, 0.2, 'highpass', 7000); T(f * 4, f * 4, 0.35, 'triangle', 0.1, 0.25); }
     },
+    // ---- flying, garden and boss (2026-12-23)
+    roll() { Z(0.34, 0.16, 0, 'bandpass', 700, 3200); T(420, 900, 0.16, 'sine', 0.1); T(900, 420, 0.18, 'sine', 0.08, 0.16); },
+    dash() { Z(0.26, 0.24, 0, 'bandpass', 2600, 500); T(300, 1100, 0.14, 'triangle', 0.14); },
+    dive() { T(1200, 240, 0.42, 'sawtooth', 0.07); Z(0.42, 0.14, 0, 'bandpass', 3000, 600); },
+    swoop() { Z(0.4, 0.16, 0, 'bandpass', 500, 2400); T(300, 760, 0.3, 'sine', 0.12); },
+    perfect() { seq([1047, 1568, 2093, 3136], 0.045, 0.16, 'triangle', 0.16); Z(0.3, 0.05, 0.05, 'highpass', 6000); },
+    graze() { T(1760, 2200, 0.04, 'triangle', 0.06); },
+    bounce() { T(180, 620, 0.16, 'sine', 0.26); T(360, 1240, 0.12, 'triangle', 0.1, 0.03); },
+    splash() { Z(0.3, 0.2, 0, 'bandpass', 1400, 500); T(700, 300, 0.12, 'sine', 0.1); T(500, 900, 0.1, 'sine', 0.08, 0.1); },
+    spray() { Z(0.09, 0.05, 0, 'highpass', 4200); },
+    pop() { T(500, 1400, 0.06, 'sine', 0.2); Z(0.04, 0.1, 0, 'highpass', 3000); },
+    puff() { Z(0.22, 0.12, 0, 'bandpass', 900, 2600); T(660, 990, 0.12, 'triangle', 0.08, 0.04); },
+    web() { T(320, 190, 0.16, 'triangle', 0.14); Z(0.1, 0.06, 0, 'bandpass', 900); },
+    glob() { T(240, 90, 0.18, 'sine', 0.22); Z(0.1, 0.06, 0.02, 'lowpass', 700); },
+    snap() { Z(0.06, 0.24, 0, 'highpass', 1800); T(260, 120, 0.07, 'square', 0.1); Z(0.12, 0.08, 0.05, 'bandpass', 2400, 900); },
+    wax() { T(520, 380, 0.05, 'square', 0.06); },
+    waxbreak() { Z(0.2, 0.2, 0, 'bandpass', 1800, 700); seq([660, 520, 400], 0.05, 0.09, 'square', 0.08); },
+    thunder() { Z(0.9, 0.4, 0, 'lowpass', 2200, 90); T(90, 36, 0.7, 'sawtooth', 0.16); },
+    swarm() { for (let i = 0; i < 5; i++) H(150 + i * 13, 190 + i * 9, 0.8, 'sawtooth', 0.025, i * 0.1); },
+    roar() { H(170, 90, 0.6, 'sawtooth', 0.14); H(256, 134, 0.6, 'square', 0.07); Z(0.5, 0.14, 0, 'bandpass', 700, 300); },
+    synergy() { seq([523, 659, 784, 1047, 1319, 1568], 0.06, 0.2, 'triangle', 0.16); seq([262, 330, 392, 523], 0.09, 0.2, 'square', 0.06); Z(0.5, 0.05, 0.2, 'highpass', 6500); },
+    lady() { seq([784, 988, 1175, 1568, 1175, 1568], 0.08, 0.14, 'square', 0.09); T(2093, 2093, 0.4, 'triangle', 0.14, 0.5); },
+    repair() { seq([440, 554, 659], 0.06, 0.1, 'triangle', 0.14); Z(0.12, 0.08, 0, 'bandpass', 3600, 2000); },
     mission() {
       seq([659, 784, 1047, 784, 1047, 1319], 0.075, 0.11, 'square', 0.1); seq([330, 392, 523, 392, 523, 659], 0.075, 0.11, 'triangle', 0.15);
       T(1568, 1568, 0.4, 'square', 0.1, 0.45); T(1976, 1976, 0.4, 'triangle', 0.08, 0.45); T(784, 784, 0.4, 'triangle', 0.15, 0.45);
@@ -193,9 +217,10 @@
   // minimum seconds between two plays of the same sfx (default 0.03)
   const RATE = { shoot: 0.1, xp: 0.06, hit: 0.05, stomp: 0.06, acorn: 0.04, throw: 0.07, laser: 0.12, zap: 0.1, crit: 0.08, freeze: 0.25,
     warn: 0.3, hurt: 0.12, bomb: 0.25, powerup: 0.08, shield: 0.1, land: 0.06, ui: 0.04, deny: 0.15, skill0: 0.5, skill1: 0.5, skill1end: 0.3, skill2: 0.5, skill3: 0.5, skill4: 1.5, sk_wind: 1, sk_boom: 0.8, sk_zap: 0.8, sk_magic: 0.8, sk_engine: 0.8, sk_water: 1, skillready: 0.5, combo: 0.15, mission: 0.5, reward: 0.05,
+    roll: 0.2, dash: 0.2, dive: 0.3, perfect: 0.3, graze: 0.08, spray: 0.1, web: 0.3, glob: 0.12, wax: 0.06, swarm: 1, roar: 0.6, synergy: 0.5, repair: 0.4,
     bossdie: 1, die: 0.5, fail: 1, win: 1, unlock: 1, levelup: 0.3 };
   const PRIO = { hurt: 1, die: 1, bossdie: 1, bomb: 1, levelup: 1, win: 1, fail: 1, unlock: 1, warn: 1, ui: 1, card: 1, buy: 1, deny: 1,
-    skill0: 1, skill1: 1, skill1end: 1, skill2: 1, skill3: 1, skill4: 1, sk_wind: 1, sk_boom: 1, sk_zap: 1, sk_magic: 1, sk_engine: 1, sk_water: 1, skillready: 1, combo: 1, mission: 1 };
+    skill0: 1, skill1: 1, skill1end: 1, skill2: 1, skill3: 1, skill4: 1, sk_wind: 1, sk_boom: 1, sk_zap: 1, sk_magic: 1, sk_engine: 1, sk_water: 1, skillready: 1, combo: 1, mission: 1, perfect: 1, roar: 1, synergy: 1, lady: 1, thunder: 1 };
   const MAX_SFX_VOICES = 20, HARD_SFX_VOICES = 36;   // normal sfx / priority sfx are dropped above these
   function sfx(name, arg) {
     if (!ac || muted || typeof name !== 'string' || !Object.prototype.hasOwnProperty.call(SFX, name)) return;
@@ -205,7 +230,7 @@
       if (ends.length) ends = ends.filter(function (e) { return e > now; });
       if (ends.length >= (PRIO[name] ? HARD_SFX_VOICES : MAX_SFX_VOICES)) return;
       last[name] = now;
-      SFX[name](arg);
+      vr = PRIO[name] ? 1 : 0.965 + Math.random() * 0.07; SFX[name](arg);
     } catch (e) {}
   }
 
@@ -261,6 +286,12 @@
       A: { ch: 'G D Em C', lead: ['G5 . . D5 G5 B5 D6 .', 'F#6 . . D6 A5 D6 F#6 .', 'G6 . . E6 B5 E6 G6 .', 'E6 . D6 C6 D6 . B5 .'] },
       B: { ch: 'C D Bm D', lead: ['C6 E6 G6 . E6 . C6 .', 'D6 F#6 A6 . F#6 . D6 .', 'B5 D6 F#6 . D6 . B5 .', 'A5 . D6 . F#6 A6 . -'] }
     },
+    queen: {                          // Brummkönigin: a buzzing royal waltz-march in G minor
+      bpm: 176, form: 'AABA', lw: 'sawtooth', lv: 0.055, aw: 'square', av: 0.028, echo: 1,
+      arp: '0102010201020102', bass: 'r-rrf-r-r-rro-f-', drum: 'K-hhS-hKK-hhS-hh', fill: 'K-hhS-hKSsSsSSSS',
+      A: { ch: 'Gm Eb F D', lead: ['G5 - Bb5 G5 D6 . Bb5 G5', 'G5 - Bb5 G5 Eb6 . Bb5 G5', 'A5 - C6 A5 F6 . C6 A5', 'F#5 A5 D6 F#6 . D6 A5 F#5'] },
+      B: { ch: 'Cm Gm Eb D', arp: '0123012301230123', lead: ['Eb6 . D6 C6 G5 . C6 Eb6', 'D6 . Bb5 G5 D5 . G5 Bb5', 'G6 . Eb6 Bb5 G5 Bb5 Eb6 G6', 'F#6 . D6 . A5 F#5 D5 -'] }
+    },
     boss: {
       bpm: 184, form: 'AABA', lw: 'sawtooth', lv: 0.06, aw: 'square', av: 0.03,
       arp: '0303030303030303', bass: 'rrorrrorrrorrrof', drum: 'KhKhShKhKhKhShKh', fill: 'KhKhShKhSsSsSSSS',
@@ -305,6 +336,15 @@
   function kick(t, d) { osc(150, 45, 0.11, 'sine', 0.5, t, d); }
   function snare(t, d) { nz(0.09, 0.2, t, d, 'highpass', 1600); osc(220, 140, 0.05, 'triangle', 0.14, t, d); }
   function hat(t, d) { nz(0.03, 0.07, t, d, 'highpass', 7000); }
+  // intensity: below 0.6 the drums thin out (calm flying), above 1.1 extra hats (last phase of a boss)
+  let inten = 1; function setInten(v) { inten = v; }
+  // ambience: one filtered noise loop per kind, faded instead of restarted
+  const AMB = {}; function amb(kind, v) {
+    if (!ac || !sfxBus) return; try {
+      let a = AMB[kind]; if (!a) { if (v <= 0.01) return; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = kind === 'rain' ? 'highpass' : 'bandpass'; f.frequency.value = kind === 'rain' ? 3800 : 520; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(sfxBus); s.start(); a = AMB[kind] = { g: g, f: f }; }
+      const t = ac.currentTime; a.g.gain.setTargetAtTime((kind === 'rain' ? 0.05 : 0.045) * v, t, 0.25); if (kind === 'wind') a.f.frequency.setTargetAtTime(380 + 700 * v, t, 0.2);
+    } catch (e) {}
+  }
   function tick() {
     if (!ac || !song) return;
     try {
@@ -318,11 +358,12 @@
             osc(l[0], 0, sd * l[1] * 0.92, S.lw, S.lv, t, d, 0.45);
             if (S.echo) osc(l[0], 0, sd * 1.6, S.lw, S.lv * 0.3, t + sd * 3, d);
           }
-          if (a) osc(a, 0, sd * 0.85, S.aw, S.av, t, d);
+          if (a && (inten >= 0.6 || i % 2 === 0)) osc(a, 0, sd * 0.85, S.aw, S.av, t, d);
           if (b) osc(b[0], 0, sd * b[1] * 0.95, 'triangle', 0.26, t, d, 0.6);
           if (k === 'k' || k === 'K') kick(t, d);
-          if (k === 's' || k === 'S') snare(t, d);
-          if (k === 'h' || k === 'K' || k === 'S') hat(t, d);
+          if ((k === 's' || k === 'S') && (inten >= 0.6 || i % 8 === 4)) snare(t, d);
+          if ((k === 'h' || k === 'K' || k === 'S') && inten >= 0.6) hat(t, d);
+          if (inten > 1.1 && i % 4 === 2) hat(t, d);
         }
         step++; nextT += sd;
       }
@@ -377,7 +418,7 @@
 
   window.SND = {
     init: init, sfx: sfx, music: music, setMuted: setMuted, isMuted: function () { return muted; }, pause: pause,
-    setVolume: setVolume, setMusicMuted, isMusicMuted: () => musicMuted, current: function () { return songName; },
+    setVolume: setVolume, inten: setInten, amb: amb, setMusicMuted, isMusicMuted: () => musicMuted, current: function () { return songName; },
     list: { sfx: Object.keys(SFX), music: Object.keys(SONGS) }
   };
 })();

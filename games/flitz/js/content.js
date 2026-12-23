@@ -24,7 +24,7 @@
   // soft and ramps up; HP0 only follows the workshop upgrades, HP1 is what the in-flight build has to keep up with.
   // (worlds 2-3 lowered after the playfield was zoomed out: the taller band spreads enemies, so straight shots hit less often)
   const HP0 = [1.0, 1.1, 1.15, 1.2,   1.25, 1.3, 1.35, 1.4,   1.45, 1.5, 1.55, 1.6,   1.6, 1.65, 1.7, 1.75,   1.8, 1.85, 1.9, 2.0];
-  const HP1 = [6.5, 12.2, 18.4, 9.2,   23.7, 14.7, 21.4, 11.3,   19.2, 23.3, 25.4, 10.1,   72.2, 58.7, 60.9, 22.6,   67.7, 67.7, 67.7, 58.7];
+  const HP1 = [6.5, 12.2, 18.4, 9.2,   23.7, 14.7, 21.4, 11.3,   19.2, 23.3, 25.4, 10.1,   72.2, 58.7, 60.9, 22.6,   60, 45, 50, 52];
   // (2026-12-22: HP1 raised and FIRE lowered - shots grow with every upgrade now, enemies drop capsules and there are 64 power-ups)
   const DENS = [0.10, 0.44, 0.50, 0.54,   0.44, 0.48, 0.52, 0.56,   0.52, 0.55, 0.59, 0.66,   0.60, 0.63, 0.66, 0.70,   0.78, 0.82, 0.86, 0.90];
   const FIRE = [0.48, 0.29, 0.28, 0.47,   0.28, 0.39, 0.31, 0.55,   0.3, 0.29, 0.29, 0.52,   0.27, 0.27, 0.27, 0.44,   0.27, 0.27, 0.27, 0.27];
@@ -70,6 +70,9 @@
     firework: { name: 'Feuerwerksrakete', hp: 3, xp: 2, speed: 340, w: 22, h: 7, f: 'firework', cx: 26, cy: 14, small: true },
     dandy: { name: 'Pusteblume', hp: 4, xp: 2, speed: 34, w: 14, h: 14, f: 'dandy', cx: 26, cy: 24 },
     bat: { name: 'Fledermaus', hp: 5, xp: 3, speed: 72, w: 16, h: 11, f: 'bat', cx: 28, cy: 25 },
+    hornet: { name: 'Hornisse', hp: 5, xp: 3, speed: 90, w: 20, h: 11, f: 'hornet', cx: 32, cy: 30 },
+    guard: { name: 'Wächterbiene', hp: 7, xp: 4, speed: 52, w: 20, h: 15, f: 'guard', cx: 34, cy: 34 },
+    gbug: { name: 'Goldkäfer', hp: 9, xp: 5, speed: 66, w: 18, h: 13, f: 'gbug', cx: 28, cy: 26 },
     storm: { name: 'Gewitterwolke', hp: 10, xp: 5, speed: 40, w: 24, h: 15, f: 'storm', cx: 32, cy: 26 },
     armor: { name: 'Panzerkäfer', hp: 11, xp: 5, speed: 46, w: 22, h: 16, f: 'armor', cx: 36, cy: 28 }
   };
@@ -106,6 +109,9 @@
     vortex: P('Strudel', 'Saugt Gegner und Kugeln an und platzt dann.', 'w', 5, 5, 2),
     melon: P('Melonen-Mörser', 'Dicke Melone, die in einen Ring aus Kernen zerplatzt.', 'w', 5, 5, 2),
     horn: P('Posaune', 'Breite Schallwellen stossen Gegner zurück und wischen Kugeln weg.', 'w', 5, 5, 2),
+    honey: P('Honig-Kanone', 'Klebrige Tropfen bremsen Gegner stark ab.', 'w', 5, 5, 2),
+    pfly: P('Papierflieger-Schwarm', 'Kleine Papierflieger suchen sich selbst ein Ziel.', 'w', 5, 5, 2),
+    ember: P('Feuerkastanie', 'Glühende Kastanien setzen Gegner in Brand.', 'w', 5, 5, 2),
     // ---- passives
     mis: P('Eichel-Raketen', 'Zielsuchende Raketen starten von selbst.', 'p', 3, 8, 2),
     opt: P('Glühwürmchen-Freund', 'Ein Freund fliegt hinterher und schiesst mit.', 'p', 3, 8, 2),
@@ -154,7 +160,24 @@
     chest: P('Schatztruhe', 'Zwei zufällige Talente steigen eine Stufe.', 'i', 1, 2, 1),
     heart: P('Herz', 'Füllt ein Herz auf.', 'i', 1, 0, 0)
   };
-  Object.keys(POWERUPS).forEach(k => { POWERUPS[k].id = k; });
+  // rarity: colour of the card and how often it shows up (k). Step 5 is never rolled: it marks a card that completes a synergy.
+  const RARITY = [{ name: 'Gewöhnlich', k: 1.12 }, { name: 'Ungewöhnlich', k: 1.05 }, { name: 'Selten', k: 1 }, { name: 'Episch', k: 0.88 }, { name: 'Legendär', k: 0.72 }, { name: 'Mythisch', k: 1 }];
+  const RARE = ['nut magnet turbo rear xpup heart bomb rain slow', 'spread wave boom double bubble star rate shield thorns trail popcorn piggy zap x2 mini', 'laser fire cherry ice saw shotgun melon honey pfly mis opt orbit big aura drone umbrella maxhp wing freeze fury party', 'lightning yoyo vortex horn ember power crit vamp cloud pierce ricochet jackpot clone goldrush wand', 'beam luck reshield picnic chest inv giant'];
+  RARE.forEach((l, r) => l.split(' ').forEach(id => { POWERUPS[id].r = r; }));
+  Object.keys(POWERUPS).forEach(k => { POWERUPS[k].id = k; if (POWERUPS[k].r === undefined) POWERUPS[k].r = 1; });
+  // two power-ups that unlock an extra effect together (effects live in js/game.js: L.syn.<id>)
+  const SYNERGIES = [
+    { id: 'storm', name: 'Gewittersturm', need: ['lightning', 'cloud'], desc: 'Blitze springen zwei Gegner weiter, das Wölkchen blitzt schneller.' },
+    { id: 'burnhoney', name: 'Brennender Honig', need: ['honey', 'trail'], desc: 'Klebrige Gegner fangen Feuer.' },
+    { id: 'tornado', name: 'Papier-Tornado', need: ['pfly', 'turbo'], desc: 'Papierflieger sind schneller, durchschlagen und wischen Kugeln weg.' },
+    { id: 'poison', name: 'Giftwirbel', need: ['boom', 'aura'], desc: 'Bumerangs treffen mehrfach und vergiften.' },
+    { id: 'boomnut', name: 'Explosive Eicheln', need: ['nut', 'popcorn'], desc: 'Jede Nuss explodiert beim Treffer.' },
+    { id: 'crystal', name: 'Kristallregen', need: ['ice', 'crit'], desc: 'Glückstreffer auf gebremste Gegner zersplittern zu Eis.' },
+    { id: 'prism', name: 'Prisma', need: ['laser', 'big'], desc: 'Der Laser teilt sich in drei Strahlen.' },
+    { id: 'buzz', name: 'Kreissäge', need: ['saw', 'orbit'], desc: 'Kreisende Nüsse machen doppelten Schaden.' },
+    { id: 'fortress', name: 'Luftschloss', need: ['umbrella', 'reshield'], desc: 'Die Schutzblase kommt fast doppelt so schnell zurück.' },
+    { id: 'magnetar', name: 'Goldgrube', need: ['magnet', 'piggy'], desc: 'Das Sparschwein explodiert doppelt so oft.' }
+  ];
 
   const PILOTS = [
     { id: 0, name: 'Flitz', animal: 'Eichhörnchen', cost: 0, desc: 'Eine Spezial-Ladung mehr im Gepäck.', perk: { charge: 1 } },
@@ -179,7 +202,7 @@
     // Planes 5-24 (js/planes.js draws them). init: any talent id or weapon / wl / hp / charge / shield; fly: sp speed, tilt, bob (hover height),
     // drift (keyboard inertia), ex exhaust particle.
     X(5, 'Brummkopter', 2, 'Schwebt ganz ruhig. Startet mit Streuschuss.', { weapon: 'spread' }, { tilt: 0.3, bob: 1.6, ex: 'puff' }, 'tornado', 'Wirbelsturm', 4.2, 'wind', 'Zwei Tornados ziehen los und reissen alles in ihren Trichter.'),
-    X(14, 'Papierflieger', 4, 'Winzig und flink, dafür ein Herz weniger. Startet mit Bumerang.', { weapon: 'boom', hp: -1, turbo: 1, tiny: true }, { sp: 0.15, tilt: 1.6, ex: '' }, 'flock', 'Papierschwarm', 2.6, 'wind', 'Ein Schwarm aus Papierfliegern sucht sich seine Ziele selbst.'),
+    X(14, 'Papierflieger', 0, 'Winzig und flink, dafür ein Herz weniger. Startet mit Bumerang.', { weapon: 'boom', hp: -1, turbo: 1, tiny: true }, { sp: 0.15, tilt: 1.6, ex: '' }, 'flock', 'Papierschwarm', 2.6, 'wind', 'Ein Schwarm aus Papierfliegern sucht sich seine Ziele selbst.'),
     X(7, 'Wolkengleiter', 8, 'Gleitet weich nach. Startet mit Wellen-Schuss und mehr Erfahrung.', { weapon: 'wave', xpup: 1 }, { drift: 1, tilt: 1.5, ex: '' }, 'thermal', 'Aufwind', 4, 'wind', 'Warme Luftwirbel steigen auf und schleudern Gegner in die Höhe.'),
     X(10, 'Regenbogenballon', 10, 'Langsam, aber mit zwei Herzen mehr. Startet mit Sternen-Schuss.', { weapon: 'star', hp: 2 }, { sp: -0.12, tilt: 0.1, bob: 2.4, ex: '' }, 'balloons', 'Ballonparade', 4, 'magic', 'Dutzende Ballons steigen auf und platzen an den Gegnern.'),
     X(12, 'Alter Doppeldecker', 12, 'Schiesst nach vorne und hinten.', { weapon: 'double', rear: 1 }, { ex: 'puff' }, 'squad', 'Looping-Staffel', 4.6, 'engine', 'Vier Freunde fliegen Loopings und feuern aus allen Rohren.'),
@@ -252,8 +275,12 @@
     M('cards', 'Kartenhai', 'Wähle 60 Karten.', 'cards', 60, 120),
     M('skill', 'Spezialist', 'Setze 25 Mal deine Spezialfähigkeit ein.', 'skills', 25, 100),
     M('level', 'Überflieger', 'Erreiche Flug-Stufe 12 in einem Flug.', 'maxLevel', 12, 150),
-    M('acorns', 'Eichhörnchen-Vorrat', 'Sammle insgesamt 3000 Eicheln.', 'acornsTotal', 3000, 300)
+    M('acorns', 'Eichhörnchen-Vorrat', 'Sammle insgesamt 3000 Eicheln.', 'acornsTotal', 3000, 300),
+    M('perfect', 'Haarscharf', 'Weiche 25-mal perfekt aus.', 'perfect', 25, 150),
+    M('bounce', 'Hüpfpilz', 'Springe 20-mal auf einem Pilz.', 'bounce', 20, 80),
+    M('hives', 'Honigdieb', 'Öffne 15 Bienenstöcke.', 'hives', 15, 100),
+    M('syn', 'Tüftler', 'Entdecke 4 Synergien.', 'syn', 4, 200)
   ];
 
-  window.CONTENT = { WORLDS: WORLDS, STAGES: STAGES, ENEMIES: ENEMIES, BOSSES: BOSSES, POWERUPS: POWERUPS, PILOTS: PILOTS, PLANES: PLANES, UPGRADES: UPGRADES, UPG: UPG, MISSIONS: MISSIONS };
+  window.CONTENT = { SYNERGIES: SYNERGIES, RARITY: RARITY, WORLDS: WORLDS, STAGES: STAGES, ENEMIES: ENEMIES, BOSSES: BOSSES, POWERUPS: POWERUPS, PILOTS: PILOTS, PLANES: PLANES, UPGRADES: UPGRADES, UPG: UPG, MISSIONS: MISSIONS };
 })();

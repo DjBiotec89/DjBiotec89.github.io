@@ -323,6 +323,7 @@
   // [far, mid, near]: how much every strip fades into the air, and how strong the mist at its foot is
   const AIR = { garden: [[0.2, 0.55], [0.12, 0.34], [0, 0]], kitchen: [[0.2, 0], [0.12, 0.2], [0.04, 0]], toys: [[0.24, 0], [0.12, 0.2], [0.04, 0]], cellar: [[0.22, 0.3], [0.1, 0.25], [0, 0]], roofs: [[0.26, 0.5], [0.1, 0.5], [0, 0]] };
   window.SCENE = {
+    kit: { Pix: Pix, B: B, hex: hex, mix: mix, bay: bay, rng: rng, hash: hash, wave: wave, cumulus: cumulus, bush: bush, sunflower: sunflower, tulip: tulip, toadstool: toadstool, pot: pot },
     W: W / 2, H: H / 2,                                    // strips on the game grid (1 px = 1 unit)
     sky(deco, w, h) { const p = new Pix(w * 2, h * 2, false); SKY[deco](p, w * 2, h * 2); return p.half(70).canvas(); },
     // [far, mid, near, front] canvases, painted once per world

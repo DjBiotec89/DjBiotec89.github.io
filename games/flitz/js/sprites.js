@@ -361,11 +361,18 @@
     for (let i = 1; i < n - 1; i++) q.cap(pts[i][0] + 1.5, pts[i][1], pts[i + 1][0] + 1.5, pts[i + 1][1], pts[i][2] * 0.34, pts[i + 1][2] * 0.34, FURL, [FUR]);
     const e = pts[n], d = pts[n - 1]; q.cap(e[0], e[1], (e[0] + d[0]) / 2, (e[1] + d[1]) / 2, e[2], (e[2] + d[2]) / 2, CRM, [FUR, FURL]);
   }
+  // tail shapes: 0 normal, 5 / 8 streams back in fast flight, 9 swings up, 3 / 4 bristles
+  function tailPts(ex, fl) {
+    if (ex === 5 || ex === 8) return [[34, 39, 4], [26, 34, 7.2], [19, 27, 8.6], [14, 19, 7.8], [8, 14 + fl, 5.4], [3, 12.5 + fl * 2, 3.4]];
+    if (ex === 9) return [[34, 39, 4], [26, 33, 7.5], [23, 21, 9.5], [26, 11, 8.5], [22, 5.6 + fl, 5.8], [15, 4.4 + fl, 3.6]];
+    if (ex === 3 || ex === 4) return [[34, 39, 4.6], [25, 33, 8.6], [21, 21, 10.8], [21, 11, 9.6], [15, 6.8 + fl, 6.4], [8, 6 + fl, 4.2]];
+    return [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12, 8.5], [16, 6.5 + fl, 5.6], [9, 8 + fl, 3.6]];
+  }
   const HEADS = {}, HULLS = {};                      // the same heads and hulls appear in 150 plane frames: draw them once
   function plane(c, prop, pilot, mood) {
     const f = B(96, 72), C = c[0], CL = c[1], CD = c[2], W = c[3], fl = prop ? 0 : 1;
     if (!pilot) {                                  // Flitz: the bushy tail waves behind the cockpit
-const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12, 8.5], [16, 6.5 + fl, 5.6], [9, 8 + fl, 3.6]]);
+const q = B(96, 72); tail(q, tailPts(mood, fl));
       q.outline(O); f.blit(q);
     }
     // far wing and far tailplane
@@ -442,7 +449,7 @@ const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12
     const c = cloudBuf(84, 30, 1); f.blit(c, 2, 42); return f;
   }
   // ---- bosses (128x112, facing left)
-  function bossQueen(fr) {
+  function bossQueen(fr, mad) {
     const f = B(128, 112), w = B(128, 112);
     if (fr) { w.ell(70, 22, 22, 13, '#eaf6ff', null, -0.3); w.ell(98, 26, 19, 11, '#ffffff', null, 0.2); } else { w.ell(74, 34, 26, 7, '#eaf6ff', null, -0.1); w.ell(100, 36, 21, 6, '#ffffff', null, 0.1); }
     w.rim('#eaf6ff', 0, 1, '#b9d8f2', 2); w.outline('#7a9cc0'); f.blit(w);
@@ -453,7 +460,7 @@ const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12
     const h = B(128, 112); h.cap(30, 44, 22, 28, 1.4, 1.4, STR); h.ell(21, 26, 3.4, 3.4, STR); h.cap(42, 42, 44, 26, 1.4, 1.4, STR); h.ell(44, 24, 3.4, 3.4, STR);
     h.ell(34, 64, 23, 23, YEL); h.rim(YEL, 0, 1, YELD, 4); h.ell(30, 48, 10, 3, YELL, [YEL]);
     h.ell(24, 60, 8, 10, WHT); h.ell(21, 62, 4.4, 6.5, EYE); h.rect(19, 58, 2, 2, WHT); h.ell(42, 60, 5, 8, WHT, [YEL, YELD, YELL]); h.ell(40, 62, 2.8, 5, EYE);
-    h.cap(12, 46, 30, 52, 2.2, 2.2, STR); h.cap(36, 51, 48, 47, 2, 2, STR);
+    if (mad) { h.cap(10, 45, 32, 56, 2.8, 2.8, STR); h.cap(35, 55, 50, 45, 2.6, 2.6, STR); h.ell(21, 63, 2.4, 3.4, '#ff4040', [EYE]); h.ell(40, 63, 1.6, 2.6, '#ff4040', [EYE]); h.ell(38, 72, 6, 3.4, '#ff8a5c', [YEL, YELD]); } else { h.cap(12, 46, 30, 52, 2.2, 2.2, STR); h.cap(36, 51, 48, 47, 2, 2, STR); }
     h.ell(38, 76, 5, 3, PNK, [YEL, YELD]); h.cap(18, 76, 28, 79, 1.2, 1.2, STR); h.rect(21, 78, 3, 3, WHT);
     h.outline(O); f.blit(h);
     const c = B(128, 112); c.poly([[22, 42], [24, 28], [30, 37], [35, 25], [40, 37], [46, 28], [48, 42]], GLD); c.rim(GLD, 0, 1, GLDD, 2); c.rect(34, 37, 3, 3, RED); c.rect(26, 38, 2, 2, '#7fd6f6'); c.rect(43, 38, 2, 2, '#7fd6f6'); c.rect(25, 32, 1, 3, GLDL, [GLD]); c.outline(O); f.blit(c);
@@ -622,19 +629,26 @@ const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12
     n.rim(RED, 0, -1, REDL, 1, [REDD]); n.outline(O); return n;
   }
   // closed eyes: ex 1 = blink, ex 2 = happy arcs
+  // 3 = hurt (> <), 4 = scared / surprised, 5 = concentrating, 6 = worn out, 7 = thrilled (star eyes)
   function shutEyes(h, y, ex) {
+    if (ex > 7) ex = 0; const E2 = [[42.6, 3.6, 1], [52.2, 2.7, 0.85]];
+    if (ex === 3) { E2.forEach((q, i) => { const d = i ? -1 : 1, w = q[1] * 0.8; h.cap(q[0] - w * d, y - 3.4, q[0] + w * d, y, 1, 1, EYE); h.cap(q[0] + w * d, y, q[0] - w * d, y + 3.4, 1, 1, EYE); }); h.ell(54, y + 10, 2.8, 2, '#8a2438', '*'); return; }
+    if (ex === 4) { E2.forEach(q => { h.ell(q[0], y - 1, q[1] + 1.4, 6.4, WHT); h.ell(q[0] + 0.6, y - 0.6, q[1] * 0.5, 2.6, EYE); h.cap(q[0] - q[1], y - 9.6, q[0] + q[1] * 0.6, y - 10.6, 0.8, 0.8, FURD, '*'); }); h.ell(54, y + 9.6, 2.4, 3, '#8a2438', '*'); return; }
+    if (ex === 5) { E2.forEach((q, i) => { h.ell(q[0], y + 0.4, q[1], 3.8, EYE); h.rect(q[0] - 1, y - 2, 2, 2, WHT); h.cap(q[0] - q[1] - 0.6, i ? y - 4 : y - 6, q[0] + q[1], i ? y - 5.6 : y - 3.4, 1.2, 1.2, '#7a3a1c', '*'); }); return; }
+    if (ex === 6) { E2.forEach(q => { h.ell(q[0], y + 0.6, q[1], 4, EYE); h.rect(q[0] - q[1] - 1, y - 5, q[1] * 2 + 2, 4, FUR, '*'); h.cap(q[0] - q[1], y - 1, q[0] + q[1], y - 0.4, 0.8, 0.8, '#7a3a1c'); h.rect(q[0], y + 1, 1, 1, WHT); }); h.rect(33, y - 9, 9, 4, '#fff0d8', '*'); h.rect(36, y - 11, 3, 8, '#fff0d8', '*'); h.ell(31, y - 1, 1.6, 2.6, '#8fd6ff', '*'); return; }
+    if (ex === 7) { E2.forEach(q => { h.cap(q[0] - q[1], y + 1, q[0], y - 3.4, 1.1, 1.1, EYE); h.cap(q[0], y - 3.4, q[0] + q[1], y + 1, 1.1, 1.1, EYE); }); h.ell(53, y + 9.4, 4.4, 3.6, '#8a2438', '*'); h.ell(53, y + 11, 2.6, 1.4, '#ff7a86', ['#8a2438']); h.rect(51, y + 6, 4, 2, WHT, ['#8a2438']); return; }
     const u = ex === 2 ? -2.6 : 1.6; [[42, 2.6], [53, 1.8]].forEach(q => { h.cap(q[0] - q[1], y, q[0], y + u, 0.9, 0.9, EYE); h.cap(q[0], y + u, q[0] + q[1], y, 0.9, 0.9, EYE); });
   }
   function pilotHead(k, fl, ex) {
     if (!k) {                                      // Flitz: big cream cheeks, open smile, buck tooth
       const f = B(), h = B(); f.blit(scarfTails(fl || 0));
       const n = B(); n.cap(33, 36, 52, 36, 2.6, 2.6, RED); n.outline(O); f.blit(n);
-      const er = B(); [[33, 15, 29.5, 6.5], [49.5, 13, 52.5, 5]].forEach(e => { er.cap(e[0], e[1], e[2], e[3], 5.6, 3.6, FUR); er.cap(e[0], e[1] - 1, e[2] + 0.4, e[3] + 1, 2.8, 1.8, PNK, [FUR]); }); er.outline(O); f.blit(er);
+      const er = B(); (ex === 5 || ex === 8 ? [[32, 15, 22.5, 9.5], [48, 12, 43.5, 4.5]] : ex === 6 || ex === 3 ? [[32, 16, 23, 14], [51, 13, 58, 8]] : [[33, 15, 29.5, 6.5], [49.5, 13, 52.5, 5]]).forEach(e => { er.cap(e[0], e[1], e[2], e[3], 5.6, 3.6, FUR); er.cap(e[0], e[1] - 1, e[2] + 0.4, e[3] + 1, 2.8, 1.8, PNK, [FUR]); }); er.outline(O); f.blit(er);
       h.poly([[37, 13], [36, 4.5], [40.5, 8.5], [43.5, 2.5], [45, 8.5], [49, 6.5], [47, 13]], FUR);       // tuft
       h.ell(42.5, 22, 14, 11.5, FUR); h.ell(41, 27.5, 14.5, 8.5, FUR); h.poly([[29, 23], [24, 29], [29, 29], [27.5, 34], [36, 34]], FUR);
       h.ell(42, 30, 10, 5.4, CRM); h.ell(51.5, 28.5, 7.6, 6, CRM);                                        // cheek + snout
       h.ell(42.5, 21.5, 5.4, 6.6, CRM, [FUR]); h.ell(52, 21, 4, 6, CRM, [FUR]);
-      if (ex) shutEyes(h, 23, ex); else {
+      if (ex && ex < 8) shutEyes(h, 23, ex); else {
       h.ell(43.2, 21.6, 3.6, 5.2, EYE); h.ell(52.4, 21.1, 2.6, 4.8, EYE);                                 // big shiny eyes
       h.rect(42, 18, 3, 3, WHT); h.rect(41, 23, 1, 2, '#8a5648'); h.rect(44, 24, 2, 1, WHT); h.rect(52, 18, 2, 2, WHT); h.rect(53, 23, 1, 1, WHT); }
       h.cap(39, 14.8, 43, 13.8, 0.7, 0.7, FURD, [FUR]); h.cap(51, 13.4, 53.6, 14, 0.7, 0.7, FURD, [FUR]);
@@ -667,7 +681,7 @@ const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12
       h.ell(48, 31, 9, 5, M, [C, D]); h.ell(53, 29.5, 4.5, 3.6, M, [C, D, KOR]);
     }
     // face (same proportions as Flitz)
-    if (ex) shutEyes(h, 23.5, ex); else {
+    if (ex && ex < 8) shutEyes(h, 23.5, ex); else {
     h.ell(42.5, 22.8, 3.6, 5, EYE); h.ell(51.8, 22.6, 2.6, 4.6, EYE);
     h.rect(41, 19, 3, 3, WHT); h.rect(43, 25, 2, 1, WHT); h.rect(40, 24, 1, 2, '#8a5648'); h.rect(51, 19, 2, 2, WHT); h.rect(52, 24, 1, 1, WHT); }
     h.ell(40, 30, 2.8, 1.7, k === 3 ? '#ffa070' : PNK, '*');
@@ -1036,7 +1050,7 @@ const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12
   }
 
   // ---------- atlas ----------
-  const canvas = document.createElement('canvas'); canvas.width = 1024; canvas.height = 1024;
+  const canvas = document.createElement('canvas'); canvas.width = 1024; canvas.height = 1280;
   const ctx = canvas.getContext('2d'), frames = {};
   function sheet(cv, g, list) {
     let x = 1, y = 1, rowH = 0;
@@ -1068,23 +1082,39 @@ const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12
     if (q.draw) f = q.draw(pi, pr, ex);
     else {
       f = B(96, 72); const d = q.head || [6, 0], hk = pi + '/' + pr + '/' + ex; if (q.back) q.back(f, pr);
-      if (!pi) { const t = B(96, 72), D = [d[0] - 6 + (q.tail || 0), d[1]]; tail(t, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12, 8.5], [16, 6.5 + pr, 5.6], [9, 8 + pr, 3.6]].map(v => [v[0] + D[0], v[1] + D[1], v[2]])); t.outline(O); f.blit(t); }
+      if (!pi) { const t = B(96, 72), D = [d[0] - 6 + (q.tail || 0), d[1]]; tail(t, tailPts(ex, pr).map(v => [v[0] + D[0], v[1] + D[1], v[2]])); t.outline(O); f.blit(t); }
       if (q.back2) q.back2(f, pr);
       f.blit(HEADS[hk] || (HEADS[hk] = pilotHead(pi, pr, ex)), d[0], d[1]); q.front(f, pr);
     }
     return PBUF[n] = f.half();
   }
-  const SLOT = {}; [0, 1, 2, 3, 4, 5, 6].forEach(i => { addRaw('slot' + i, new Buf(48, 36)); SLOT[i] = frames['slot' + i]; });
+  // Damage look: creases, sticking plasters, tears and soot on the hull (never on the pilot). lvl 1..3
+  const NOTHULL = {}; [FUR, FURD, FURL, CRM, CRMD, PNK, EYE, NOSE, RED, REDD, '#8a2438', '#b9bccd', '#8c8fa8', '#b06e40', '#f8dfb2', '#ffd84a', '#fff0d2', '#f2a24e', '#bfe8ff', BAG, BAGD].forEach(c => { NOTHULL[id(c)] = 1; });
+  function wear(src, lvl, k) {
+    const b = new Buf(src.w, src.h); b.d.set(src.d); b.t.set(src.t); b.fl.set(src.fl); let a = (k * 977 + 13) >>> 0; const r = () => { a = (Math.imul(a, 1103515245) + 12345) >>> 0; return (a >>> 8) / 16777216; };
+    const ok = (x, y) => { const v = src.get(x, y); return v && y > 19 && !NOTHULL[v] && lumOf(v) > 0.28; }, spots = []; for (let i = 0; i < 900 && spots.length < 14; i++) { const x = 6 + Math.floor(r() * (src.w - 12)), y = 20 + Math.floor(r() * (src.h - 22)); if (ok(x, y) && ok(x + 2, y) && ok(x, y + 1) && spots.every(q => Math.abs(q[0] - x) + Math.abs(q[1] - y) > 6)) spots.push([x, y]); }
+    const set = (x, y, c) => { if (ok(x, y)) { const j = y * b.w + x; b.d[j] = id(c); b.t[j] = 0; b.fl[j] = 1; } }, tone = (x, y, t) => { if (ok(x, y)) { const j = y * b.w + x; if (!b.fl[j]) b.t[j] = t; } };
+    const n = [0, 3, 6, 10][lvl]; spots.slice(0, n).forEach((q, i) => {
+      const dir = i & 1 ? 1 : -1, L = 3 + (i % 3) + lvl; for (let m = 0; m < L; m++) { tone(q[0] + m, q[1] + Math.round(m * 0.6) * dir, -3); tone(q[0] + m, q[1] + Math.round(m * 0.6) * dir - 1, 2); }      // crease: dark fold with a light edge
+      if (lvl >= 2 && i % 3 === 1) { for (let m = -2; m <= 2; m++) { set(q[0] + m, q[1], '#fff0d8'); set(q[0] + m, q[1] + 1, '#e8c8a0'); } set(q[0], q[1] - 1, '#fff0d8'); set(q[0], q[1] + 2, '#e8c8a0'); }      // plaster
+      if (lvl >= 3 && i % 3 === 0) { set(q[0], q[1], '#3a2c34'); set(q[0] + 1, q[1], '#3a2c34'); set(q[0], q[1] + 1, '#5a4650'); set(q[0] + 1, q[1] + 1, '#3a2c34'); set(q[0] + 2, q[1], '#5a4650'); }      // hole with soot
+    });
+    if (lvl >= 2) for (let x = 5, c = 0; x < b.w - 8 && c < lvl; x += 5) for (let y = b.h - 1; y > 24; y--) if (b.get(x, y)) { if (ok(x, y - 1) && ok(x, y - 3)) { b.d[y * b.w + x] = 0; b.d[(y - 1) * b.w + x] = id('#3a2c34'); if (b.get(x + 1, y)) b.d[y * b.w + x + 1] = 0; c++; x += 6; } break; }      // torn edge
+    return b;
+  }
+  // 10 faces x 2 frames x 4 damage levels of the flown plane, plus its ghost
+  const POSES = 10, SLOT = {}; for (let i = 0; i <= POSES * 8; i++) { addRaw('slot' + i, new Buf(48, 36)); SLOT[i] = frames['slot' + i]; }
   let flown = '';
   function usePlane(k, pi) {
     const pre = 'pl_' + k + '_' + pi + '_'; if (flown === pre) return false;
     Object.keys(frames).forEach(n => { if (/^pl_/.test(n)) delete frames[n]; }); flown = pre;
     const put = (i, name, b) => { const q = SLOT[i]; ctx.clearRect(q.x, q.y, q.w, q.h); b.draw(ctx, q.x, q.y); frames[name] = q; };
-    for (let ex = 0; ex < 3; ex++) for (let pr = 0; pr < 2; pr++) put(ex * 2 + pr, pre + (ex ? 'pose' + ex + '_' : '') + pr, planeBuf(k, pi, ex, pr));
+    for (let ex = 0; ex < POSES; ex++) for (let pr = 0; pr < 2; pr++) { const base = planeBuf(k, pi, ex, pr); for (let d = 0; d < 4; d++) put((ex * 2 + pr) * 4 + d, pre + (d ? 'd' + d + '_' : '') + (ex ? 'pose' + ex + '_' : '') + pr, d ? wear(base, d, k) : base); }
     const src = planeBuf(k, pi, 0, 1), g = new Buf(48, 36).flat(); for (let i = 0; i < src.d.length; i++) if (src.d[i]) g.d[i] = id(lumOf(src.d[i]) < 0.3 ? '#7fb0ea' : lumOf(src.d[i]) < 0.6 ? '#b0d6fa' : '#eaf6ff');
-    put(6, 'ghostplane', g); return true;
+    put(POSES * 8, 'ghostplane', g); return true;
   }
   [['bossQ', bossQueen], ['bossB', bossBeetle], ['bossR', bossRobot], ['bossS', bossSpider], ['bossC', bossCrow]].forEach(q => { add(q[0] + '0', q[1](0)); add(q[0] + '1', q[1](1)); });
+  add('bossQa0', bossQueen(0, true)); add('bossQa1', bossQueen(1, true));
   add('wasp0', bee(0)); add('wasp1', bee(1));
   for (let i = 0; i < 2; i++) add('hog' + i, hog(i * Math.PI)); add('beetle0', beetle(0));
   add('hogc0', hogCloud(0)); add('hogc1', hogCloud(Math.PI));
@@ -1118,6 +1148,13 @@ const q = B(96, 72); tail(q, [[34, 39, 4], [26, 33, 7.5], [22, 22, 9.5], [23, 12
     return c.toDataURL();
   }
   window.ART = { canvas: canvas, frames: frames, icon: icon, Buf: Buf, shots: SHOTS, tscale: TSCALE, usePlane: usePlane,
+    // new power-up: badge in the menu, capsule in the air
+    addPower: (name, cat, draw) => { ICONS[name] = [cat, draw]; add('cap_' + name, capsule(name)); K = 1.45; const c = capsule(name); K = 1; addRaw('pk_' + name, c.half().halo(['#fffbe6'])); },
+    // new shot: drawn natively in all ten sizes
+    addShot: (name, fn) => { SHOTS.push(name); add(name, fn()); for (let t = 0; t < 10; t++) { K = TSCALE[t]; const b = fn(); K = 1; addRaw(name + '_' + (t + 1), b.half().halo(RINGS[t])); } },
+    addRaw: (name, b) => addRaw(name, b), poses: POSES,
+    // copy of an atlas frame with extra rings around it (high-contrast bullets for colour-blind players)
+    ringed: (name, src, cols) => { const f = frames[src], n = cols.length, w = f.w + n * 2, h = f.h + n * 2, im = ctx.getImageData(f.x, f.y, f.w, f.h).data, b = new Buf(w, h).flat(); for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) { const i = (y * f.w + x) * 4; if (im[i + 3]) b.d[(y + n) * w + x + n] = id(toHex([im[i], im[i + 1], im[i + 2]])); } cols.forEach(c => { const q = b.d.slice(), g = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? 0 : q[y * w + x], v = id(c); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!q[y * w + x] && (g(x + 1, y) || g(x - 1, y) || g(x, y + 1) || g(x, y - 1))) b.d[y * w + x] = v; }); addRaw(name, b); },
     addHull: (k, q) => { SHAPES[k] = q; }, addFx: (name, buf) => add(name, buf), addSkillIcon: (k, c, draw) => add('skill' + k, badge(c, draw)),
-    kit: { B: B, ring: ring, crop: crop, starPts: starPts, spk: spk, id: id, O: O, BAY: BAY, nut: nut, tail: tail } };
+    kit: { B: B, YEL: YEL, STR: STR, YELD: YELD, YELL: YELL, bee: bee, eyeL: eyeL, WHT: WHT, EYE: EYE, ring: ring, crop: crop, starPts: starPts, spk: spk, id: id, O: O, BAY: BAY, nut: nut, tail: tail } };
 })();

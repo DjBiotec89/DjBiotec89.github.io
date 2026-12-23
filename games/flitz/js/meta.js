@@ -167,6 +167,7 @@
     if (st.boss) h += img(C.BOSSES[st.boss].f + '0', 'bossimg');
     h += '<span class="s3">' + starsHtml(stars, 'gold', 'gold_e') + '</span><div class="kv">';
     h += '<span>Bestzeit</span><b>' + (rec && rec.best ? fmtTime(rec.best) : 'noch keine') + '</b>';
+    if (rec && rec.score) h += '<span>Bester Stil</span><b>' + rec.score + ' Punkte</b>';
     h += '<span>Belohnung</span><b>+' + st.reward + ' Eicheln</b>';
     if (!(rec && rec.done)) h += '<span>' + (st.boss ? 'Erster Sieg' : 'Erstes Mal') + '</span><b>+' + st.first + ' Eicheln</b>';
     if (stars < 3) h += '<span>Alle 3 Goldeicheln</span><b>+' + st.star3 + ' Eicheln</b>';
@@ -268,11 +269,14 @@
   }
 
   // ---------------------------------------------------------------- collection
-  let codexDone = false;
   function renderCodex() {
-    if (codexDone) return; codexDone = true;
+    const T = S.stats, n = v => (v | 0).toLocaleString('de-CH'), box = (id, name, text, on) => '<div class="card' + (on ? '' : ' un') + '">' + img(id) + '<span><b class="nm">' + (on ? name : '???') + '</b><span class="tx">' + text + '</span></span></div>';
     const cats = [['w', 'Waffen', 'Eine ist aktiv. Karten verbessern sie oder tauschen sie aus.'], ['p', 'Talente', 'Bleiben den ganzen Flug über aktiv.'], ['i', 'Boni', 'Wirken sofort oder für kurze Zeit.']];
-    let h = '';
+    let h = '<h3 class="sec"><span>Rekorde</span></h3><div class="lexi">' + [['nut', 'Abschüsse', n(T.kills)], ['ic_power', 'Beste Kombo', 'x' + n(T.maxCombo)], ['ic_evade', 'Perfekt ausgewichen', n(T.perfect)], ['acorn', 'Eicheln gesammelt', n(T.acornsTotal)], ['star1', 'Flüge', n(T.runs)], ['it_honey', 'Bienenstöcke geöffnet', n(T.hives)]].map(q => box(q[0], q[1], q[2], true)).join('') + '</div>';
+    h += '<h3 class="sec"><span>Boss-Trophäen</span></h3><div class="lexi">' + Object.keys(C.BOSSES).map(k => box(C.BOSSES[k].f + '0', C.BOSSES[k].name.replace(/^d(er|ie) /, ''), S.trophy[k] ? S.trophy[k] + '-mal besiegt' : 'Noch nicht besiegt', S.trophy[k])).join('') + '</div>';
+    h += '<h3 class="sec"><span>Glückskäfer (' + S.lady.length + '/20)</span><small>In jeder Stufe versteckt sich einer.</small></h3><div class="lexi">' + C.STAGES.map((q, i) => box('lady1', q.code + ' ' + q.name, S.lady.indexOf(i) >= 0 ? 'Gefunden' : q.code + ': noch versteckt', S.lady.indexOf(i) >= 0)).filter((q, i) => S.lady.indexOf(i) >= 0 || F.stageOpen(i)).join('') + '</div>';
+    h += '<h3 class="sec"><span>Gegner-Lexikon</span></h3><div class="lexi">' + Object.keys(C.ENEMIES).map(k => box(C.ENEMIES[k].f + (C.ENEMIES[k].frames === 1 ? '' : '0'), C.ENEMIES[k].name, T['k_' + k] ? n(T['k_' + k]) + ' besiegt' : 'Noch nie besiegt', T['k_' + k])).join('') + '</div>';
+    h += '<h3 class="sec"><span>Synergien (' + Object.keys(S.syn).length + '/' + C.SYNERGIES.length + ')</span><small>Zwei Power-ups, die zusammen mehr können.</small></h3><div class="grid cgrid">' + C.SYNERGIES.map(q => '<div class="card ccd">' + img('cap_' + q.need[0]) + '<b>' + (S.syn[q.id] ? q.name : '???') + '</b><span class="tx">' + C.POWERUPS[q.need[0]].name + ' + ' + C.POWERUPS[q.need[1]].name + (S.syn[q.id] ? ': ' + q.desc : '') + '</span></div>').join('') + '</div>';
     cats.forEach(c => {
       const list = Object.keys(C.POWERUPS).map(k => C.POWERUPS[k]).filter(p => p.cat === c[0]);
       h += '<h3 class="sec"><span>' + c[1] + ' (' + list.length + ')</span><small>' + c[2] + '</small></h3><div class="grid cgrid">' +
@@ -300,7 +304,8 @@
       $('btnNext').style.display = res.hasNext ? '' : 'none';
       $('btnMenu2').classList.toggle('ghost', !!res.hasNext);
     }
-    let h = '<div class="rHead"><span class="tx">' + st.code + ' ' + st.name + (win && res.firstClear ? ' <span class="tag">Neu geschafft</span>' : '') + '</span>';
+    let h = '<div class="rHead"><span class="tx">' + st.code + ' ' + st.name + (win && res.firstClear ? ' <span class="tag">Neu geschafft</span>' : '') + (res.record ? ' <span class="tag g">Rekord: ' + res.score + '</span>' : '') + '</span>';
+    if (win) h += '<span class="rank k' + res.rank + '" aria-label="Wertung ' + res.rank + '">' + res.rank + '</span>';
     if (win) h += '<div class="rStars" aria-label="' + res.stars + ' von 3 Goldeicheln">' + [0, 1, 2].map(k => img(res.gold[k] ? 'gold' : 'gold_e', res.gold[k] ? 'rv' : 'e')).join('') + '</div>';
     h += '</div><div class="rCols"><div class="rCol"><ul class="rLines">';
     res.rewards.forEach(r => { h += '<li class="rv"><span>' + r.label + '</span><b data-n="' + r.acorns + '">+' + r.acorns + '</b></li>'; });
