@@ -117,3 +117,6 @@ body,#title {touch-action:auto}
 #app .chip.gear{cursor:pointer;color:inherit;min-width:44px;justify-content:center;padding:4px 8px}#app .gear img{width:22px;height:22px}
 #app .pcd,#app .pcd .inf{min-width:0}#app .pcd .skl *{overflow-wrap:anywhere;hyphens:auto;min-width:0}
 #app .tag{font-family:'VT323',monospace;align-self:flex-start;max-width:100%}
+
+/* phones held sideways: four cards with long texts must fit */
+@media (orientation:landscape) and (max-height:480px){#app #lvlup{gap:6px}#app .pcard{padding:4px 2px 2px;gap:3px}#app .pcard img{width:38px;height:38px}#app .pcard .pt{gap:2px}#app .pcard b{font-size:1.1em;line-height:1.3}#app .pcard .ds{font-size:15px;line-height:1.12}#app .pcard i{line-height:1.15}}

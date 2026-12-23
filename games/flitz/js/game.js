@@ -17,7 +17,7 @@
   const SAVE_KEY = 'flitz_save3';
   // settings (accessibility and comfort); every value is checked against this table when a save is loaded
   const SETDEF = { mus: 80, sfx: 90, shake: true, calm: false, lowpart: false, noflash: false, cb: false, dmg: false, q: 0, sens: 100, left: false, bsize: 100, bup: 0 };
-  function freshSave() { return { v: 3, acorns: 0, upgrades: {}, pilots: C.PILOTS.map((q, i) => !i), pilot: 0, plane: 0, hats: [0], hat: 0, paints: [0], paint: {}, stages: {}, fx: true, stats: { kills: 0, runs: 0, deaths: 0 }, missions: {}, tail: { s: -1, n: 0 }, set: Object.assign({}, SETDEF), lady: [], syn: {}, trophy: {} }; }
+  function freshSave() { return { v: 3, acorns: 0, upgrades: {}, pilots: C.PILOTS.map((q, i) => !i), pilot: 0, plane: 0, weapon: '', hats: [0], hat: 0, paints: [0], paint: {}, stages: {}, fx: true, stats: { kills: 0, runs: 0, deaths: 0 }, missions: {}, tail: { s: -1, n: 0 }, set: Object.assign({}, SETDEF), lady: [], syn: {}, trophy: {}, endless: { legs: 0, score: 0, dist: 0 } }; }
   const save = freshSave();           // never reassigned: window.FLITZ.save stays the same object
   // outfits: bought, or free as a trophy once their boss is beaten
   function wearOpen(kind, id) { const q = (kind === 'hat' ? C.HATS : C.PAINTS).find(h => h.id === id); return !!q && (!id || save[kind + 's'].indexOf(id) >= 0 || !!(q.boss && save.trophy[q.boss])); }
@@ -44,6 +44,8 @@
     [['hats', C.HATS], ['paints', C.PAINTS]].forEach(q => { save[q[0]] = [0]; if (Array.isArray(s[q[0]])) s[q[0]].forEach(v => { if (q[1].some(h => h.id === v) && save[q[0]].indexOf(v) < 0) save[q[0]].push(v); }); });
     if (wearOpen('hat', s.hat)) save.hat = s.hat; const Pa = obj(s.paint); C.PLANES.forEach(pl => { const v = Pa[pl.id]; if (v && wearOpen('paint', v)) save.paint[pl.id] = v; });
     save.plane = int(s.plane, 0, C.PLANES.length - 1); if (!planeOpen(save.plane)) save.plane = 0;
+    const En = obj(s.endless); save.endless = { legs: int(En.legs, 0, 99999), score: int(En.score, 0, 99999999), dist: int(En.dist, 0, 9999999) };
+    if (typeof s.weapon === 'string' && gunOpen(s.weapon)) save.weapon = s.weapon;      // '' = the plane's own weapon
     return true;
   }
   try { adopt(JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')); } catch (e) {}
@@ -179,11 +181,16 @@
   function tailWind(i) { return save.tail && save.tail.s === i ? Math.min(3, Math.floor(save.tail.n / 2)) : 0; }
   function planeOpen(k) { return !!C.PLANES[k] && totalStars() >= C.PLANES[k].stars; }
 
+  // power-ups and main weapons open up stage by stage (C.OPENAT); a plane always brings its own weapon
+  function pickOpen(id) { const k = C.OPENAT[id]; return k < 0 || !!(save.stages[k] && save.stages[k].done); }
+  function planeGun(k) { return C.PLANES[k].init.weapon || 'nut'; }
+  function gunOpen(id) { return !!PU[id] && PU[id].cat === 'w' && (pickOpen(id) || planeGun(save.plane) === id); }
+
   function clearWorld() {
     for (let i = world.children.length - 1; i >= 0; i--) {
       const m = world.children[i]; world.remove(m);
       if (m.geometry !== unit) m.geometry.dispose();
-      if (m.material !== atlasMat && m.material !== flashMat && m.material !== laneMat) { m.material.map.dispose(); m.material.dispose(); }
+      if (m.material !== atlasMat && m.material !== flashMat && m.material !== laneMat && !m.material.keepMap) { m.material.map.dispose(); m.material.dispose(); }
     }
     Spr.pool.forEach(s => s.geo.dispose()); Spr.pool.length = 0;
   }
@@ -224,10 +231,10 @@
   // Everything new lives in modules (world.js, flight.js, objects.js, bosses.js): window.FLITZ_MODS holds factories that get the
   // engine facade G and return hooks: stage(L) upd(dt) fly(dt,dx,dy) draw(dt,time,c0) kill(e,src) hurt(src) dodged(src) graze(shot) over(win)
   const MODS = [], run = (h, a, b, c) => { for (let i = 0; i < MODS.length; i++) if (MODS[i][h]) MODS[i][h](a, b, c); };
-  const G = { env: { wx: 0, wy: 0, wet: 0, gust: 0 }, windAt: () => 0 };
+  const G = { env: { wx: 0, wy: 0, wet: 0, gust: 0 }, windAt: () => 0, GUNS: {}, HITK: {} };
   function initMods() {
-    Object.assign(G, { THREE: THREE, scene: scene, world: world, unit: unit, mat: mat, tex: tex, A: A, C: C, Spr: Spr, SND: SND, VH: VH, Z: Z, S: S, GROUND_Y: GROUND_Y, SCROLL: SCROLL, YM: YM, KB: KB, inp: inp, clamp: clamp, hit: hit, rng: rng, atlasMat: atlasMat, flashMat: flashMat, laneMat: laneMat, BOSSM: BOSSM, PU: PU, EN: EN,
-      part: part, burst: burst, boomFx: boomFx, feel: feel, flashFx: flashFx, toast: toast, pop: pop, style: style, comboUp: comboUp, shot: shot, eshot: eshot, aimAt: aimAt, fan: fan, ring: ring, hitEnemy: hitEnemy, flyKill: flyKill, flyHurt: flyHurt, flyItem: flyItem, anyDrop: anyDrop, dropAcorns: dropAcorns, gainAcorns: gainAcorns, dropXp: dropXp, addXp: addXp, addMeter: addMeter, stat: stat, spawnFly: spawnFly, clearShots: clearShots, eatShots: eatShots, hpScale: hpScale, topY: topY, lv: lv, pcx: pcx, pcy: pcy, low: fxLow, hideOld: hideOld, emit: emit, save: save, persist: persist, icon: icon, tier: () => shotTier({}), rand: () => rand(),
+    Object.assign(G, { warm: m => { const q = new THREE.Mesh(unit, m); scene.add(q); renderer.compile(scene, cam); scene.remove(q); }, THREE: THREE, scene: scene, world: world, unit: unit, mat: mat, tex: tex, A: A, C: C, Spr: Spr, SND: SND, VH: VH, Z: Z, S: S, GROUND_Y: GROUND_Y, SCROLL: SCROLL, YM: YM, KB: KB, inp: inp, clamp: clamp, hit: hit, rng: rng, atlasMat: atlasMat, flashMat: flashMat, laneMat: laneMat, BOSSM: BOSSM, PU: PU, EN: EN,
+      part: part, burst: burst, boomFx: boomFx, feel: feel, flashFx: flashFx, toast: toast, pop: pop, style: style, comboUp: comboUp, shot: shot, eshot: eshot, aimAt: aimAt, fan: fan, ring: ring, hitEnemy: hitEnemy, flyKill: flyKill, flyHurt: flyHurt, flyItem: flyItem, anyDrop: anyDrop, dropAcorns: dropAcorns, gainAcorns: gainAcorns, dropXp: dropXp, addXp: addXp, addMeter: addMeter, stat: stat, spawnFly: spawnFly, clearShots: clearShots, eatShots: eatShots, chain: chain, SHOTK: SHOTK, SKROT: SKROT, hpScale: hpScale, topY: topY, lv: lv, pcx: pcx, pcy: pcy, low: fxLow, hideOld: hideOld, emit: emit, save: save, persist: persist, icon: icon, tier: () => shotTier({}), rand: () => rand(),
       lightning: x => L.haz.push({ x: x - 5, y: 0, w: 10, h: GROUND_Y, life: 0.32, wait: 0.95, spr: Spr.get('bolt', 35), warn: Spr.get('warn', 36) }) });
     Object.defineProperties(G, { L: { get: () => L }, P: { get: () => P }, VW: { get: () => VW }, state: { get: () => state }, clock: { get: () => clock }, set: { get: () => save.set } });
     (window.FLITZ_MODS || []).forEach(f => MODS.push(f(G)));
@@ -235,12 +242,11 @@
 
   // ---------------------------------------------------------------- stage scripts (deterministic, seeded)
   const ELITES = [['hogc', 'guard'], ['snail', 'hogc'], ['ufo', 'hogc'], ['bat', 'frog'], ['armor', 'storm'], ['wisp', 'owlet'], ['fish', 'dfly'], ['snowm', 'pengu'], ['sheep', 'spark'], ['fstar', 'crane'], ['pigl', 'hen'], ['parc', 'mower']];
-  // first weapon capsule of each stage: dependable forward weapons only (short-range ones like the confetti cannon are a trap as a forced first pick)
-  const FIRST_CAP = ['spread', 'double', 'wave', 'laser',   'ice', 'wave', 'double', 'spread',   'lightning', 'bubble', 'laser', 'ice',   'cherry', 'beam', 'spread', 'double',   'star', 'saw', 'beam', 'ice',
-    'laser', 'spread', 'wave', 'double',   'bubble', 'lightning', 'spread', 'beam',   'ember', 'laser', 'double', 'wave',   'beam', 'ice', 'saw', 'spread',   'pfly', 'laser', 'star', 'beam',   'cherry', 'spread', 'laser', 'double',   'bubble', 'wave', 'beam', 'star'];
+  // the first capsule of a stage shows what the stage before has just unlocked
+  function firstCap(si) { for (let i = si - 1; i >= 0; i--) { const l = (C.UNLOCKS[i] || []).filter(id => PU[id].cat !== 'w' && PU[id].drop > 0); if (l.length) return l[0]; } return 'wup'; }
   const NATIVE = { fish: 1, pengu: 1, snowm: 1, mower: 1 };           // never leave their own world: no fish without water, no snowman without snow
-  function buildWaves(si) {
-    const st = STG[si], wd = st.world, k = st.idx, r = rng(4242 + si * 131), w = [], D = Math.min(1, si / 19);
+  function buildWaves(si, leg) {                           // leg: definition of an endless leg (legDef), undefined in the normal stages
+    const st = leg || STG[si], wd = st.world, k = st.idx, r = rng(leg ? leg.seed : 4242 + si * 131), w = [], D = Math.min(1, si / 19);
     const add = (t, type, y, o) => { const q = o || {}; q.t = t; q.type = type; q.y = y; w.push(q); };
     // M(): anchor heights of the original 176-unit layout mapped into the taller band; offsets inside a formation stay in units (sprite scale)
     const M = YM;
@@ -268,11 +274,11 @@
       armor(t) { for (let i = 0; i < n(1, 3); i++) add(t + i * 1.2, 'armor', top + 10 + ((i * 43 + Math.floor(r() * 30)) % (bot - top - 26))); for (let i = 0; i < n(2, 5); i++) add(t + 1 + i * 0.14, 'mosq', ry()); return 4.6; }
     };
     if (window.FOESEG) Object.assign(SEG, window.FOESEG({ add: add, n: n, M: M, top: top, bot: bot, ry: ry, I: () => I }));
-    if (wd === 0) {                                        // the bee people of the garden: guards with wax shields, dive-bombing hornets
+    if (wd === 0 || leg) {                                 // the bee people of the garden: guards with wax shields, dive-bombing hornets
       SEG.guards = t => { const c = n(1, 3), y = 44 + Math.floor(r() * 30); for (let i = 0; i < c; i++) add(t + i * 0.8, 'guard', M(y + i * 26)); for (let i = 0; i < n(2, 4); i++) add(t + 0.9 + i * 0.4, 'wasp', M(y + 10)); return 4; };
       SEG.hornets = t => { for (let i = 0; i < n(1, 3); i++) add(t + i * 1.2, 'hornet', ry()); for (let i = 0; i < n(1, 4); i++) add(t + 1.4 + i * 0.35, 'moth', M(70), { ph: i * 0.4 }); return 4; };
     }
-    const pool = ['wasps', 'vee', 'planes']; if (wd === 0 && k >= 1) pool.push('guards'); if (wd === 0 && k >= 2) pool.push('hornets', 'hornets');
+    let pool = ['wasps', 'vee', 'planes']; if (wd === 0 && k >= 1) pool.push('guards'); if (wd === 0 && k >= 2) pool.push('hornets', 'hornets');
     if (si >= 1) pool.push('turrets'); if (si >= 2) pool.push('hog'); if (si >= 3) pool.push('spiders'); if (st.ceil) pool.push('spiders');
     for (let v = 0; v <= wd; v++) {
       const it = C.WORLDS[v].intro; if (wd >= 5 && v < wd && (v + si) % 3) continue;      // later worlds only borrow a few old friends, a different set in every stage
@@ -281,11 +287,17 @@
       if (wd >= 5 && v === wd) pool.push(it[0], it[1], it[0], it[1]);
       if (v === wd) { pool.push(it[0]); if (k >= 1) pool.push(it[1], it[1]); }       // the world's own newcomers show up most
     }
-    // capsule sequence for the carrier balloons: first a weapon, then a seeded weighted mix
-    const dropIds = Object.keys(PU).filter(id => PU[id].drop > 0), drops = [FIRST_CAP[si]];
+    if (leg) {                                             // endless: the world's own two, five travellers, four old friends from anywhere - a new mix every time
+      const some = (l, c) => { l = l.slice(); const o = []; while (o.length < c && l.length) o.push(l.splice(Math.floor(r() * l.length), 1)[0]); return o; }, old = []; C.WORLDS.forEach((W, v) => { if (v !== wd) W.intro.forEach(q => { if (!NATIVE[q]) old.push(q); }); });
+      pool = C.WORLDS[wd].intro.concat(some(window.TRAVELLERS, 5), some(old.concat('turrets', 'hog', 'spiders', 'guards', 'hornets'), 4), some(['wasps', 'vee', 'planes'], 1));
+    }
+    const guests = leg || si < 8 ? [] : [[0.4, window.TRAVELLERS[(si * 7 + 2) % 30]], [0.72, si >= 20 ? window.TRAVELLERS[(si * 11 + 9) % 30] : null]].filter(q => q[1]);      // normal stages from world 3 on: one or two groups of travellers
+    // capsule sequence for the carrier balloons: first the newest find, then a seeded weighted mix
+    const dropIds = Object.keys(PU).filter(id => PU[id].drop > 0 && pickOpen(id)), drops = [firstCap(si)];
     for (let i = 0; i < 12; i++) { let tot = 0; dropIds.forEach(id => { tot += PU[id].drop * (PU[id].cat === 'i' ? 2 : 1); }); let x = r() * tot, got = dropIds[0]; for (const id of dropIds) { x -= PU[id].drop * (PU[id].cat === 'i' ? 2 : 1); if (x <= 0) { got = id; break; } } if (drops.indexOf(got) < 0) drops.push(got); }
     let t = 2, gi = 0, ci = 0, nextCar = 6, heart = 0, last = '';
-    if (si === 0) {                                        // 1-1: the first 15 seconds are a gentle warm-up
+    if (leg) gi = 3;
+    if (si === 0 && !leg) {                                // 1-1: the first 15 seconds are a gentle warm-up
       acorns(2, M(84), 6); [0, 0.7, 1.4].forEach(o => add(4.6 + o, 'wasp', M(62)));
       add(7.6, 'balloon', M(74), { drop: drops[ci++] }); acorns(8.8, M(100), 5);
       [0, 0.7, 1.4].forEach(o => add(10.6 + o, 'wasp', M(104))); for (let i = 0; i < 4; i++) add(13.2 + i * 0.25, 'moth', M(70), { ph: i * 0.4 });
@@ -303,7 +315,7 @@
     const goldAt = [0.2, 0.5, 0.78].map(f => f * st.len);
     while (t < st.len) {
       const prog = t / st.len; I = clamp(st.dens * (0.5 + 0.5 * Math.min(1, prog * 3.3)) + prog * 0.3, 0, 1.2);      // every stage opens at half intensity: time to get the build going
-      let s; do { s = pick(pool); } while (s === last); last = s;
+      let s; do { s = pick(pool); } while (s === last); if (guests.length && prog >= guests[0][0]) s = guests.shift()[1]; last = s;
       const dur = SEG[s](t);
       if (gi < 3 && t >= goldAt[gi]) add(t + 1, 'hogc', M(46 + Math.floor(r() * 54)), { drop: 'gold', gi: gi++ });
       if (t >= nextCar) { add(t + 0.6, 'balloon', M(44 + Math.floor(r() * 56)), { drop: drops[ci++ % drops.length] }); acorns(t + 1.6, M(60 + Math.floor(r() * 50)), 5); nextCar = t + 8.5; }
@@ -313,6 +325,7 @@
     }
     add(st.len * (0.3 + 0.4 * rng(77 + si)()), 'gbug', M(60));      // once per stage: a golden beetle that runs away
     while (gi < 3) add(t - 2 + gi, 'hogc', M(50 + gi * 20), { drop: 'gold', gi: gi++ });
+    if (leg && leg.n % 3 === 1) { const el = ELITES[Math.floor(r() * 12)].filter(q => !NATIVE[q])[0]; if (el) add(t - 3, el, M(70), { elite: true }); }
     if (st.boss) { add(t + 0.5, 'heart', M(80)); add(t + 3, 'boss', M(76)); }
     else {                                                 // elite rush finale
       const el = ELITES[wd], small = ['wasp', 'pplane', 'moth'].concat(wd >= 1 ? ['mosq'] : []);
@@ -326,12 +339,19 @@
   }
 
   // ---------------------------------------------------------------- stage + player setup
-  function loadStage(i) {
+  // One leg of the endless flight: worlds in order, weather and enemies drawn anew, a boss at the end. Everything gets stronger from leg to leg.
+  const ENDL = { hp: 55, hpk: 1.45, bhp: 520, bhk: 900, len: 44 };
+  function legDef(run) {
+    const n = run.n, wd = n % 12, loop = Math.floor(n / 12), r = rng(run.seed + n * 977), idx = Math.floor(r() * 3), i = wd * 4 + idx, q = STG[Math.min(47, 10 + n * 3)], late = m => Math.pow(1.1, Math.max(0, m - 9)), H = m => ENDL.hp * Math.pow(m + 1, ENDL.hpk) * late(m), W = C.WORLDS[wd];
+    return Object.assign({}, q, { id: i, world: wd, idx: idx, code: 'Etappe ' + (n + 1), name: W.name, theme: STG[i].theme, ceil: STG[i].ceil, boss: W.boss, len: ENDL.len, hp0: n ? H(n - 1) * 0.8 : 1, hp1: H(n), bhp: (ENDL.bhp + ENDL.bhk * n) * late(n) / BOSS[W.boss].hp,
+      dens: Math.min(1.15, 0.6 + n * 0.05), fireMul: q.fireMul * Math.max(0.7, 1 - n * 0.015), bul: Math.min(2.3, q.bul + Math.max(0, n - 7) * 0.03), capE: Math.min(9, 7 + Math.floor(n / 6)), seed: run.seed + n * 131, n: n });
+  }
+  function loadStage(i, trip) {
     clearWorld();
-    const def = STG[i], th = THEMES[def.theme];
-    const waves = buildWaves(i);
+    const leg = trip ? legDef(trip) : null; if (leg) i = leg.id; const def = leg || STG[i], th = THEMES[def.theme];
+    const waves = buildWaves(i, leg);
     const finale = waves.find(w => w.type === 'msg' || w.type === 'boss');
-    L = { i: i, def: def, th: th, w: 32, h: VH / T, grid: [], busy: {}, chunks: [], items: [], enemies: [], nuts: [], shots: [], parts: [], clouds: [], haz: [],
+    L = { run: trip || null, i: i, def: def, th: th, w: 32, h: VH / T, grid: [], busy: {}, chunks: [], items: [], enemies: [], nuts: [], shots: [], parts: [], clouds: [], haz: [],
       acorns: 0, gold: [false, false, false], time: 0, deaths: 0, kills: 0, combo: 0, comboT: 0, maxCombo: 0, scroll: 0, ft: 0, wi: 0, waves: waves, boss: null, endT: 0, final: 0,
       flightGoal: finale ? finale.t : def.len, flightLabel: '',
       slow: 0, x2: 0, freeze: 0, fury: 0, rush: 0, trauma: 0, stop: 0, dropCd: 3, shad: [], exh: 0, snd: 0,
@@ -349,16 +369,17 @@
   function makePlayer() {
     const pk = planeOpen(save.plane) ? save.plane : 0, pi = save.pilots[save.pilot] ? save.pilot : 0, pl = C.PLANES[pk].init, pp = C.PILOTS[pi].perk;
     const bm = upg('bombs');
-    const wind = tailWind(L.i), maxhp = Math.max(2, 3 + (pl.hp || 0) + (pp.hp || 0) + upg('hull').hp + wind), tiny = !!(pp.small || pl.tiny), fly = C.PLANES[pk].fly || {};
-    if (A.usePlane(pk, pi, save.hat, save.paint[pk])) { atlasMat.map.needsUpdate = true; paintFlash(); flashMat.map.needsUpdate = true; }
+    const wind = L.run ? 0 : tailWind(L.i), maxhp = Math.max(2, 3 + (pl.hp || 0) + (pp.hp || 0) + upg('hull').hp + wind), tiny = !!(pp.small || pl.tiny), fly = C.PLANES[pk].fly || {};
+    if (A.usePlane(pk, pi, save.hat, save.paint[pk])) { atlasMat.map.needsUpdate = true; paintFlash(); flashMat.map.needsUpdate = true; renderer.initTexture(atlasMat.map); renderer.initTexture(flashMat.map); }      // upload now, not at the first hit in the middle of the flight
     const cap = 1 + bm.cap + (pp.charge || 0) + (pl.charge || 0);
     P = { x: 40 * Z, y: YM(78), w: tiny ? 10 : 14, h: tiny ? 5 : 7, fly: fly, mvx: 0, mvy: 0, hp: maxhp, maxhp: maxhp, inv: 1.5, dead: 0, cool: 0.5, mcool: 0, dcool: 0, pop: 0, tilt: 0, ly: YM(78),
-      hist: new Float32Array(128), hi: 0, weapon: pl.weapon || 'nut', wl: pl.wl || 1, pw: {}, shield: !!(pl.shield || pp.shield),
+      hist: new Float32Array(128), hi: 0, weapon: gunOpen(save.weapon) ? save.weapon : planeGun(pk), wl: 1, pw: {}, mods: [], tMir: 0, shield: !!(pl.shield || pp.shield),
       charges: Math.min(cap, 1 + (pp.charge || 0) + (pl.charge || 0)), cap: cap, meter: 0, meterNeed: METER_NEED * (1 + 0.04 * L.i) / (1 + bm.charge + (pp.meter || 0)),
       tInv: 0, tMini: 0, tWing: 0, tClone: 0, orbA: 0, pk: pk, pi: pi, small: tiny,
       dmgMul: 1 + upg('power').dmg + (pp.dmg || 0), rateMul: (1 - (pp.rate || 0)) / (1 + upg('rate').rate), spd: 1 + (pp.speed || 0) + (fly.sp || 0), xpMul: 1 + upg('xp').xp + (pp.xp || 0),
       critBase: pp.crit || 0, magBase: 20 * (1 + upg('magnet').mag), invBonus: upg('revive').inv, dropLuck: upg('luck').drop + (pp.loot || 0), calm: 1 - (pp.calm || 0), evK: 1 - (pp.evade || 0),
       vampK: 0, umT: 1, umO: false, trT: 0, clT: 1, jackN: 0, pigN: 0, muz: 0, tBig: 0, shT: 0, auraT: 0, beamT: 0, hitless: true, wind: wind };
+    if (pl.wl && P.weapon === planeGun(pk)) P.wl = pl.wl;      // some planes start with a stronger version of their own weapon
     Object.keys(pl).forEach(k => { if (k !== 'shield' && PU[k] && PU[k].cat === 'p') P.pw[k] = pl[k]; });      // talents a plane starts with
     if (pp.opt) P.pw.opt = (P.pw.opt || 0) + pp.opt; if (pp.kit) Object.keys(pp.kit).forEach(k => { P.pw[k] = Math.min(PU[k].max, (P.pw[k] || 0) + pp.kit[k]); });
     P.fr = 'pl_' + pk + '_' + pi + '_';
@@ -376,7 +397,7 @@
   // ---------------------------------------------------------------- items, XP, combo, skill meter
   const ITEM_DIM = { acorn: [11, 13], gold: [14, 16], heart: [14, 13], xp: [9, 11], honey: [16, 17], bag: [17, 17], clover: [15, 17], cookie: [16, 16] };
   const GOODIE = { honey: 'Honig: Spezial lädt auf!', bag: 'Eichelsack!', clover: 'Kleeblatt: +1 Neumischen!', cookie: 'Riesenkeks: viel Erfahrung!' };      // snacks that enemies drop
-  const HALO = { w: 'halo_w', p: 'halo_p', i: 'halo_i' };
+  const HALO = { w: 'halo_w', m: 'halo_m', p: 'halo_p', i: 'halo_i' };
   function flyItem(type, x, y, o) {
     const cap = !ITEM_DIM[type], d = cap ? [18, 18] : ITEM_DIM[type], shiny = cap || type === 'gold' || type === 'heart' || !!GOODIE[type], xv = o && o.v || 1;
     const it = { type: type, gi: 0, x: x, y: y, w: d[0], h: d[1], vx: shiny ? -SCROLL * 0.62 : -SCROLL, vy: 0, ph: x, pop: 0.18, home: false, age: 0, v: 1, cap: cap, spr: Spr.get(cap ? 'pk_' + type : type === 'xp' ? (xv >= 12 ? 'it_xp3' : xv >= 3 ? 'it_xp2' : 'it_xp1') : 'it_' + type, 29),
@@ -403,7 +424,7 @@
   }
   function addMeter(v) {
     if (P.charges >= P.cap) return;
-    P.meter += v;
+    P.meter += v * (1 + 0.2 * lv('akku'));
     if (P.meter >= P.meterNeed) { P.meter = P.charges + 1 >= P.cap ? 0 : P.meter - P.meterNeed; P.charges++; SND.sfx('skillready'); $('bb').classList.add('rdy'); $('bb').classList.remove('ping'); void $('bb').offsetWidth; $('bb').classList.add('ping'); }
     L.hudD = true;
   }
@@ -464,7 +485,7 @@
   }
   // Keeps the screen readable: when enough enemies are in view, the next ordinary one stays away. Its experience goes into a pot
   // that the following kills pay out, so the build grows as fast as before.
-  const SHOOTER = { turret: 1, spider: 1, hogc: 1, snail: 1, bat: 1, ufo: 1, guard: 1, storm: 1, armor: 1, hornet: 1, frog: 1, wisp: 1, owlet: 1, dfly: 1, fish: 1, snowm: 1, spark: 1, crane: 1, fstar: 1, hen: 1, pigl: 1, parc: 1, mower: 1 };
+  const SHOOTER = { turret: 1, spider: 1, hogc: 1, snail: 1, bat: 1, ufo: 1, guard: 1, storm: 1, armor: 1, hornet: 1, frog: 1, wisp: 1, owlet: 1, dfly: 1, fish: 1, snowm: 1, spark: 1, crane: 1, fstar: 1, hen: 1, pigl: 1, parc: 1, mower: 1, bookw: 1, clock: 1, kettle: 1, crab: 1, puffer: 1, squid: 1, mole: 1, cactus: 1, drumr: 1, broomc: 1, lantr: 1, jackb: 1, rival: 1 };
   function feed(w) {
     const d = EN[w.type]; if (d && !w.drop && !w.elite && w.type !== 'gbug') { let all = 0, sh = 0; for (const e of L.enemies) if (!e.gone) { all++; if (SHOOTER[e.type]) sh++; } if (all >= L.def.capE || (SHOOTER[w.type] && sh >= Math.ceil(L.def.capE * 0.45))) { L.bank = (L.bank || 0) + d.xp; return null; } }
     return spawnFly(w);
@@ -523,11 +544,12 @@
       L.noPollen = false; clearShots();
     }
   }
-  function anyDrop() { const ids = Object.keys(PU).filter(id => PU[id].drop > 0); let t = 0; ids.forEach(id => { t += PU[id].drop; }); let x = rand() * t; for (const id of ids) { x -= PU[id].drop; if (x <= 0) return id; } return 'rain'; }
+  function anyDrop() { const ids = Object.keys(PU).filter(id => PU[id].drop > 0 && pickOpen(id)); let t = 0; ids.forEach(id => { t += PU[id].drop; }); let x = rand() * t; for (const id of ids) { x -= PU[id].drop; if (x <= 0) return id; } return 'rain'; }
   // dmg: raw damage; src: the shot that caused it (optional); crit: allow lucky hits
   function hitEnemy(e, dmg, src, crit) {
     if (e.gone) return;
     if (crit) { const c = P.critBase + lv('crit') * 0.1; if (c > 0 && rand() < c) { dmg *= 3; if (L.syn.crystal && e.slowT > 0) for (let k = 0; k < 3; k++) { const a = rand() * 6.283; shot({ f: 'icicle', x: e.x + e.w / 2 - 6, y: e.y + e.h / 2, w: 12, h: 4, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, dmg: 1, life: 0.4, minor: true, kind: 'ice', raw: false }); } const q = part('critfx', e.x + e.w / 2 - 5, e.y - 6, 0, -30, 0.35, 0); q.shrink = 1; if (L.snd <= 0) { SND.sfx('crit'); L.snd = 0.05; } feel(0.08, 0); } }
+    if (!e.seen1) { e.seen1 = true; if (lv('eagle')) { dmg *= 1 + 1.5 * lv('eagle'); part('critfx', e.x + e.w / 2 - 5, e.y - 6, 0, -30, 0.35, 0).shrink = 1; } }
     if (e.type === 'boss' && e.life > BOSS_TIRE) dmg *= 1 + (e.life - BOSS_TIRE) * 0.05;      // a tired boss takes more and more damage: no endless fights
     if (e.lock > 0) { e.flash = 0.04; return; }           // a boss between two phases cannot be hurt
     if (e.floor && e.hp - dmg < e.floor) dmg = Math.max(0, e.hp - e.floor);
@@ -549,7 +571,8 @@
     if (p.evT > 0) { run('dodged', src); return; }
     stat('hits'); L.noHurt = 0; L.hitBy[src || '?'] = (L.hitBy[src || '?'] || 0) + 1;      // what hurt the player (balancing / tests only)
     if (p.shield) { p.shield = false; p.shT = (lv('reshield') >= 2 ? 13 : 20) * (L.syn.fortress ? 0.55 : 1); p.inv = 1.2 + p.invBonus; burst('puff', pcx(), p.y, 8, 90, 0.4); SND.sfx('shield'); feel(0.2, 0.03); return; }
-    p.hp--; p.hitless = false; p.inv = 1.6 + p.invBonus; burst('shard', pcx(), pcy(), 6, 80, 0.4, 300); boomFx(pcx(), pcy(), 1); feel(0.55, 0.09, true); p.pop = 0.18; L.combo = 0; L.hudD = true;
+    p.hp = Math.max(0, p.hp - 1 - (L.run ? Math.floor(L.run.n / 12) : 0)); p.hitless = false;      // endless flight: every round around the world hits one heart harder
+    p.inv = 1.6 + p.invBonus; burst('shard', pcx(), pcy(), 6, 80, 0.4, 300); boomFx(pcx(), pcy(), 1); feel(0.55, 0.09, true); p.pop = 0.18; L.combo = 0; L.hudD = true;
     if (p.hp <= 1 && L.repairs > 0) { L.repairs--; p.hp++; toast('Notreparatur!', 1.6); SND.sfx('heart'); burst('spark', pcx(), pcy(), 8, 70, 0.5); }
     if (p.hp <= 0) {
       if (L.revives > 0) { L.revives--; p.hp = Math.min(p.maxhp, upg('revive').hearts); p.inv = 3 + p.invBonus; blast(6); toast('Schutzengel!', 1.8); SND.sfx('heart'); }
@@ -562,7 +585,12 @@
   function pickup(id) {
     const p = P, d = PU[id]; if (!d || !p) return false;
     let note = '';
-    if (d.cat === 'w') { if (p.weapon === id || p.weapon !== 'nut' || p.wl > 1) p.wl = Math.min(d.max, p.wl + 1); p.weapon = id; note = ' – Stufe ' + p.wl; }
+    if (d.cat === 'w') { p.weapon = id; note = ''; }           // never happens in a flight: only for tests
+    else if (d.cat === 'm') {                                // conversion: the same main weapon in a new shape
+      if (lv(id) >= d.max) { gainAcorns(5); note = ' (max) +' + 5 * L.aval + ' Eicheln'; }
+      else { p.pw[id] = lv(id) + 1; p.mods = p.mods.filter(q => q !== id).concat(id); note = lv(id) > 1 ? ' – Stufe ' + lv(id) : ''; pop(G.gunName() + '!', VW / 2, 62, 'gun'); burst('tr_star', pcx() + 12, pcy(), 14, 140, 0.6); boomFx(pcx() + 14, pcy(), 0.8); p.cool = Math.max(p.cool, 0.25); }
+    }
+    else if (G.USE[id]) note = G.USE[id]() || '';
     else if (d.cat === 'p') {
       if (id === 'shield') { if (p.shield) gainAcorns(5); p.shield = true; p.pw.shield = 1; }
       else if (lv(id) >= d.max) { gainAcorns(5); note = ' (max) +' + 5 * L.aval + ' Eicheln'; }
@@ -586,21 +614,21 @@
     else if (id === 'giant') { p.tBig = 8; p.tMini = 0; feel(0.4, 0.05, true); }
     else if (id === 'wand') { const n = L.shots.length; for (const s of L.shots) { if (L.items.length < 70) flyItem('acorn', s.x - 3, s.y - 4, { home: true, vx: 20, vy: -70 * Z }); part('tr_star', s.x, s.y, 0, -20, 0.4, 0); s.spr.kill(); } L.shots.length = 0; if (n < 5) dropAcorns(pcx() + 30, pcy(), 6); flashFx('quick'); }
     else if (id === 'party') for (let k = 0; k < 3; k++) spawnFly({ type: 'balloon', y: YM(46 + k * 32), drop: anyDrop() });
-    else if (id === 'chest') { const got = []; for (let k = 0; k < 2; k++) { const c = Object.keys(PU).filter(q => PU[q].cat === 'p' && q !== 'shield' && lv(q) < PU[q].max), q = c[Math.floor(rand() * c.length)]; if (q) { p.pw[q] = lv(q) + 1; got.push(PU[q].name); } } note = ': ' + (got.join(' + ') || 'Eicheln'); if (!got.length) gainAcorns(20); burst('spark', pcx(), pcy(), 14, 110, 0.7); }
-    p.pop = 0.18; feel(0.15, 0); if (d.r >= 3 || d.cat === 'i') L.glee = 0.9; checkSyn();
+    else if (id === 'chest') { const got = []; for (let k = 0; k < 2; k++) { const c = Object.keys(PU).filter(q => PU[q].cat === 'p' && q !== 'shield' && lv(q) < PU[q].max && pickOpen(q)), q = c[Math.floor(rand() * c.length)]; if (q) { p.pw[q] = lv(q) + 1; got.push(PU[q].name); } } note = ': ' + (got.join(' + ') || 'Eicheln'); if (!got.length) gainAcorns(20); burst('spark', pcx(), pcy(), 14, 110, 0.7); }
+    p.pop = 0.18; feel(0.15, 0); if (d.r >= 3 || d.cat === 'i' || d.cat === 'm') L.glee = 0.9; checkSyn();
     toast(d.name + note, 1.4); SND.sfx('powerup'); L.hudD = true;
     return true;
   }
 
   // ---------------------------------------------------------------- synergies: two power-ups that become more together (data: C.SYNERGIES)
-  const has = (id, extra) => id === extra || P.weapon === id && (extra === undefined || PU[extra].cat !== 'w') || lv(id) > 0;
+  const has = (ids, extra) => ids.split('|').some(id => id === extra || P.weapon === id || lv(id) > 0);      // 'a|b': either one will do
   function checkSyn() {
     for (const q of C.SYNERGIES) {
       const on = has(q.need[0]) && has(q.need[1]); if (on && !L.syn[q.id]) { pop(q.name + '!', VW / 2, 92, 'myth'); toast('Synergie: ' + q.name, 2.4); SND.sfx('synergy'); burst('tr_star', pcx(), pcy(), 14, 130, 0.7); if (!save.syn[q.id]) { save.syn[q.id] = true; stat('syn'); } }
       L.syn[q.id] = on;
     }
   }
-  const synOf = id => C.SYNERGIES.find(q => !L.syn[q.id] && q.need.indexOf(id) >= 0 && has(q.need[0], id) && has(q.need[1], id));
+  const synOf = id => C.SYNERGIES.find(q => !L.syn[q.id] && q.need.some(l => l.split('|').indexOf(id) >= 0) && has(q.need[0], id) && has(q.need[1], id));
 
   // ---------------------------------------------------------------- player weapons
   // Every weapon level, "Mehr Wumms" and "Riesen-Schüsse" makes the shots visibly bigger: ten native sizes per shot, the strong ones glow.
@@ -611,29 +639,33 @@
     if (L.nuts.length >= (o.minor ? 105 : 150)) return null;      // helper shots (friends, drone, rear gun) give way first
     const p = P, big = lv('big'), f = o.f || 'nut', tiered = TIERED[f] && !o.raw, tr = tiered ? shotTier(o) : 1, bs = tiered ? 1 + 0.07 * (tr - 1) + 0.12 * big : 1 + 0.3 * big, w = (o.w || 6) * bs, h = (o.h || 6) * bs;
     const n = { x: o.x, y: o.y - (h - (o.h || 6)) / 2, w: w, h: h, vx: (o.vx || 0) * Z, vy: (o.vy || 0) * Z, dmg: (o.dmg || 1), t: 0, kind: o.kind || '', pierce: !!o.pierce, pl: 0, bn: 0, hits: null, rehit: (o.rehit || 0) / Z, rt: 0,
-      life: o.life || 0, ph: o.ph || 0, by: o.by || 0, back: false, gone: false, sweep: !!o.sweep, ice: !!o.ice, raw: !!o.raw, bp: o.bp || 0, spr: Spr.get(tiered ? f + '_' + tr : f, 25), line: null, tr: 0, trt: 0, pop: false, split: 0 };
+      o: o, minor: !!o.minor, life: o.life || 0, ph: o.ph || 0, by: o.by || 0, back: false, gone: false, sweep: !!o.sweep, ice: !!o.ice, raw: !!o.raw, bp: o.bp || 0, spr: Spr.get(tiered ? f + '_' + tr : f, 25), line: null, tr: 0, trt: 0, pop: false, split: 0 };
     if (!n.raw) {
       n.dmg *= p.dmgMul * (1 + 0.25 * lv('power')) * (1 + 0.15 * big) * (p.wl > 3 ? 1 + 0.3 * (p.wl - 3) : 1);
       n.pl = lv('pierce'); if (n.kind === '' || n.kind === 'ice' || n.kind === 'zap') n.bn = lv('ricochet');
     }
     n.spr.sc = (o.sc || 1) * (tiered ? 1 : bs); if (!n.raw && !o.minor) n.tr = lv('crit') ? 1 : lv('pierce') ? 2 : lv('ricochet') ? 3 : lv('power') > 1 ? 4 : 0; if (n.pierce || n.pl > 0) n.hits = [];
+    if (VOLLEY && !o.minor && !o.raw) VOLLEY.push(n);
     L.nuts.push(n); return n;
   }
+  let VOLLEY = null;                                       // shots of the volley being fired right now, for the conversions
+  function volley(x, y, own) { const v = VOLLEY = [], cd = fireFrom(x, y, true); VOLLEY = null; G.remodel(v, x, y, cd, own); return cd; }
   const PAT3 = [[0], [-4, 4], [-6, 0, 6]], wlv = () => Math.min(3, P.wl);
   // returns the weapon's base cooldown; main = false: helper shot (glow-worm, wing friends)
   function fireFrom(x, y, main) {
     const p = P, wl = Math.min(3, p.wl), k = wl - 1, gp = 1 + 0.12 * (shotTier({}) - 1);      // rows spread out as the shots grow
     if (!main) { shot({ x: x, y: y, vx: 265, minor: true }); return 0; }
+    if (G.GUNS[p.weapon]) return G.GUNS[p.weapon](x, y, wl, gp);      // js/arsenal.js
     switch (p.weapon) {
-      case 'spread': (wl === 1 ? [-0.22, 0, 0.22] : wl === 2 ? [-0.4, -0.2, 0, 0.2, 0.4] : [-0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6]).forEach(a => shot({ x: x, y: y, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260 })); return 0.3;
+      case 'spread': (wl === 1 ? [-0.16, 0, 0.16] : wl === 2 ? [-0.28, -0.14, 0, 0.14, 0.28] : [-0.42, -0.28, -0.14, 0, 0.14, 0.28, 0.42]).forEach(a => shot({ x: x, y: y, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260 })); return 0.3;
       case 'laser': if (L.syn.prism) [-0.32, 0.32].forEach(a => shot({ f: 'laser', x: x, y: y + 1, w: 14, h: 3, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, pierce: true, dmg: 0.7 })); (wl === 1 ? [0] : wl === 2 ? [-4, 4] : [-7, 0, 7]).forEach(o => shot({ f: 'laser', x: x, y: y + 1 + o * gp, w: 14, h: 3, vx: 420, pierce: true })); return 0.26;
       case 'wave': (wl === 1 ? [0] : wl === 2 ? [0, Math.PI] : [0, Math.PI, -1]).forEach(ph => shot({ f: 'wave', x: x, y: y - 1, w: 8, h: 8, vx: 205, dmg: 2, kind: ph === -1 ? 'heavy' : 'wave', ph: ph, by: y - 1 })); return 0.34;
-      case 'boom': (wl === 1 ? [0] : wl === 2 ? [-0.3, 0.3] : [-0.45, 0, 0.45]).forEach(a => shot({ f: 'boomr', x: x, y: y - 1, w: 8, h: 7, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, kind: 'boom', pierce: true, dmg: 1.2, rehit: L.syn.poison ? 0.22 : 0 })); return 0.5;
+      case 'boom': (wl === 1 ? [0] : wl === 2 ? [-0.3, 0.3] : [-0.45, 0, 0.45]).forEach(a => shot({ f: 'boomr', x: x, y: y - 1, w: 8, h: 7, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, kind: 'boom', pierce: true, dmg: 1.6, rehit: L.syn.poison ? 0.22 : 0 })); return 0.5;
       case 'fire': for (let q = 0; q < wl; q++) { const a = (rand() - 0.5) * 0.5; shot({ f: 'flame', x: x - 2, y: y, w: 7, h: 6, vx: Math.cos(a) * 200, vy: Math.sin(a) * 200, kind: 'flame', life: 0.46, pierce: true }); } return 0.085;
       case 'double': shot({ x: x, y: y, vx: 275 }); shot({ x: x - 8, y: y - 4, vx: 195, vy: -195 }); if (wl > 1) shot({ x: x - 8, y: y + 4, vx: 195, vy: 195 }); if (wl > 2) { shot({ x: x, y: y - 5 * gp, vx: 275 }); shot({ x: x, y: y + 5 * gp, vx: 275 }); } return 0.2;
       case 'bubble': (wl === 1 ? [0] : wl === 2 ? [-9, 9] : [-14, 0, 14]).forEach(o => shot({ f: 'bub', x: x, y: y - 2 + o * gp, w: 10, h: 10, vx: 130, dmg: 3, kind: 'heavy' })); return 0.42;
       case 'star': { const n = wl === 1 ? 3 : wl === 2 ? 5 : 8; for (let q = 0; q < n; q++) { const a = n === 8 ? q * Math.PI / 4 : (q - (n - 1) / 2) * (n === 3 ? 1.2 : 0.7); shot({ f: 'star', x: x - 6, y: y - 2, w: 9, h: 9, vx: Math.cos(a) * 220, vy: Math.sin(a) * 220, dmg: 1.5 }); } if (wl > 2) shot({ f: 'star', x: x - 2, y: y - 2, w: 9, h: 9, vx: 250, dmg: 1.5 }); return 0.3; }
-      case 'cherry': shot({ x: x, y: y - 3, vx: 275 }); shot({ x: x, y: y + 3, vx: 275 }); for (let q = 0; q < wl; q++) shot({ f: 'cherryb', x: x - 6, y: y - 2, w: 7, h: 7, vx: 120 + q * 60, vy: -100, kind: 'cherry', dmg: 3 }); return 0.36;
+      case 'cherry': shot({ x: x, y: y - 3, vx: 275, dmg: 0.8 + 0.4 * wl }); shot({ x: x, y: y + 3, vx: 275, dmg: 0.8 + 0.4 * wl }); for (let q = 0; q < wl; q++) shot({ f: 'cherryb', x: x - 6, y: y - 2, w: 7, h: 7, vx: 120 + q * 60, vy: -100, kind: 'cherry', dmg: 3 }); return 0.36;
       case 'ice': PAT3[k].forEach(o => shot({ f: 'icicle', x: x, y: y + 1 + o * gp, w: 12, h: 4, vx: 300, kind: 'ice', ice: true, dmg: 1.1 })); return 0.24;
       case 'lightning': shot({ f: 'zap', x: x, y: y + 1, w: 14, h: 4, vx: 430, kind: 'zap', dmg: 1.6 * (1 + 0.6 * k) }); if (L.snd <= 0) { SND.sfx('zap'); L.snd = 0.12; } return 0.32;
       case 'saw': PAT3[k].forEach(o => shot({ f: 'sawb', x: x - 2, y: y - 4 + o * 2.4 * gp, w: 13, h: 13, vx: 95, kind: 'saw', pierce: true, rehit: 0.24, dmg: 1.3 })); return 0.72;
@@ -642,7 +674,7 @@
       case 'vortex': (wl < 3 ? [0] : [-20, 20]).forEach(o => shot({ f: 'vortex', x: x, y: y - 6 + o, w: 16, h: 16, vx: 72, kind: 'vortex', pierce: true, rehit: 0.2, dmg: 0.9 + 0.35 * k, life: L.boss ? 2.8 : 1.7, back: false })); return 1.25;
       case 'melon': (wl === 1 ? [0] : wl === 2 ? [-45, 45] : [-70, 0, 70]).forEach(o => { const n = shot({ f: 'melon', x: x, y: y - 4, w: 13, h: 12, vx: 175, vy: o, kind: 'melon', dmg: 3.2, life: L.boss ? 1.4 : 0.75 }); if (n) n.split = 5 + wl; }); return 0.72;
       case 'horn': shot({ f: 'horn', x: x - 2, y: y - 8, w: 9, h: 22, vx: 210, kind: 'horn', pierce: true, dmg: 1.7 + 0.8 * k, life: L.boss ? 1.7 : 0.62, sweep: true }); return 0.5;
-      case 'honey': (wl === 1 ? [0] : wl === 2 ? [-28, 28] : [-52, 0, 52]).forEach(o => shot({ f: 'honeyb', x: x, y: y - 2, w: 10, h: 9, vx: 205, vy: o, kind: 'honey', dmg: 1.9 })); return 0.36;
+      case 'honey': (wl === 1 ? [0] : wl === 2 ? [-28, 28] : [-34, 0, 34]).forEach(o => shot({ f: 'honeyb', x: x, y: y - 2, w: 10, h: 9, vx: 205, vy: o, kind: 'honey', dmg: 2.4 })); return 0.36;
       case 'pfly': (wl === 1 ? [-60, 60] : wl === 2 ? [-90, 0, 90] : [-120, -45, 45, 120]).forEach(o => { const n = shot({ f: 'pflyb', x: x, y: y - 2, w: 11, h: 7, vx: 210, vy: o, kind: 'pfly', dmg: 1.25, sweep: !!L.syn.tornado }); if (n && L.syn.tornado) n.pl++, n.hits = n.hits || []; }); return 0.42;
       case 'ember': PAT3[k].forEach(o => shot({ f: 'emberb', x: x, y: y - 1 + o * 1.5 * gp, w: 11, h: 9, vx: 235, kind: 'ember', dmg: 1.3 })); return 0.4;
       case 'beam': return 0.1;                             // handled as a continuous beam in updBeam()
@@ -657,6 +689,7 @@
   }
   const BP = { x: 0, y: 0 };
   function cloneY() { return topY() + (GROUND_Y - 11) - P.y; }
+  const BHIT = { x: 0, y: 0, w: 4, h: 4, vx: 1, vy: 0, dmg: 0, kind: 'beam', pierce: true };      // stand-in shot: lets conversions work on beam hits
   // continuous rainbow beam: one per emitter (plane and, while active, its mirror clone)
   function updBeam(dt) {
     const p = P, on = p.weapon === 'beam' && !p.dead && L.endT <= 0, wl = Math.min(3, p.wl), hh = Math.min(12, 2 + p.wl + (lv('power') + 2 * lv('big')) * 0.7), pl = lv('pierce');
@@ -671,7 +704,7 @@
       if (stops.length > left + 1) { stops.sort((a, c) => a.x - c.x); end = stops[left].x + 4; stops.length = left + 1; }
       if (tick) {
         const dmg = (0.45 + 0.25 * wl) * p.dmgMul * (1 + 0.25 * lv('power')) * (p.wl > 3 ? 1 + 0.3 * (p.wl - 3) : 1);
-        for (const e of stops) hitEnemy(e, e.type === 'armor' && !e.open && !pl ? dmg * 0.3 : dmg, null, true);
+        for (const e of stops) { if (p.mods.length) { BHIT.dmg = dmg; BHIT.x = e.x - 2; BHIT.y = cy - 2; G.modHit(BHIT, e); } hitEnemy(e, e.type === 'armor' && !e.open && !pl ? dmg * 0.3 : dmg, null, true); }
       }
       bm.len = Math.max(4, end - x0); bm.x = x0; bm.y = cy; bm.hh = hh;
     }
@@ -1009,11 +1042,11 @@
       const firing = L.endT <= 0 && !dashing, rm = p.rateMul * (1 - 0.13 * lv('rate')) * (L.fury > 0 ? 0.5 : 1) * (p.wl > 3 ? Math.pow(0.94, p.wl - 3) : 1);
       if (p.cool <= 0 && firing) {
         const mx = p.x + p.w + 4, my = pcy() - 2.5;
-        p.cool = fireFrom(mx, my, true) * rm;
+        p.cool = volley(mx, my, true) * rm;
         p.muz = 0.05;
         if (lv('jackpot') && ++p.jackN >= 12 - 2 * lv('jackpot')) { p.jackN = 0; shot({ jack: true, x: mx, y: my - 4, w: 13, h: 13, vx: 300, dmg: 5 + 2 * lv('jackpot'), pierce: true, kind: 'jack' }); feel(0.06, 0); }
         if (lv('rear')) { shot({ x: p.x - 10, y: my, vx: -240, minor: true }); if (lv('rear') > 1) { shot({ x: p.x - 8, y: my - 3, vx: -200, vy: -90, minor: true }); shot({ x: p.x - 8, y: my + 3, vx: -200, vy: 90, minor: true }); } }
-        if (p.tClone > 0 && p.weapon !== 'beam') fireFrom(mx, cloneY() + p.h / 2 - 2.5, true);
+        if (p.tClone > 0 && p.weapon !== 'beam') volley(mx, cloneY() + p.h / 2 - 2.5, false);
         const nb = lv('opt') + (p.tWing > 0 ? 2 : 0);
         for (let k = 0; k < nb; k++) { buddyPos(k, BP); fireFrom(BP.x + 10, BP.y, false); }
         if (p.weapon !== 'fire' && p.weapon !== 'beam' && L.snd <= 0) { SND.sfx('shoot'); L.snd = 0.09; }
@@ -1047,6 +1080,7 @@
       if (L.skill) updSkill(dt);
     }
     // ---- player shots
+    const HITK = G.HITK;
     const N = L.nuts, N0 = N.length; let nj = 0;
     for (let i = 0; i < N0; i++) {
       const n = N[i]; n.t += dt;
@@ -1072,6 +1106,7 @@
         if (n.t > 0.7) { if (!n.back) { n.back = true; n.hits.length = 0; } const tx = pcx() - n.x, ty = pcy() - n.y, l = Math.hypot(tx, ty) || 1; n.vx = tx / l * 310 * Z; n.vy = ty / l * 310 * Z; if (l < 12) n.gone = true; }
         n.x += n.vx * dt; n.y += n.vy * dt;
       } else { if (n.kind === 'cherry') n.vy += 420 * Z * dt; n.x += n.vx * dt; n.y += n.vy * dt; }
+      if (n.md) G.modFly(n, dt);
       if (n.grow) { const g = 1 + n.t * n.grow, cx = n.x + n.w / 2, cy = n.y + n.h / 2; n.w0 = n.w0 || n.w; n.h0 = n.h0 || n.h; n.w = n.w0 * g; n.h = n.h0 * g; n.x = cx - n.w / 2; n.y = cy - n.h / 2; n.spr.sc = g; }
       if (n.rehit) { n.rt -= dt; if (n.rt <= 0) { n.rt = n.rehit; n.hits.length = 0; } }
       if (n.bn > 0) {
@@ -1081,7 +1116,7 @@
       let gone = n.free ? n.gone || n.t > n.life || n.x > VW + 700 || n.x < -700 : n.gone || n.x > VW + (n.kind === 'sstar' ? 200 : 12) || n.x < -18 || n.y < -30 || n.y > VH + 8 || (n.life && n.t > n.life) || n.t > 5;
       const boom = n.kind === 'cherry' && n.y + n.h > GROUND_Y;
       if (!gone) for (let q = 0; q < E.length; q++) {
-        const e = E[q]; if (e.gone || e.x > VW - 2 || !hitE(n, e)) continue;
+        const e = E[q]; if (e.gone || n.on || e.x > VW - 2 || !hitE(n, e)) continue;
         const piercing = n.pierce || n.pl > 0;
         if (n.hits && n.hits.indexOf(e) >= 0) continue;
         if (e.type === 'armor' && !e.open && !piercing && n.vx > 0 && n.x + n.w / 2 < e.x + e.w * 0.6 && n.kind !== 'cherry') {      // frontal shield
@@ -1093,9 +1128,11 @@
         if (n.kind === 'honey') { e.slowT = 3; e.hon = 3; part('glop', n.x, n.y + 4, -20, 20, 0.4, 100); if (L.syn.burnhoney) { e.burn = 2.5; e.bd = n.dmg * 0.9; } }
         if (n.kind === 'ember') { e.burn = 2.6; e.bd = Math.max(e.bd || 0, n.dmg * (0.75 + 0.2 * wlv())); } if (n.kind === 'boom' && L.syn.poison) { e.burn = 1.6; e.bd = Math.max(e.bd || 0, n.dmg * 0.8); }
         if (e.guard > 0 && !n.pierce && !n.raw && n.vx > 0 && n.x + n.w / 2 < e.x + e.w * 0.6 && n.kind !== 'cherry') { e.guard -= n.dmg; e.pop = 0.12; gone = n.kind !== 'yoyo'; part('waxp', n.x + 2, n.y, -40, -30, 0.25, 200); if (L.snd <= 0) { SND.sfx('wax'); L.snd = 0.07; } if (e.guard <= 0) { burst('waxp', e.x, e.y + e.h / 2, 7, 110, 0.6, 260); SND.sfx('waxbreak'); feel(0.15, 0.03); } break; }
+        const hk = HITK[n.kind] && HITK[n.kind](n, e); if (hk === 'stick') break; if (n.md) G.modHit(n, e); if (e.gone) { if (n.pierce) continue; gone = true; break; }
         if (n.pierce) { n.hits.push(e); hitEnemy(e, n.bp && e.type === 'boss' ? e.max * n.bp / 100 : n.dmg, n, !n.raw); continue; }
         if (L.snd <= 0) { SND.sfx('hit'); L.snd = 0.04; }
         hitEnemy(e, n.bp && e.type === 'boss' ? e.max * n.bp / 100 : n.dmg, n, !n.raw);
+        if (n.keep) { n.keep = false; n.hits.length = 0; n.hits.push(e); break; }
         if (n.pl > 0) { n.pl--; n.hits.push(e); continue; }
         gone = true; part('shard', n.x + 3, n.y + 2, 30, -30, 0.25, 200); break;
       }
@@ -1228,6 +1265,7 @@
       n.spr.mid(c0 + n.x + n.w / 2, n.y + n.h / 2);
       const k = n.kind;
       if (SKROT[k] && k !== 'bignut') n.spr.mesh.rotation.z = -n.t * SKROT[k];
+      if (n.form === 'mspin' || n.form === 'mback') n.spr.mesh.rotation.z = -n.t * 15; else if (n.rot && !SKROT[k] || k === 'fish' || k === 'rain') n.spr.mesh.rotation.z = -Math.atan2(n.vy, n.vx);
       if (k === 'seek' || k === 'pfly' || k === 'honey') n.spr.mesh.rotation.z = -Math.atan2(n.vy, n.vx);
       if (k === 'tide') n.spr.set('fx_tide' + Math.floor(n.t * 7) % 2);
       if (k === 'horn') { n.spr.sy = n.h / (n.h0 || n.h); n.spr.sx = 1 + Math.min(0.8, n.t) * 0.6; n.spr.mid(c0 + n.x + n.w / 2, n.y + n.h / 2); }
@@ -1286,7 +1324,7 @@ const sw = SCENE.W / S, sh = SCENE.H / S;
       else h = '<img src="' + icon('heart') + '" alt=""><b>' + p.hp + '/' + p.maxhp + '</b>';
       $('hearts').innerHTML = h; $('hearts').setAttribute('aria-label', p.hp + ' von ' + p.maxhp + ' Herzen');
       let g = ''; const len = L.flightGoal || L.def.len; [0.2, 0.5, 0.78].forEach((f, i) => { g += '<img class="' + (L.gold[i] ? 'got' : '') + '" style="left:' + Math.min(96, (f * L.def.len + 1.8) / len * 100).toFixed(1) + '%" src="' + icon(L.gold[i] ? 'gold' : 'gold_e') + '" alt="">'; });
-      $('golds').innerHTML = g; let pips = ''; for (let i = 0; i < 5; i++) pips += '<i class="' + (i < p.wl ? 'on' : '') + '"></i>';
+      $('golds').innerHTML = L.run ? '' : g; let pips = ''; for (let i = 0; i < 5; i++) pips += '<i class="' + (i < p.wl ? 'on' : '') + '"></i>';
       $('wpn').innerHTML = '<img src="' + icon('cap_' + p.weapon) + '" alt="' + PU[p.weapon].name + '"><span class="pips">' + pips + '</span>';
       const sk = C.PLANES[p.pk].skill; $('acornIcon').src = icon('acorn'); $('bbIcon').src = icon(sk.icon); $('bb').classList.toggle('rdy', p.charges > 0);
       let ch = ''; for (let i = 0; i < p.cap; i++) ch += '<i class="' + (i < p.charges ? 'on' : '') + '"></i>'; $('bbCh').innerHTML = ch;
@@ -1303,7 +1341,7 @@ const sw = SCENE.W / S, sh = SCENE.H / S;
     const fr = flightReadout(state === 'done'); $('trkFill').style.width = $('trkPlane').style.left = fr.progress + '%'; const lab = fr.phase === 'boss' ? 'Bosskampf' : 'Strecke ' + fr.progress + ' Prozent'; if (lab !== L.flightLabel) { L.flightLabel = lab; $('track').setAttribute('aria-label', lab); $('track').classList.toggle('boss', fr.phase === 'boss'); }
     $('bb').style.setProperty('--k', (p.charges >= p.cap ? 1 : Math.min(1, p.meter / p.meterNeed)).toFixed(2)); $('eb').style.setProperty('--k', (1 - Math.max(0, p.evCd) / 1.9).toFixed(2)); $('eb').classList.toggle('rdy', p.evCd <= 0);
     if (L.comboT > 0) $('combo').style.setProperty('--k', (L.comboT / 2.5).toFixed(2));
-    const B = [['inv', p.tInv, 7], ['slow', L.slow, 6], ['x2', L.x2, 12], ['mini', p.tMini, 12], ['wing', p.tWing, 12], ['freeze', L.freeze, 4], ['fury', L.fury, 8], ['clone', p.tClone, 10], ['goldrush', L.rush, 10], ['giant', p.tBig, 8]].filter(q => q[1] > 0), k = B.map(q => q[0]).join() + (p.shield ? '+' : '');
+    const B = [['inv', p.tInv, 7], ['slow', L.slow, 6], ['x2', L.x2, 12], ['mini', p.tMini, 12], ['wing', p.tWing, 12], ['freeze', L.freeze, 4], ['fury', L.fury, 8], ['clone', p.tClone, 10], ['goldrush', L.rush, 10], ['giant', p.tBig, 8], ['mirror', p.tMir, 10]].filter(q => q[1] > 0), k = B.map(q => q[0]).join() + (p.shield ? '+' : '');
     if (k !== buffKey) { buffKey = k; $('buffs').innerHTML = (p.shield ? '<span class="bf" style="--k:1"><img src="' + icon('cap_shield') + '" alt="Schutzblase"></span>' : '') + B.map(q => '<span class="bf" data-b="' + q[0] + '"><img src="' + icon('cap_' + q[0]) + '" alt="' + PU[q[0]].name + '"></span>').join(''); }
     if (B.length) B.forEach(q => { const e = $('buffs').querySelector('[data-b=' + q[0] + ']'); if (e) e.style.setProperty('--k', (q[1] / q[2]).toFixed(2)); });
   }
@@ -1332,7 +1370,9 @@ const sw = SCENE.W / S, sh = SCENE.H / S;
   const RAR = C.RARITY;
   function cardWeight(id) {
     const d = PU[id], p = P, w = d.weight * RAR[d.r].k * (lv('luck') && d.r >= 2 ? 1.25 : 1) * (synOf(id) ? 1.5 : 1); if (!w) return 0;
-    if (d.cat === 'w') { if (id === p.weapon) return p.wl >= d.max ? 0 : 26; return p.wl >= d.max ? 0.5 : 1.2; }
+    if (d.cat === 'w' || !pickOpen(id)) return 0;            // the main weapon is chosen before the flight
+    if (id === 'wup') return p.wl >= 5 ? 0 : 26;
+    if (d.cat === 'm') return lv(id) >= d.max ? 0 : lv(id) > 0 ? w * 1.3 : w;
     if (d.cat === 'p') { if (id === 'shield') return p.shield ? 0 : w; if (lv(id) >= d.max) return 0; return lv(id) > 0 ? w * 1.4 : w; }
     if (id === 'bomb') return p.charges >= p.cap ? 0 : w;
     if (id === 'maxhp') return p.maxhp >= 9 ? 0 : w;
@@ -1344,15 +1384,15 @@ const sw = SCENE.W / S, sh = SCENE.H / S;
     for (const id in PU) { const w = cardWeight(id); if (w > 0) { ids.push(id); ws.push(w); } }
     // In the first lesson always offer the simple choice alongside new discoveries.
     if (L.i === 0 && L.picks.length === 0 && !save.stages[0]?.done) {
-      const k = ids.indexOf(P.weapon);
+      const k = ids.indexOf('wup');
       if (k >= 0) { out.push(ids.splice(k, 1)[0]); ws.splice(k, 1); }
     }
-    let otherW = false;
+    // one card is always about the main weapon: a conversion or its next level
+    const forGun = ids.filter(id => PU[id].cat === 'm' || id === 'wup'); if (!out.length && forGun.length) { let tot = 0; forGun.forEach(id => { tot += ws[ids.indexOf(id)]; }); let x = rand() * tot, got = forGun[0]; for (const id of forGun) { x -= ws[ids.indexOf(id)]; if (x <= 0) { got = id; break; } } const k = ids.indexOf(got); out.push(got); ids.splice(k, 1); ws.splice(k, 1); }
     while (out.length < n && ids.length) {
       let tot = 0; for (let i = 0; i < ws.length; i++) tot += ws[i];
       let x = rand() * tot, k = 0; for (; k < ws.length - 1; k++) { x -= ws[k]; if (x <= 0) break; }
       const id = ids[k]; ids.splice(k, 1); ws.splice(k, 1);
-      if (PU[id].cat === 'w' && id !== P.weapon) { if (otherW) continue; otherW = true; }
       out.push(id);
     }
     if (!out.length) out.push('rain');
@@ -1361,23 +1401,25 @@ const sw = SCENE.W / S, sh = SCENE.H / S;
   }
   function cardLevel(id) {
     const d = PU[id], p = P;
-    if (d.cat === 'w') { const nl = (p.weapon === id || p.weapon !== 'nut' || p.wl > 1) ? Math.min(d.max, p.wl + 1) : p.wl; return id === p.weapon ? 'Stufe ' + p.wl + ' → ' + nl : 'Waffenwechsel · Stufe ' + nl; }
+    if (id === 'wup') return 'Stufe ' + p.wl + ' → ' + (p.wl + 1);
+    if (d.cat === 'm') return lv(id) ? 'Stufe ' + lv(id) + ' → ' + (lv(id) + 1) : 'verwandelt deine Waffe';
     if (d.cat === 'p') return d.max <= 1 ? 'Neu' : L.dbl && L.dbl[id] ? 'Glückskarte: +2 Stufen' : lv(id) ? 'Stufe ' + lv(id) + ' → ' + (lv(id) + 1) : 'Neu · Stufe 1';
     return 'Sofort';
   }
-  const CATNAME = { w: 'Waffe', p: 'Talent', i: 'Bonus' };
+  const CATNAME = { w: 'Waffe', m: 'Umbau', p: 'Talent', i: 'Bonus' };
   function renderCards() {
     const box = $('pcards'); box.innerHTML = '';
     $('lvTitle').textContent = 'Stufe ' + (L.lvl - L.pending + 1) + ' erreicht!';
     L.offer.forEach((id, k) => {
       const d = PU[id], b = document.createElement('button');
       const sy = synOf(id), rr = sy ? 5 : L.dbl[id] ? Math.max(3, d.r) : d.r; b.className = 'pcard c' + d.cat + ' r' + rr; b.type = 'button';
-      b.innerHTML = '<img src="' + icon('cap_' + id) + '" alt=""><span class="pt"><b>' + d.name + '</b><span class="ds">' + (sy ? 'Synergie «' + sy.name + '»: ' + sy.desc : d.desc) + '</span><i><u>' + RAR[rr].name + '</u> ' + CATNAME[d.cat] + ' · ' + cardLevel(id) + '</i></span><kbd>' + (k + 1) + '</kbd>';
+      b.innerHTML = '<img src="' + icon('cap_' + (id === 'wup' ? P.weapon : id)) + '" alt=""><span class="pt"><b>' + (id === 'wup' ? PU[P.weapon].name + ' verbessern' : d.name) + '</b><span class="ds">' + (sy ? '«' + sy.name + '»: ' + sy.desc : d.desc) + '</span><i><u>' + RAR[rr].name + '</u> ' + CATNAME[id === 'wup' ? 'w' : d.cat] + ' · ' + cardLevel(id) + '</i></span><kbd>' + (k + 1) + '</kbd>';
       b.addEventListener('click', () => choose(k));
       box.appendChild(b);
     });
     const rb = $('btnReroll'); rb.textContent = 'Neu mischen (' + L.rerolls + ')'; rb.disabled = L.rerolls <= 0; rb.style.display = L.rerolls > 0 || up('luck') > 0 ? '' : 'none';
   }
+  G.drawTest = l => { L.offer = l; renderCards(); };      // tests only: show chosen cards
   function openCards() {
     if (state !== 'play') return;
     state = 'cards';
@@ -1418,10 +1460,12 @@ const sw = SCENE.W / S, sh = SCENE.H / S;
     }
     return false;
   }
+  function gun() { return gunOpen(save.weapon) ? save.weapon : planeGun(save.plane); }
   function select(kind, idx) {
+    if (kind === 'weapon') { if (typeof idx !== 'string' || !gunOpen(idx)) { SND.sfx('deny'); return false; } save.weapon = idx; SND.sfx('ui'); persist(); if (state === 'menu') menuScene(); return true; }
     idx = idx | 0;
     if (kind === 'pilot') { if (!save.pilots[idx]) { SND.sfx('deny'); return false; } save.pilot = idx; }
-    else if (kind === 'plane') { if (!planeOpen(idx)) { SND.sfx('deny'); return false; } save.plane = idx; }
+    else if (kind === 'plane') { if (!planeOpen(idx)) { SND.sfx('deny'); return false; } save.plane = idx; const own = C.PLANES[idx].init.weapon; if (own) save.weapon = own; else if (!gunOpen(save.weapon)) save.weapon = 'nut'; }      // a plane brings its own weapon along; it can be changed afterwards
     else if (kind === 'hat') { if (!wearOpen('hat', idx)) { SND.sfx('deny'); return false; } save.hat = idx; }
     else if (kind === 'paint') { if (!wearOpen('paint', idx)) { SND.sfx('deny'); return false; } if (idx) save.paint[save.plane] = idx; else delete save.paint[save.plane]; }
     else return false;
@@ -1442,8 +1486,40 @@ const sw = SCENE.W / S, sh = SCENE.H / S;
   // rating S / A / B / C from style, hits taken and golden acorns
   function rankOf(score, hits, stars) { const v = Math.min(4, score / 450) + stars - hits * 0.6 + (hits ? 0 : 1); return v >= 6 ? 'S' : v >= 4 ? 'A' : v >= 2 ? 'B' : 'C'; }
   // mode: 'win' | 'fail' | 'quit'. Banks acorns, merges stats, records stars, reports rewards and unlocks.
+  // the endless flight: legs, metres and points of the whole run
+  function endRun(mode) {
+    const run = L.run, e = save.endless, dist = run.dist + Math.round(L.ft * 12), rewards = [{ id: 'collected', label: 'Gesammelt', acorns: L.acorns }], old = { legs: e.legs, dist: e.dist, score: e.score };
+    if (run.n) rewards.push({ id: 'legs', label: run.n + (run.n === 1 ? ' Etappe' : ' Etappen') + ' geschafft', acorns: run.n * 60 });
+    let total = 0; rewards.forEach(r => { total += r.acorns; }); const doneBefore = {}; C.MISSIONS.forEach(m => { doneBefore[m.id] = missionValue(m) >= m.goal; });
+    save.acorns += total; const st = save.stats; for (const k in L.st) st[k] = (st[k] || 0) + L.st[k];
+    st.acornsTotal = (st.acornsTotal || 0) + total; st.maxCombo = Math.max(st.maxCombo || 0, L.maxCombo); st.maxLevel = Math.max(st.maxLevel || 0, L.lvl); st.legs = Math.max(st.legs || 0, run.n); if (mode === 'fail') st.deaths = (st.deaths || 0) + 1;
+    e.legs = Math.max(e.legs, run.n); e.dist = Math.max(e.dist, dist); e.score = Math.max(e.score, L.score);
+    const newMissions = C.MISSIONS.filter(m => !doneBefore[m.id] && !save.missions[m.id] && missionValue(m) >= m.goal).map(m => ({ id: m.id, name: m.name, reward: m.reward })); persist();
+    const res = { run: { legs: run.n, dist: dist, best: old, record: dist > old.dist && old.dist > 0 }, stage: L.i, win: false, quit: mode === 'quit', acorns: total, stars: 0, bestStars: 0, gold: [], time: Math.round(L.time), kills: L.kills, newUnlocks: [], rewards: rewards, missions: newMissions, next: nextGoals(), level: L.lvl, maxCombo: L.maxCombo, score: L.score, record: L.score > old.score && old.score > 0, rank: '', cards: L.picks.slice(), hitless: false, balance: save.acorns, hasNext: false, wind: 0, phase: 'run', skillUses: L.st.skills || 0, hits: L.st.hits || 0 };
+    L.result = res; emit('stageEnd', res); return res;
+  }
+  function endlessOpen() { return !!(save.stages[STG.length - 1] && save.stages[STG.length - 1].done); }
+  function startEndless(force) {
+    if (!force && !endlessOpen()) { SND.sfx('deny'); return false; }
+    if (state === 'play' || state === 'pause' || state === 'cards') endStage('quit');
+    SND.init(); SND.pause(false); resetInput(); loadStage(0, { n: 0, dist: 0, seed: Math.floor(rand() * 1e6) }); state = 'play'; hudKey = ''; show(null); passKey = buffKey = '-'; liveT = 0; save.stats.runs = (save.stats.runs || 0) + 1;
+    $('toast').classList.remove('on'); $('curtain').className = ''; nameCard(); SND.music(L.def.theme); last = 0; hud(); return true;
+  }
+  // next leg: behind a curtain of clouds the world is exchanged, plane and build stay exactly as they are
+  const KEEP_P = ['hp', 'maxhp', 'weapon', 'wl', 'pw', 'mods', 'shield', 'charges', 'cap', 'meter', 'x', 'y', 'tInv', 'tMini', 'tWing', 'tClone', 'tBig', 'tMir', 'jackN', 'pigN', 'vampK', 'heat', 'hitless', 'bank'];
+  const KEEP_L = ['acorns', 'time', 'deaths', 'kills', 'combo', 'comboT', 'maxCombo', 'xp', 'lvl', 'need', 'pending', 'picks', 'rerolls', 'revives', 'repairs', 'st', 'hitBy', 'score', 'mult', 'style', 'syn', 'x2', 'fury', 'rush', 'slow'];
+  function nextLeg() {
+    const p0 = P, l0 = L, run = L.run; run.n++; run.dist += Math.round(L.ft * 12); run.hop = 0; if (L.skill) endSkill();
+    loadStage(0, run); KEEP_P.forEach(k => { if (p0[k] !== undefined) P[k] = p0[k]; }); KEEP_L.forEach(k => { if (l0[k] !== undefined) L[k] = l0[k]; });
+    if (run.n < 9 || run.n % 2) P.hp = Math.min(P.maxhp, P.hp + 1); P.inv = 2.2; P.charges = Math.min(P.cap, P.charges + 1); P.ly = P.y; for (let k = 0; k < 128; k += 2) { P.hist[k] = P.x - 12; P.hist[k + 1] = P.y; }
+    hudKey = ''; passKey = buffKey = '-'; L.hudD = true; nameCard(); SND.music(L.def.theme); $('curtain').className = 'out'; last = 0; hud();
+  }
+  function nameCard() {
+    const ln = $('lvlname'), run = L.run; ln.innerHTML = (run ? '<small>Endlos-Flug · ' + L.def.code + '</small>' + L.def.name + (run.n >= 12 ? '<small>Runde ' + (Math.floor(run.n / 12) + 1) + ': Treffer kosten ' + (Math.floor(run.n / 12) + 1) + ' Herzen</small>' : '') : '<small>Welt ' + (L.def.world + 1) + ' · ' + C.WORLDS[L.def.world].name + '</small>' + L.def.code + ' ' + L.def.name) + (P.wind ? '<small>Rückenwind: +' + P.wind + (P.wind === 1 ? ' Herz' : ' Herzen') + '</small>' : ''); ln.classList.remove('go'); void ln.offsetWidth; ln.classList.add('go');      // only shown at the start
+  }
+  function again() { return L.run ? startEndless(true) : startStage(L.i, true); }
   function endStage(mode) {
-    if (!L || L.banked || state === 'menu') return null; L.banked = true;
+    if (!L || L.banked || state === 'menu') return null; L.banked = true; if (L.run) return endRun(mode);
     const win = mode === 'win', def = L.def, prev = save.stages[L.i], stars = L.gold.filter(Boolean).length, first = win && !(prev && prev.done);
     const rewards = [{ id: 'collected', label: 'Gesammelt', acorns: L.acorns }];
     if (win) {
@@ -1471,6 +1547,7 @@ const sw = SCENE.W / S, sh = SCENE.H / S;
     const newUnlocks = [];
     if (first && L.i + 1 < STG.length) newUnlocks.push({ kind: 'stage', id: L.i + 1, name: STG[L.i + 1].code + ' ' + STG[L.i + 1].name });
     if (first && def.boss && L.i + 1 < STG.length) newUnlocks.push({ kind: 'world', id: def.world + 1, name: C.WORLDS[def.world + 1].name });
+    if (first) (C.UNLOCKS[L.i] || []).slice().sort((a, b) => (PU[b].cat === 'w') - (PU[a].cat === 'w')).forEach(id => newUnlocks.push({ kind: PU[id].cat === 'w' ? 'gun' : 'power', id: id, name: PU[id].name }));
     if (win && def.boss && save.trophy[def.boss] === 1) [['hat', C.HATS], ['paint', C.PAINTS]].forEach(w => w[1].forEach(q => { if (q.boss === def.boss) newUnlocks.push({ kind: w[0], id: q.id, name: q.name }); }));      // trophies for the wardrobe
     C.PLANES.forEach(pl => { if (!planesBefore[pl.id] && planeOpen(pl.id)) newUnlocks.push({ kind: 'plane', id: pl.id, name: pl.name }); });
     const newMissions = C.MISSIONS.filter(m => !doneBefore[m.id] && !save.missions[m.id] && missionValue(m) >= m.goal).map(m => ({ id: m.id, name: m.name, reward: m.reward }));
@@ -1482,7 +1559,7 @@ const sw = SCENE.W / S, sh = SCENE.H / S;
     L.result = res; emit('stageEnd', res); return res;
   }
   function finish() {
-    if (state !== 'play') return; SND.amb('wind', 0); SND.amb('rain', 0);
+    if (state !== 'play') return; if (L.run) { L.run.hop = 0.45; $('curtain').className = 'in'; SND.sfx('win'); return; } SND.amb('wind', 0); SND.amb('rain', 0);
     if (L.skill) endSkill();
     state = 'done'; SND.music(null); SND.sfx('win');
     const res = endStage('win');      // js/meta.js fills the result panel on the stageEnd event
@@ -1504,7 +1581,7 @@ const sw = SCENE.W / S, sh = SCENE.H / S;
   function buildInfo() {
     if (!L || !P) return null;
     const items = []; for (const id in P.pw) if (P.pw[id]) items.push({ id: id, lvl: P.pw[id] });
-    return { stage: L.i, level: L.lvl, weapon: { id: P.weapon, lvl: P.wl }, items: items, plane: P.pk, pilot: P.pi, charges: P.charges, cap: P.cap, hp: P.hp, maxhp: P.maxhp, shield: !!P.shield, acorns: L.acorns, kills: L.kills, time: Math.round(L.time) };
+    return { stage: L.i, run: L.run ? { n: L.run.n, name: L.def.name } : null, level: L.lvl, weapon: { id: P.weapon, lvl: P.wl, name: G.gunName() }, items: items, plane: P.pk, pilot: P.pi, charges: P.charges, cap: P.cap, hp: P.hp, maxhp: P.maxhp, shield: !!P.shield, acorns: L.acorns, kills: L.kills, time: Math.round(L.time) };
   }
   function startStage(i, force) {
     i = typeof i === 'string' && i !== '' ? +i : i; if (!Number.isInteger(i) || !STG[i] || (!force && !stageOpen(i))) { SND.sfx('deny'); return false; }
@@ -1512,7 +1589,7 @@ const sw = SCENE.W / S, sh = SCENE.H / S;
     SND.init(); SND.pause(false);
     resetInput(); loadStage(i); state = 'play'; hudKey = ''; show(null); passKey = buffKey = '-'; liveT = 0;
     save.stats.runs = (save.stats.runs || 0) + 1;
-    const ln = $('lvlname'); ln.innerHTML = '<small>Welt ' + (L.def.world + 1) + ' · ' + C.WORLDS[L.def.world].name + '</small>' + L.def.code + ' ' + L.def.name + (P.wind ? '<small>Rückenwind: +' + P.wind + (P.wind === 1 ? ' Herz' : ' Herzen') + '</small>' : ''); ln.classList.remove('go'); void ln.offsetWidth; ln.classList.add('go');      // only shown at the start
+    nameCard();
 $('toast').classList.remove('on');
     SND.music(L.def.theme); last = 0; hud();
     return true;
@@ -1520,7 +1597,7 @@ $('toast').classList.remove('on');
   function menuScene() { loadStage(Math.floor(highestOpen() / 4) * 4); P.inv = 0; }
   let menuT = 0;                                            // the second tap of a double tap on "Menü" must not hit the start button below it
   function toMenu() {
-    menuT = Date.now();
+    menuT = Date.now(); $('curtain').className = '';
     if (state === 'play' || state === 'pause' || state === 'cards') endStage('quit');
     state = 'menu'; SND.amb('wind', 0); SND.amb('rain', 0); SND.inten(1); SND.pause(false); SND.music('menu'); menuScene(); buildMenu(); show('title'); emit('menu', { save: save });
   }
@@ -1543,7 +1620,7 @@ $('toast').classList.remove('on');
     if (state === 'cards') { const d = e.code.indexOf('Digit') === 0 ? +e.code.slice(5) : e.code.indexOf('Numpad') === 0 ? +e.code.slice(6) : 0; if (d >= 1 && d <= 4) choose(d - 1); else if (e.code === 'KeyR') reroll(); return; }
     if (e.code === 'Escape' || e.code === 'KeyP') { if (state === 'play') setPause(true); else if (state === 'pause') setPause(false); return; }
     if (e.code === 'Enter') { if (e.target && e.target.closest && e.target.closest('button')) return;   // a focused button handles Enter itself
-      if (state === 'menu') startStage(highestOpen()); else if (state === 'done' && L.result && L.result.hasNext) startStage(L.i + 1); else if (state === 'fail') startStage(L.i, true); else if (state === 'pause') setPause(false); return; }
+      if (state === 'menu') startStage(highestOpen()); else if (state === 'done' && L.result && L.result.hasNext) startStage(L.i + 1); else if (state === 'fail') again(); else if (state === 'pause') setPause(false); return; }
     if (SKILL_KEYS[e.code] && state === 'play') { SND.init(); useSkill(); }
     if (EVADE_KEYS[e.code] && state === 'play') { SND.init(); e.preventDefault(); evade(); }
   });
@@ -1595,10 +1672,10 @@ $('toast').classList.remove('on');
   click('btnPlay', () => { if (Date.now() - menuT < 450) return; SND.init(); SND.sfx('ui'); startStage(highestOpen()); });
   click('btnPause', () => setPause(true));
   click('btnResume', () => setPause(false));
-  click('btnRestart', () => startStage(L.i, true));
+  click('btnRestart', again);
   click('btnMenu', toMenu); click('btnMenu2', toMenu); click('btnMenu3', toMenu);
   click('btnShop', toMenu);         // js/meta.js then opens the workshop tab
-  click('btnAgain', () => startStage(L.i, true)); click('btnRetry', () => startStage(L.i, true));
+  click('btnAgain', () => again()); click('btnRetry', again);
   click('btnNext', () => startStage(L.i + 1));
   click('btnReroll', reroll);
   function fxLabel() { const t = save.fx === false ? 'Effekte: sanft' : 'Effekte: voll'; $('btnFx').textContent = t; $('btnFx2').textContent = t; }
@@ -1643,6 +1720,7 @@ $('toast').classList.remove('on');
   function step(dt) {
     if (!(dt >= 0)) return;
     clock += dt;
+    if (state === 'play' && L.run && L.run.hop > 0) { L.run.hop -= dt; P.inv = 1; if (L.run.hop <= 0) nextLeg(); }
     if (state === 'play') {
       if (L.stop > 0) { L.stop -= dt; dt *= 0.05; }      // hit-stop: real-time timer, slowed simulation
       if (L.slowmo > 0) { L.slowmo -= dt; dt *= 0.34; }
@@ -1668,13 +1746,13 @@ $('toast').classList.remove('on');
   }
 
   // ---------------------------------------------------------------- public API (used by the Meta/UI layer)
-  window.FLITZ = { save: save, persist: persist, CONTENT: C, totalStars: totalStars, stageOpen: stageOpen, planeOpen: planeOpen, wearOpen: wearOpen, startStage: i => startStage(i), toMenu: toMenu,
-    buy: buy, select: select, claim: claim, missions: missions, next: nextGoals, on: on, icon: icon, state: () => state, result: () => (L && L.result) || null, retry: () => startStage(L.i, true),
+  window.FLITZ = { save: save, persist: persist, CONTENT: C, totalStars: totalStars, stageOpen: stageOpen, planeOpen: planeOpen, wearOpen: wearOpen, gunOpen: gunOpen, pickOpen: pickOpen, gun: gun, startStage: i => startStage(i), toMenu: toMenu,
+    buy: buy, select: select, claim: claim, missions: missions, next: nextGoals, on: on, icon: icon, state: () => state, result: () => (L && L.result) || null, retry: again, startEndless: () => startEndless(), endlessOpen: endlessOpen,
     useSkill: useSkill, evade: evade, applySet: applySet, pause: setPause, refresh: buildMenu, build: buildInfo };
 
   // test hook (used by the automated checks; harmless in play)
   window.__flitz = { manual: false, norender: false, step: step, state: () => state, P: () => P, L: () => L, inp: inp, view: view, save: save,
-    start: i => startStage(i, true), menu: toMenu, pickup: pickup, skill: useSkill, evade: evade, G: G, renderer: renderer, mods: MODS, setPlaneHp: n => { P.hp = n; }, bomb: useSkill, cards: () => (L.offer || []).slice(), choose: choose, reroll: reroll,
+    start: i => startStage(i, true), endless: () => startEndless(true), ENDL: ENDL, nextLeg: nextLeg, menu: toMenu, pickup: pickup, skill: useSkill, evade: evade, G: G, renderer: renderer, mods: MODS, setPlaneHp: n => { P.hp = n; }, bomb: useSkill, cards: () => (L.offer || []).slice(), choose: choose, reroll: reroll,
     spawn: (type, y, o) => spawnFly(Object.assign({ type: type, y: y }, o || {})), spawnBoss: spawnBoss, xp: addXp, charge: n => { P.charges = Math.min(P.cap, P.charges + (n || 1)); hudKey = ''; L.hudD = true; },
     setSave: o => { adopt(Object.assign(freshSave(), o || {})); persist(); if (state === 'menu') { menuScene(); buildMenu(); } return save; },
     seed: n => { rand = n === undefined || n === null ? Math.random : rng(n); }, vw: () => VW, geo: () => ({ z: Z, top: topY(), bot: GROUND_Y - 11, ground: GROUND_Y, scroll: SCROLL, vh: VH, ym: YM }), missing: () => Object.keys(Spr.missing), finish: finish, fail: fail, sprites: () => world.children.length };

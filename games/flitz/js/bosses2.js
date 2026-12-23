@@ -145,11 +145,12 @@
           if (dt > 0) e.vyy = clamp((e.y - y0) / dt, -200, 200);
           // falling and sticky things
           for (let i = q.drops.length - 1; i >= 0; i--) {
-            const o = q.drops[i]; let end = false; if (o.wait > 0) { o.wait -= dt; if (o.wait <= 0 && o.m) { o.m.kill(); o.m = null; o.vy = 60; } } else {
+            const o = q.drops[i]; if (!o) continue; let end = false;      // a revive blast can clear the list in the middle of this loop
+            if (o.wait > 0) { o.wait -= dt; if (o.wait <= 0 && o.m) { o.m.kill(); o.m = null; o.vy = 60; } } else {
               if (o.ball) { o.life -= dt; o.vy += 420 * Z * dt; o.x += o.vx * dt; o.y += o.vy * dt; if (o.y > GY - o.h && o.vy > 0) { o.y = GY - o.h; o.vy = -(250 + (o.vx < -110 * Z ? 40 : 0)) * Z * 0.9; if (L.snd <= 0) { SND.sfx('jump'); L.snd = 0.1; } } if (!p.dead && G.hit(p, o)) { G.flyHurt('boss'); end = true; } if (o.x < -20 || o.life < 0) end = true; }
               else if (o.web) { o.life -= dt; o.x += o.vx * dt; o.y += o.vy * dt; if (!p.dead && p.evT <= 0 && G.hit(p, o)) { p.sticky = 1.2; SND.sfx('web'); G.burst('px', G.pcx(), G.pcy(), 8, 60, 0.5, 120); end = true; } if (o.x < -20 || o.life < 0) end = true; }
               else { o.vy += 420 * Z * dt; o.y += o.vy * dt; if (!p.dead && G.hit(p, o)) { G.flyHurt('boss'); end = true; } if (o.y > GY - 16) { end = true; G.burst(D.shed === 'feaw' ? 'snowf' : 'px', o.x + 5, GY - 4, 6, 80, 0.4, 200); if (L.snd <= 0) { SND.sfx('hit'); L.snd = 0.06; } } }
-            } if (end) { o.s.kill(); if (o.m) o.m.kill(); q.drops.splice(i, 1); }
+            } if (end) { o.s.kill(); if (o.m) o.m.kill(); if (q.drops[i] === o) q.drops.splice(i, 1); }
           }
           // false copies soak up a few shots
           for (let i = q.ghosts.length - 1; i >= 0; i--) { const g = q.ghosts[i]; for (const n of L.nuts) if (!n.gone && !n.raw && n.gh !== g && n.x < g.x + e.w && n.x + n.w > g.x && n.y < g.y + e.h && n.y + n.h > g.y) { n.gh = g; if (!n.pierce) n.gone = true; g.hp -= n.dmg; g.fl = 0.08; } if (g.hp <= 0) { G.burst(D.shed, g.x + e.w / 2, g.y + e.h / 2, 9, 100, 0.7, 60); G.dropAcorns(g.x + e.w / 2, g.y + e.h / 2, 2); SND.sfx('puff'); g.s.kill(); q.ghosts.splice(i, 1); } }

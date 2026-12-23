@@ -555,7 +555,7 @@ const q = B(96, 72); tail(q, tailPts(mood, fl));
       add('boom' + i, e); });
   }
   // ---- power-up badges with pictograms (30x30)
-  const CAT = { w: ['#ea5a4e', '#ff9484', '#b03a36'], p: ['#3f8fe0', '#8cc2f8', '#2b63a8'], i: ['#f2b12c', '#ffdc80', '#b87d14'] };
+  const CAT = { w: ['#ea5a4e', '#ff9484', '#b03a36'], p: ['#3f8fe0', '#8cc2f8', '#2b63a8'], i: ['#f2b12c', '#ffdc80', '#b87d14'], m: ['#3fae7a', '#9cf0c4', '#1f7450'] };
   const ICONS = {
     yoyo: ['w', b => { b.cap(5, 5, 15, 13, 0.8, 0.8, WHT); b.ell(18, 18, 8, 8, '#a0f0dc'); b.poly([[18, 18], [18, 9], [27, 9], [27, 18]], WHT, ['#a0f0dc']); b.poly([[18, 18], [18, 27], [9, 27], [9, 18]], WHT, ['#a0f0dc']); b.ell(18, 18, 2.6, 2.6, '#f07c5c'); }],
     vortex: ['w', b => { for (let q = 0; q < 2; q++) for (let i = 0; i < 20; i++) { const a = q * 3.14 + i * 0.2, r = 10.5 - i * 0.45; b.ell(15 + Math.cos(a) * r, 15 + Math.sin(a) * r, 1.9, 1.9, q ? WHT : '#e0c0ff'); } }],
@@ -958,7 +958,7 @@ const q = B(96, 72); tail(q, tailPts(mood, fl));
     f = B(26, 26); f.ell(13, 13, 11.5, 11.5, '#38b8a0'); f.poly([[13, 13], [13, 0], [26, 0], [26, 13]], '#ffe9a0', '*'); f.poly([[13, 13], [13, 26], [0, 26], [0, 13]], '#ffe9a0', '*'); f.ell(13, 13, 4, 4, '#f07c5c'); f.outline(O); add('yoyo', f);
     f = B(34, 34).flat(); for (let q = 0; q < 3; q++) for (let i = 0; i < 26; i++) { const a = q * 2.094 + i * 0.13, r = 15.5 - i * 0.52; f.ell(17 + Math.cos(a) * r, 17 + Math.sin(a) * r, 2.7 - i * 0.05, 2.7 - i * 0.05, i < 9 ? '#6a3ec8' : i < 17 ? '#a878f0' : '#f0d8ff'); } f.ell(17, 17, 5, 5, '#24104a'); f.outline('#2c1458'); add('vortex', f);
     f = B(28, 26); f.ell(14, 13, 12, 11, '#3f9e4a'); [5, 10, 15, 20].forEach(x => f.cap(x + 1, 4, x + 2, 22, 1.1, 1.1, '#8ee070', '*')); f.ell(9, 8, 2.5, 1.6, '#e4ffd0', '*'); f.outline('#1c4a34'); add('melon', f);
-    f = B(12, 9); f.ell(6, 4.5, 4.6, 3, '#ff5a6a'); f.ell(5, 4, 1.6, 1, WHT, '*'); f.outline('#6a1c34'); add('seed', f);
+    f = B(12, 9); f.ell(6, 4.5, 4.6, 3, '#ffd45c'); f.ell(5, 4, 1.6, 1, WHT, '*'); f.outline('#6a4214'); add('seed', f);      // yellow: pink and red belong to the enemies
     f = B(18, 40).flat(); [[0, '#fff6c0'], [5, '#ffd54a'], [10, '#ff9a3c']].forEach((q, k) => { for (let i = -20; i <= 20; i++) { const a = i / 20 * 1.12, R = 26 - k * 3; f.ell(-12 + q[0] * 0.3 + Math.cos(a) * R, 20 + Math.sin(a) * R * 0.82, 1.7, 1.7, q[1]); } }); f.outline('#a8501c'); add('horn', f);
     f = B(18, 18); [[6, 7, 5], [12, 7, 4.6], [9, 12, 5]].forEach((q, i) => f.ell(q[0], q[1], q[2], q[2], i ? '#fff0c8' : '#ffffff')); f.ell(12, 14, 1.8, 1.3, '#e8a850', '*'); f.ell(5, 10, 1.4, 1.2, '#f0c070', '*'); f.outline('#9a6a34'); add('popc', f);
   }
@@ -973,7 +973,7 @@ const q = B(96, 72); tail(q, tailPts(mood, fl));
     put('it_clover', 1, () => { const f = B(34, 36); f.cap(18, 18, 24, 33, 1.8, 1.4, '#3f9650'); [[-6, -6], [6, -6], [-6, 6], [6, 6]].forEach(q => f.ell(17 + q[0], 15 + q[1], 6.6, 6.6, '#62c850')); f.ell(17, 15, 3, 3, '#c8f49a'); f.outline('#1c5a34'); return f; });
     put('it_cookie', 1, () => { const f = B(34, 34); f.ell(17, 17, 14, 14, '#d99a54'); [[11, 11], [20, 9], [25, 17], [14, 20], [22, 25], [9, 24]].forEach(q => f.ell(q[0], q[1], 2.5, 2.5, '#5c2a22', '*')); f.ell(29, 6, 6, 6, null); f.outline('#6a3418'); return f; });
     // dithered light wheel that turns behind important drops
-    [['w', '#ff9a8a', '#ffe0d0'], ['p', '#8cc8ff', '#e6f6ff'], ['i', '#ffd54a', '#fff6c0'], ['h', '#ff8ab0', '#ffe6f0']].forEach(q => { const f = new Buf(46, 46).flat(), a1 = id(q[1]), a2 = id(q[2]); for (let y = 0; y < 46; y++) for (let x = 0; x < 46; x++) { const dx = x + 0.5 - 23, dy = y + 0.5 - 23, r = Math.hypot(dx, dy), a = (Math.atan2(dy, dx) / 6.2832 * 8 + 8) % 1, beam = Math.abs(a - 0.5) < 0.23; if (r > 22 || r < 7) continue; const v = beam ? 1.15 - r / 24 : 0.42 - r / 34; if ((BAY[(y & 3) * 4 + (x & 3)] + 0.5) / 16 < v) f.d[y * 46 + x] = r < 14 ? a2 : a1; } add('halo_' + q[0], f); });
+    [['w', '#ff9a8a', '#ffe0d0'], ['m', '#7af0b4', '#e0ffee'], ['p', '#8cc8ff', '#e6f6ff'], ['i', '#ffd54a', '#fff6c0'], ['h', '#ff8ab0', '#ffe6f0']].forEach(q => { const f = new Buf(46, 46).flat(), a1 = id(q[1]), a2 = id(q[2]); for (let y = 0; y < 46; y++) for (let x = 0; x < 46; x++) { const dx = x + 0.5 - 23, dy = y + 0.5 - 23, r = Math.hypot(dx, dy), a = (Math.atan2(dy, dx) / 6.2832 * 8 + 8) % 1, beam = Math.abs(a - 0.5) < 0.23; if (r > 22 || r < 7) continue; const v = beam ? 1.15 - r / 24 : 0.42 - r / 34; if ((BAY[(y & 3) * 4 + (x & 3)] + 0.5) / 16 < v) f.d[y * 46 + x] = r < 14 ? a2 : a1; } add('halo_' + q[0], f); });
   }
   const PETS = add => {
     let f = B(52, 40); [[14, 20, 11], [27, 15, 13], [39, 21, 10], [26, 24, 12]].forEach(q => f.ell(q[0], q[1], q[2], q[2] * 0.85, '#7a86c0')); f.outline('#34346a'); f.ell(20, 20, 2.4, 3.4, EYE); f.ell(32, 20, 2.4, 3.4, EYE); f.rect(19, 18, 2, 2, WHT); f.rect(31, 18, 2, 2, WHT); f.cap(24, 25, 28, 25, 0.8, 0.8, EYE); f.ell(14, 25, 2.6, 1.6, PNK, '*'); f.ell(38, 25, 2.6, 1.6, PNK, '*'); f.poly([[26, 30], [20, 37], [25, 36], [23, 40], [31, 33], [27, 34]], '#ffe14a'); add('petcloud', f);
@@ -1064,6 +1064,7 @@ const q = B(96, 72); tail(q, tailPts(mood, fl));
     const f = B(30, 30), g = B(30, 30);
     // weapons: square crate, talents: round bubble, bonuses: burst - the shape alone tells them apart
     if (cat === 'p') { f.ell(15, 15, 14.4, 14.4, c[2]); f.ell(15, 14.2, 13.4, 13.2, c[0]); ring(f, 14.6, 14, 12.4, 12.2, 1.6, c[1]); f.ell(17, 16.5, 11.4, 11, c[0]); draw(g, c); g.outline(c[2]); f.blit(g); f.outline(O); return f; }
+    if (cat === 'm') { const h = r => [0, 1, 2, 3, 4, 5].map(i => [15 + Math.cos(i * 1.0472) * r, 15 + Math.sin(i * 1.0472) * r]); f.poly(h(15.4), c[2]); f.poly(h(14), c[1]); f.poly(h(12.2), c[0]); draw(g, c); g.outline(c[2]); f.blit(g); f.outline(O); return f; }      // conversions: hexagon like a nut on a bolt
     if (cat === 'i') { f.poly(starPts(15, 15, 15, 12, 10), c[2]); f.poly(starPts(15, 14.4, 13.8, 11.2, 10), c[1]); f.ell(15.6, 15.4, 11, 10.8, c[0]); draw(g, c); g.outline(c[2]); f.blit(g); f.outline(O); return f; }
     f.rect(3, 1, 24, 28, c[0]); f.rect(1, 3, 28, 24, c[0]); f.rect(2, 2, 26, 26, c[0]);
     f.rect(3, 2, 24, 2, c[1]); f.rect(2, 3, 2, 22, c[1]); f.rect(3, 26, 24, 2, c[2]); f.rect(26, 5, 2, 22, c[2]);
@@ -1102,7 +1103,7 @@ const q = B(96, 72); tail(q, tailPts(mood, fl));
   }
 
   // ---------- atlas ----------
-  const canvas = document.createElement('canvas'); canvas.width = 1024; canvas.height = 1536;
+  const canvas = document.createElement('canvas'); canvas.width = 1024; canvas.height = 2048;
   const ctx = canvas.getContext('2d'), frames = {};
   function sheet(cv, g, list) {
     let x = 1, y = 1, rowH = 0;
@@ -1113,7 +1114,7 @@ const q = B(96, 72); tail(q, tailPts(mood, fl));
       list[name] = { x: x, y: y, w: buf.w, h: buf.h }; buf.draw(g, x, y); x += buf.w + 1; rowH = Math.max(rowH, buf.h);
     };
   }
-  const hiCanvas = document.createElement('canvas'); hiCanvas.width = 1024; hiCanvas.height = 512;
+  const hiCanvas = document.createElement('canvas'); hiCanvas.width = 1024; hiCanvas.height = 768;
   const hiFrames = {}, addHi = sheet(hiCanvas, hiCanvas.getContext('2d'), hiFrames), addRaw = sheet(canvas, ctx, frames);
   const FINE = /^(cap_|ic_|skill\d|lock|star[01])/;
   function add(name, buf) { if (EBUL[name]) return; if (FINE.test(name)) addHi(name, buf); addRaw(name, buf.half()); }

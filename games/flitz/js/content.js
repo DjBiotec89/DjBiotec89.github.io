@@ -127,7 +127,38 @@
     hen: { name: 'Flatterhuhn', hp: 7, xp: 4, speed: 62, w: 18, h: 16, f: 'hen', cx: 28, cy: 28 },
     pigl: { name: 'Flugschwein', hp: 14, xp: 5, speed: 44, w: 26, h: 18, f: 'pigl', cx: 32, cy: 30 },
     parc: { name: 'Paketdrohne', hp: 9, xp: 4, speed: 80, w: 24, h: 12, f: 'parc', cx: 34, cy: 18 },
-    mower: { name: 'Mäh-Roboter', hp: 13, xp: 5, speed: 30, w: 28, h: 14, f: 'mower', cx: 35, cy: 26, foot: 41, ground: true }
+    mower: { name: 'Mäh-Roboter', hp: 13, xp: 5, speed: 30, w: 28, h: 14, f: 'mower', cx: 35, cy: 26, foot: 41, ground: true },
+    // the 30 travellers: guests in every world, crowd of the endless flight. Behaviour in js/foes2.js, art in js/art5.js
+    mayb: { name: 'Maikäfer', hp: 2, xp: 1, speed: 92, w: 16, h: 11, f: 'mayb', cx: 22, cy: 21, small: true },
+    bumb: { name: 'Hummel', hp: 10, xp: 4, speed: 42, w: 24, h: 19, f: 'bumb', cx: 30, cy: 30 },
+    flea: { name: 'Hüpffloh', hp: 3, xp: 2, speed: 40, w: 13, h: 12, f: 'flea', cx: 17, cy: 18, foot: 35, ground: true, small: true },
+    maple: { name: 'Ahornnase', hp: 1, xp: 1, speed: 34, w: 12, h: 12, f: 'maple', cx: 18, cy: 18, small: true },
+    bookw: { name: 'Bücherwurm', hp: 7, xp: 4, speed: 52, w: 26, h: 14, f: 'bookw', cx: 30, cy: 30 },
+    clock: { name: 'Weckerl', hp: 11, xp: 5, speed: 70, w: 20, h: 20, f: 'clock', cx: 29, cy: 32 },
+    kettle: { name: 'Teekännchen', hp: 12, xp: 5, speed: 46, w: 26, h: 19, f: 'kettle', cx: 36, cy: 32 },
+    cupc: { name: 'Fallschirm-Muffin', hp: 6, xp: 3, speed: 40, w: 17, h: 19, f: 'cupc', cx: 28, cy: 56 },
+    duck: { name: 'Postente', hp: 6, xp: 3, speed: 88, w: 26, h: 14, f: 'duck', cx: 33, cy: 26 },
+    magpie: { name: 'Diebische Elster', hp: 8, xp: 5, speed: 92, w: 24, h: 12, f: 'magpie', cx: 30, cy: 24 },
+    crab: { name: 'Krabbe', hp: 9, xp: 4, speed: 0, w: 24, h: 13, f: 'crab', cx: 36, cy: 30, foot: 45, ground: true },
+    jelly: { name: 'Schwebequalle', hp: 6, xp: 3, speed: 40, w: 20, h: 17, f: 'jelly', cx: 26, cy: 26 },
+    puffer: { name: 'Kugelfisch', hp: 9, xp: 4, speed: 54, w: 20, h: 18, f: 'puffer', cx: 32, cy: 31 },
+    squid: { name: 'Tintenfisch', hp: 7, xp: 4, speed: 64, w: 26, h: 12, f: 'squid', cx: 38, cy: 21 },
+    mole: { name: 'Maulwurf', hp: 10, xp: 5, speed: 0, w: 18, h: 20, f: 'mole', cx: 32, cy: 32, foot: 58, ground: true },
+    ratf: { name: 'Raketenmaus', hp: 10, xp: 6, speed: 60, w: 30, h: 13, f: 'ratf', cx: 36, cy: 30 },
+    ghost: { name: 'Bettlaken-Gespenst', hp: 7, xp: 4, speed: 38, w: 17, h: 19, f: 'ghost', cx: 25, cy: 27 },
+    pumpk: { name: 'Kürbiskopf', hp: 12, xp: 5, speed: 46, w: 22, h: 17, f: 'pumpk', cx: 30, cy: 32, foot: 49, ground: true },
+    cactus: { name: 'Stachel-Kaktus', hp: 9, xp: 4, speed: 0, w: 18, h: 24, f: 'cactus', cx: 28, cy: 34, foot: 62, ground: true },
+    magn: { name: 'Magnetling', hp: 12, xp: 6, speed: 60, w: 20, h: 19, f: 'magn', cx: 30, cy: 28 },
+    turtl: { name: 'Flugschildkröte', hp: 9, xp: 5, speed: 44, w: 28, h: 16, f: 'turtl', cx: 38, cy: 28 },
+    balld: { name: 'Ballonhund', hp: 5, xp: 3, speed: 50, w: 26, h: 16, f: 'balld', cx: 36, cy: 30 },
+    catr: { name: 'Raupenkette', hp: 4, xp: 2, speed: 58, w: 13, h: 13, f: 'catr', cx: 18, cy: 20, small: true },
+    drumr: { name: 'Trommelhase', hp: 10, xp: 5, speed: 0, w: 16, h: 24, f: 'drumr', cx: 28, cy: 40, foot: 66, ground: true },
+    broomc: { name: 'Besenkatze', hp: 9, xp: 5, speed: 66, w: 26, h: 14, f: 'broomc', cx: 36, cy: 26 },
+    windb: { name: 'Aufziehvogel', hp: 7, xp: 4, speed: 82, w: 22, h: 15, f: 'windb', cx: 32, cy: 27 },
+    lantr: { name: 'Lampion', hp: 8, xp: 4, speed: 0, w: 19, h: 19, f: 'lantr', cx: 25, cy: 28 },
+    jackb: { name: 'Schachtelteufel', hp: 11, xp: 5, speed: 0, w: 21, h: 16, f: 'jackb', cx: 30, cy: 67, foot: 83, ground: true },
+    skate: { name: 'Rollschnecke', hp: 8, xp: 4, speed: 62, w: 24, h: 17, f: 'skate', cx: 34, cy: 32, foot: 54, ground: true },
+    rival: { name: 'Rivale', hp: 16, xp: 8, speed: 74, w: 32, h: 14, f: 'rival', cx: 44, cy: 32 }
   };
   // w/h: hit box; cx/cy: body centre inside the 128x112 px sprite
   const BOSSES = {
@@ -145,11 +176,11 @@
     tomcat: { name: 'Kater Krümel', f: 'bossK', w: 48, h: 38, cx: 62, cy: 60, hp: 1900, xp: 100 }
   };
 
-  // cat: w = weapon, p = passive, i = instant/timed. max: highest level. weight: card draw weight (0 = capsule only).
+  // cat: w = main weapon (chosen before the flight), m = conversion of the main weapon, p = passive, i = instant/timed. max: highest level. weight: card draw weight (0 = capsule only).
   // drop: weight for balloon capsules (0 = never dropped).
-  const P = (name, desc, cat, max, weight, drop) => ({ name: name, desc: desc, cat: cat, max: max, weight: weight, drop: drop });
+  const P = (name, desc, cat, max, weight, drop, pre) => ({ name: name, desc: desc, cat: cat, max: max, weight: weight, drop: cat === 'w' ? 0 : drop, pre: pre });
   const POWERUPS = {
-    // ---- weapons (one active at a time; taking another one switches and keeps the level)
+    // ---- main weapons: chosen in the hangar before the flight, never swapped in the air (js/arsenal.js has the newer 20)
     nut: P('Nuss-Schuss', 'Schnelle Nüsse geradeaus. Solide und treu.', 'w', 5, 5, 1),
     spread: P('Streuschuss', 'Fächer aus Nüssen deckt den halben Himmel ab.', 'w', 5, 5, 2),
     laser: P('Laser', 'Dünner Strahl, der durch alle Gegner geht.', 'w', 5, 5, 2),
@@ -172,6 +203,41 @@
     honey: P('Honig-Kanone', 'Klebrige Tropfen bremsen Gegner stark ab.', 'w', 5, 5, 2),
     pfly: P('Papierflieger-Schwarm', 'Kleine Papierflieger suchen sich selbst ein Ziel.', 'w', 5, 5, 2),
     ember: P('Feuerkastanie', 'Glühende Kastanien setzen Gegner in Brand.', 'w', 5, 5, 2),
+    pea: P('Erbsenkanone', 'Rattert immer schneller, solange dich nichts trifft.', 'w', 5, 5, 0),
+    rubber: P('Flummis', 'Hüpfen von Boden, Decke und Gegnern zurück.', 'w', 5, 5, 0),
+    dart: P('Pfeil-Salve', 'Drei schnelle Pfeile hintereinander.', 'w', 5, 5, 0),
+    snowb: P('Schneeball', 'Wird im Flug immer grösser, stärker und kälter.', 'w', 5, 5, 0),
+    cards: P('Zauberkarten', 'Fliegen in Bögen auseinander und wieder zusammen.', 'w', 5, 5, 0),
+    fishb: P('Fischschwarm', 'Ein Schwarm kleiner Fische schwimmt durch die Luft.', 'w', 5, 5, 0),
+    needle: P('Nähnadeln', 'Ganz viele feine Nadeln, dicht an dicht.', 'w', 5, 5, 0),
+    marble: P('Murmeln', 'Eine fliegt, eine fällt und rollt über den Boden.', 'w', 5, 5, 0),
+    cork: P('Korkenknaller', 'Dicke Korken stossen Gegner kräftig zurück.', 'w', 5, 5, 0),
+    leafst: P('Laubwirbel', 'Kreiselnde Blätter fegen feindliche Kugeln weg.', 'w', 5, 5, 0),
+    note: P('Notenklang', 'Spielt im Takt: Jeder vierte Schlag ist ein ganzer Akkord.', 'w', 5, 5, 0),
+    firefly: P('Glühfunken', 'Kleine Lichter taumeln los und finden ihr Ziel.', 'w', 5, 5, 0),
+    drill: P('Bohrer', 'Frisst sich langsam mitten durch dicke Gegner.', 'w', 5, 5, 0),
+    gear: P('Zahnrad-Paar', 'Zwei Zahnräder umkreisen sich und sägen alles durch.', 'w', 5, 5, 0),
+    paint: P('Farbkleckse', 'Hinterlassen bunte Pfützen in der Luft, die weiter schaden.', 'w', 5, 5, 0),
+    spiky: P('Klettkastanie', 'Bleibt am Gegner kleben und platzt dann.', 'w', 5, 5, 0),
+    dandel: P('Pusteblume', 'Samen schweben hinaus, dann trägt sie der Wind davon.', 'w', 5, 5, 0),
+    pinwheel: P('Windrad', 'Bleibt in der Luft stehen und schiesst rundherum.', 'w', 5, 5, 0),
+    comet: P('Komet', 'Ein seltener, riesiger Brocken mit gewaltigem Einschlag.', 'w', 5, 5, 0),
+    bell: P('Glocke', 'Ein Klangring um dich herum trifft alles und löscht Kugeln.', 'w', 5, 5, 0),
+    // ---- conversions ("Umbauten"): each one changes how the main weapon looks and works. They stack (js/arsenal.js)
+    mzwil: P('Zwillings-Umbau', 'Deine Waffe schiesst doppelt nebeneinander.', 'm', 3, 9, 2, 'Zwillings'),
+    mfire: P('Feuer-Umbau', 'Deine Schüsse glühen und setzen Gegner in Brand.', 'm', 3, 9, 2, 'Feuer'),
+    mfan: P('Fächer-Umbau', 'Deine Waffe schiesst zusätzlich schräg nach oben und unten.', 'm', 3, 9, 2, 'Fächer'),
+    mice: P('Frost-Umbau', 'Deine Schüsse werden eisig und bremsen Gegner.', 'm', 2, 9, 2, 'Frost'),
+    mseek: P('Spürnasen-Umbau', 'Deine Schüsse biegen von selbst zum nächsten Gegner ab.', 'm', 2, 9, 2, 'Spürnasen'),
+    msnake: P('Schlangen-Umbau', 'Deine Schüsse schlängeln sich und treffen härter.', 'm', 2, 9, 2, 'Schlangen'),
+    mboom: P('Knall-Umbau', 'Deine Schüsse explodieren beim Treffer.', 'm', 3, 9, 2, 'Knall'),
+    mback: P('Rückkehr-Umbau', 'Deine Schüsse kehren am Bildrand um und treffen nochmals.', 'm', 2, 8, 2, 'Rückkehr'),
+    mbolt: P('Blitz-Umbau', 'Von jedem Treffer springen Funken auf andere über.', 'm', 3, 9, 2, 'Blitz'),
+    mgrow: P('Wachstums-Umbau', 'Deine Schüsse werden im Flug grösser und stärker.', 'm', 2, 8, 2, 'Wachs'),
+    msplit: P('Splitter-Umbau', 'Beim Treffer zerspringen deine Schüsse in Splitter.', 'm', 3, 9, 2, 'Splitter'),
+    mcharge: P('Lade-Umbau', 'Deine Waffe sammelt Kraft und feuert dann einen Riesenschuss.', 'm', 3, 8, 2, 'Riesen'),
+    mrain: P('Regen-Umbau', 'Ein Teil deiner Schüsse fällt von oben auf die Gegner.', 'm', 3, 8, 2, 'Regen'),
+    mspin: P('Karussell-Umbau', 'Schüsse kreisen erst schützend um dich, dann sausen sie los.', 'm', 3, 8, 2, 'Karussell'),
     // ---- passives
     mis: P('Eichel-Raketen', 'Zielsuchende Raketen starten von selbst.', 'p', 3, 8, 2),
     opt: P('Glühwürmchen-Freund', 'Ein Freund fliegt hinterher und schiesst mit.', 'p', 3, 8, 2),
@@ -199,7 +265,14 @@
     jackpot: P('Riesennuss', 'Jede 10. Salve bringt eine gewaltige Nuss dazu.', 'p', 3, 7, 1),
     popcorn: P('Popcorn', 'Besiegte Gegner platzen und verschiessen Popcorn.', 'p', 3, 8, 2),
     piggy: P('Sparschwein', 'Alle 20 Eicheln explodiert ein Ring aus Goldnüssen.', 'p', 3, 6, 1),
+    akku: P('Akku', 'Deine Spezialfähigkeit lädt 20% schneller.', 'p', 3, 6, 1),
+    kite: P('Fangdrachen', 'Ein kleiner Drachen schnappt immer wieder Kugeln weg.', 'p', 3, 7, 1),
+    eagle: P('Adlerauge', 'Der erste Treffer auf jeden Gegner zählt viel mehr.', 'p', 2, 7, 1),
     // ---- instant / timed
+    wup: P('Waffen-Stufe', 'Deine Hauptwaffe wird stärker.', 'i', 1, 26, 5),
+    bees: P('Bienen-Post', 'Zehn fleissige Bienen schwärmen für dich aus.', 'i', 1, 0, 3),
+    sunray: P('Sonnenstrahl', 'Ein Lichtstrahl fegt einmal über den ganzen Himmel.', 'i', 1, 0, 2),
+    mirror: P('Spiegelglanz', '10 Sekunden prallen Kugeln von dir ab und fliegen zurück.', 'i', 1, 0, 3),
     bomb: P('Spezial-Ladung +1', 'Lädt die Spezialfähigkeit deines Flugzeugs sofort auf.', 'i', 1, 4, 3),
     maxhp: P('Extra-Herz', 'Ein zusätzliches Herz, sofort gefüllt.', 'i', 1, 4, 1),
     inv: P('Unverwundbar!', '7 Sekunden lang kann dir nichts etwas anhaben.', 'i', 1, 0, 2),
@@ -222,22 +295,32 @@
   };
   // rarity: colour of the card and how often it shows up (k). Step 5 is never rolled: it marks a card that completes a synergy.
   const RARITY = [{ name: 'Gewöhnlich', k: 1.12 }, { name: 'Ungewöhnlich', k: 1.05 }, { name: 'Selten', k: 1 }, { name: 'Episch', k: 0.88 }, { name: 'Legendär', k: 0.72 }, { name: 'Mythisch', k: 1 }];
-  const RARE = ['nut magnet turbo rear xpup heart bomb rain slow', 'spread wave boom double bubble star rate shield thorns trail popcorn piggy zap x2 mini', 'laser fire cherry ice saw shotgun melon honey pfly mis opt orbit big aura drone umbrella maxhp wing freeze fury party', 'lightning yoyo vortex horn ember power crit vamp cloud pierce ricochet jackpot clone goldrush wand', 'beam luck reshield picnic chest inv giant'];
+  const RARE = ['nut double pea dart rubber magnet turbo rear xpup heart bomb rain slow wup mzwil mfire mfan', 'spread wave boom bubble star rate shield thorns trail popcorn piggy zap x2 mini snowb cards fishb cork marble mice mseek msnake bees akku', 'laser fire cherry ice saw shotgun melon honey pfly mis opt orbit big aura drone umbrella maxhp wing freeze fury party needle leafst note firefly drill mboom mback mbolt mirror kite', 'lightning yoyo vortex horn ember power crit vamp cloud pierce ricochet jackpot clone goldrush wand gear paint spiky dandel mgrow msplit mrain eagle sunray', 'beam luck reshield picnic chest inv giant pinwheel comet bell mcharge mspin'];
   RARE.forEach((l, r) => l.split(' ').forEach(id => { POWERUPS[id].r = r; }));
   Object.keys(POWERUPS).forEach(k => { POWERUPS[k].id = k; if (POWERUPS[k].r === undefined) POWERUPS[k].r = 1; });
   // two power-ups that unlock an extra effect together (effects live in js/game.js: L.syn.<id>)
   const SYNERGIES = [
-    { id: 'storm', name: 'Gewittersturm', need: ['lightning', 'cloud'], desc: 'Blitze springen zwei Gegner weiter, das Wölkchen blitzt schneller.' },
-    { id: 'burnhoney', name: 'Brennender Honig', need: ['honey', 'trail'], desc: 'Klebrige Gegner fangen Feuer.' },
-    { id: 'tornado', name: 'Papier-Tornado', need: ['pfly', 'turbo'], desc: 'Papierflieger sind schneller, durchschlagen und wischen Kugeln weg.' },
-    { id: 'poison', name: 'Giftwirbel', need: ['boom', 'aura'], desc: 'Bumerangs treffen mehrfach und vergiften.' },
-    { id: 'boomnut', name: 'Explosive Eicheln', need: ['nut', 'popcorn'], desc: 'Jede Nuss explodiert beim Treffer.' },
-    { id: 'crystal', name: 'Kristallregen', need: ['ice', 'crit'], desc: 'Glückstreffer auf gebremste Gegner zersplittern zu Eis.' },
-    { id: 'prism', name: 'Prisma', need: ['laser', 'big'], desc: 'Der Laser teilt sich in drei Strahlen.' },
-    { id: 'buzz', name: 'Kreissäge', need: ['saw', 'orbit'], desc: 'Kreisende Nüsse machen doppelten Schaden.' },
+    { id: 'storm', name: 'Gewittersturm', need: ['lightning|mbolt', 'cloud'], desc: 'Blitze springen zwei Gegner weiter, das Wölkchen blitzt schneller.' },
+    { id: 'burnhoney', name: 'Brennender Honig', need: ['honey', 'trail|mfire'], desc: 'Klebrige Gegner fangen Feuer.' },
+    { id: 'tornado', name: 'Papier-Tornado', need: ['pfly|mseek', 'turbo'], desc: 'Suchende Schüsse durchschlagen Gegner und wischen Kugeln weg.' },
+    { id: 'poison', name: 'Giftwirbel', need: ['boom|mback', 'aura'], desc: 'Zurückkehrende Schüsse vergiften.' },
+    { id: 'boomnut', name: 'Explosive Eicheln', need: ['nut|mboom', 'popcorn'], desc: 'Jeder Schuss explodiert beim Treffer noch grösser.' },
+    { id: 'crystal', name: 'Kristallregen', need: ['ice|mice|snowb', 'crit'], desc: 'Glückstreffer auf gebremste Gegner zersplittern zu Eis.' },
+    { id: 'prism', name: 'Prisma', need: ['laser|msplit', 'big'], desc: 'Schüsse teilen sich in noch mehr Strahlen.' },
+    { id: 'buzz', name: 'Kreissäge', need: ['saw|gear|mspin', 'orbit'], desc: 'Kreisende Nüsse machen doppelten Schaden.' },
     { id: 'fortress', name: 'Luftschloss', need: ['umbrella', 'reshield'], desc: 'Die Schutzblase kommt fast doppelt so schnell zurück.' },
     { id: 'magnetar', name: 'Goldgrube', need: ['magnet', 'piggy'], desc: 'Das Sparschwein explodiert doppelt so oft.' }
   ];
+
+  // What a cleared stage unlocks: index = stage number, one main weapon and the power-ups that may drop or turn up as cards from then on.
+  // START is there from the first flight. A plane's own weapon can always be used in that plane.
+  const START = ['nut', 'wup', 'rate', 'power', 'shield', 'magnet', 'turbo', 'opt', 'heart', 'maxhp', 'bomb', 'rain', 'picnic', 'x2'];
+  const UNLOCKS = ['double mzwil', 'spread mfire', 'pea slow', 'wave mfan', 'ice rear', 'rubber mice', 'boom mini big', 'dart mis', 'honey mseek', 'snowb wing xpup', 'bubble orbit', 'cards msnake',
+    'star zap pierce', 'laser akku', 'cherry mboom', 'fishb crit freeze', 'needle drone', 'lightning mback', 'marble trail party', 'pfly ricochet', 'cork bees', 'melon mbolt', 'leafst vamp fury', 'ember popcorn',
+    'saw mgrow', 'note luck goldrush', 'firefly umbrella', 'horn msplit', 'drill cloud wand', 'yoyo thorns', 'gear mirror', 'shotgun mcharge', 'paint aura inv', 'fire jackpot', 'spiky kite', 'vortex mrain',
+    'dandel piggy clone', 'pinwheel reshield', 'comet eagle', 'mspin', 'bell chest', 'giant', 'beam sunray'].map(q => q.split(' '));
+  const OPENAT = {}; START.forEach(id => { OPENAT[id] = -1; }); UNLOCKS.forEach((l, i) => l.forEach(id => { OPENAT[id] = i; }));
+  Object.keys(POWERUPS).forEach(id => { if (OPENAT[id] === undefined) throw new Error('no unlock stage: ' + id); });
 
   const PILOTS = [
     { id: 0, name: 'Flitz', animal: 'Eichhörnchen', cost: 0, desc: 'Eine Spezial-Ladung mehr im Gepäck.', perk: { charge: 1 } },
@@ -273,30 +356,30 @@
       skill: { id: 'sk_dash', name: 'Klee-Dash', icon: 'skill2', sound: 'skill2', dur: 1.1, desc: 'Unverwundbarer Sprint quer über den Bildschirm und zurück, mit einer Spur aus Kleeblättern.' } },
     { id: 3, name: 'Goldpfeil', stars: 24, desc: 'Startet mit Glühwürmchen und Magnet.', init: { opt: 1, magnet: 1 },
       skill: { id: 'sk_stars', name: 'Sternschnuppen', icon: 'skill3', sound: 'skill3', dur: 4, desc: 'Sternschnuppen regnen 4 Sekunden lang herab. Ihre Opfer lassen Extra-Eicheln fallen.' } },
-    { id: 4, name: 'Sternenjäger', stars: 36, desc: 'Startet mit Laser Stufe 2 und voller Spezial-Ladung.', init: { weapon: 'laser', wl: 2, charge: 1 },
+    { id: 4, name: 'Sternenjäger', stars: 36, desc: 'Eigene Waffe: Laser. Dazu eine Spezial-Ladung mehr.', init: { weapon: 'laser', wl: 2, charge: 1 },
       skill: { id: 'sk_rainbow', name: 'Regenbogen-Kanone', icon: 'skill4', sound: 'skill4', dur: 3, desc: 'Ein riesiger Regenbogenstrahl brennt 3 Sekunden lang quer über den Bildschirm.' } },
     // Planes 5-24 (js/planes.js draws them). init: any talent id or weapon / wl / hp / charge / shield; fly: sp speed, tilt, bob (hover height),
     // drift (keyboard inertia), ex exhaust particle.
-    X(5, 'Brummkopter', 2, 'Schwebt ganz ruhig. Startet mit Streuschuss.', { weapon: 'spread' }, { tilt: 0.3, bob: 1.6, ex: 'puff' }, 'tornado', 'Wirbelsturm', 4.2, 'wind', 'Zwei Tornados ziehen los und reissen alles in ihren Trichter.'),
-    X(14, 'Papierflieger', 0, 'Winzig und flink, dafür ein Herz weniger. Startet mit Bumerang.', { weapon: 'boom', hp: -1, turbo: 1, tiny: true }, { sp: 0.15, tilt: 1.6, ex: '' }, 'flock', 'Papierschwarm', 2.6, 'wind', 'Ein Schwarm aus Papierfliegern sucht sich seine Ziele selbst.'),
-    X(7, 'Wolkengleiter', 8, 'Gleitet weich nach. Startet mit Wellen-Schuss und mehr Erfahrung.', { weapon: 'wave', xpup: 1 }, { drift: 1, tilt: 1.5, ex: '' }, 'thermal', 'Aufwind', 4, 'wind', 'Warme Luftwirbel steigen auf und schleudern Gegner in die Höhe.'),
-    X(10, 'Regenbogenballon', 10, 'Langsam, aber mit zwei Herzen mehr. Startet mit Sternen-Schuss.', { weapon: 'star', hp: 2 }, { sp: -0.12, tilt: 0.1, bob: 2.4, ex: '' }, 'balloons', 'Ballonparade', 4, 'magic', 'Dutzende Ballons steigen auf und platzen an den Gegnern.'),
-    X(12, 'Alter Doppeldecker', 12, 'Schiesst nach vorne und hinten.', { weapon: 'double', rear: 1 }, { ex: 'puff' }, 'squad', 'Looping-Staffel', 4.6, 'engine', 'Vier Freunde fliegen Loopings und feuern aus allen Rohren.'),
+    X(5, 'Brummkopter', 2, 'Schwebt ganz ruhig. Eigene Waffe: Streuschuss.', { weapon: 'spread' }, { tilt: 0.3, bob: 1.6, ex: 'puff' }, 'tornado', 'Wirbelsturm', 4.2, 'wind', 'Zwei Tornados ziehen los und reissen alles in ihren Trichter.'),
+    X(14, 'Papierflieger', 0, 'Winzig und flink, dafür ein Herz weniger. Eigene Waffe: Bumerang.', { weapon: 'boom', hp: -1, turbo: 1, tiny: true }, { sp: 0.15, tilt: 1.6, ex: '' }, 'flock', 'Papierschwarm', 2.6, 'wind', 'Ein Schwarm aus Papierfliegern sucht sich seine Ziele selbst.'),
+    X(7, 'Wolkengleiter', 8, 'Gleitet weich nach. Eigene Waffe: Wellen-Schuss. Dazu mehr Erfahrung.', { weapon: 'wave', xpup: 1 }, { drift: 1, tilt: 1.5, ex: '' }, 'thermal', 'Aufwind', 4, 'wind', 'Warme Luftwirbel steigen auf und schleudern Gegner in die Höhe.'),
+    X(10, 'Regenbogenballon', 10, 'Langsam, aber mit zwei Herzen mehr. Eigene Waffe: Sternen-Schuss.', { weapon: 'star', hp: 2 }, { sp: -0.12, tilt: 0.1, bob: 2.4, ex: '' }, 'balloons', 'Ballonparade', 4, 'magic', 'Dutzende Ballons steigen auf und platzen an den Gegnern.'),
+    X(12, 'Alter Doppeldecker', 12, 'Eigene Waffe: Doppel-Schuss. Schiesst auch nach hinten.', { weapon: 'double', rear: 1 }, { ex: 'puff' }, 'squad', 'Looping-Staffel', 4.6, 'engine', 'Vier Freunde fliegen Loopings und feuern aus allen Rohren.'),
     X(16, 'Quadro', 16, 'Startet mit Wach-Drohne und Kreisel-Nüssen.', { drone: 1, orbit: 1 }, { tilt: 0.2, bob: 1.2, ex: '' }, 'emp', 'EMP-Puls', 1.6, 'zap', 'Drei Pulswellen löschen Kugeln und legen alle Gegner kurz lahm.'),
     X(22, 'Luft-U-Boot', 18, 'Startet mit Eichel-Raketen Stufe 2.', { mis: 2 }, { sp: -0.06, tilt: 0.6, ex: 'bubp' }, 'torpedo', 'Torpedo-Salve', 2.8, 'water', 'Schlängelnde Torpedos explodieren mit grossem Radius.'),
-    X(13, 'Wasserflugzeug', 20, 'Startet mit Seifenblasen Stufe 2.', { weapon: 'bubble', wl: 2 }, { ex: 'bubp' }, 'tide', 'Riesenwelle', 2.8, 'water', 'Eine haushohe Welle rollt durch die ganze Stufe.'),
-    X(9, 'Dicker Zeppelin', 22, 'Behäbig, dafür drei Herzen mehr. Startet mit Kirsch-Bomben.', { weapon: 'cherry', wl: 2, hp: 3 }, { sp: -0.18, tilt: 0.1, bob: 1.6, ex: 'puff' }, 'bombs', 'Bombenteppich', 3.4, 'boom', 'Dicke Bomben regnen Reihe um Reihe über den Bildschirm.'),
-    X(15, 'Lenkdrachen', 26, 'Startet mit Kettenblitz und einem Wölkchen.', { weapon: 'lightning', cloud: 1 }, { tilt: 1.4, bob: 2, ex: '' }, 'thunder', 'Donnerwetter', 3.6, 'zap', 'Blitz um Blitz schlägt in die Gegner ein.'),
-    X(6, 'Düsenjet', 28, 'Der Schnellste. Startet mit Laser und Durchschuss.', { weapon: 'laser', pierce: 1 }, { sp: 0.25, tilt: 1.3, ex: 'tr_fire' }, 'sonic', 'Überschallknall', 1.8, 'boom', 'Fünf Schockwellen rasen durch alles hindurch.'),
-    X(23, 'Badewanne', 30, 'Startet mit Regenschirm und Schutzblase.', { umbrella: 1, shield: true, weapon: 'bubble' }, { sp: -0.05, tilt: 0.5, bob: 1.4, ex: 'bubp' }, 'foam', 'Schaumparty', 4.2, 'water', 'Schaumberge füllen die Luft und bremsen alles aus.'),
-    X(20, 'Hexenbesen', 32, 'Startet mit Strudel und Glücksklee.', { weapon: 'vortex', luck: 1 }, { sp: 0.08, tilt: 1.4, ex: 'tr_star' }, 'pumpkin', 'Kürbiszauber', 4, 'magic', 'Freche Kürbisse hüpfen kreuz und quer durchs Bild.'),
+    X(13, 'Wasserflugzeug', 20, 'Eigene Waffe: Seifenblasen, schon auf Stufe 2.', { weapon: 'bubble', wl: 2 }, { ex: 'bubp' }, 'tide', 'Riesenwelle', 2.8, 'water', 'Eine haushohe Welle rollt durch die ganze Stufe.'),
+    X(9, 'Dicker Zeppelin', 22, 'Behäbig, dafür drei Herzen mehr. Eigene Waffe: Kirsch-Bomben.', { weapon: 'cherry', wl: 2, hp: 3 }, { sp: -0.18, tilt: 0.1, bob: 1.6, ex: 'puff' }, 'bombs', 'Bombenteppich', 3.4, 'boom', 'Dicke Bomben regnen Reihe um Reihe über den Bildschirm.'),
+    X(15, 'Lenkdrachen', 26, 'Eigene Waffe: Kettenblitz. Dazu ein Wölkchen.', { weapon: 'lightning', cloud: 1 }, { tilt: 1.4, bob: 2, ex: '' }, 'thunder', 'Donnerwetter', 3.6, 'zap', 'Blitz um Blitz schlägt in die Gegner ein.'),
+    X(6, 'Düsenjet', 28, 'Der Schnellste. Eigene Waffe: Laser. Dazu Durchschuss.', { weapon: 'laser', pierce: 1 }, { sp: 0.25, tilt: 1.3, ex: 'tr_fire' }, 'sonic', 'Überschallknall', 1.8, 'boom', 'Fünf Schockwellen rasen durch alles hindurch.'),
+    X(23, 'Badewanne', 30, 'Eigene Waffe: Seifenblasen. Dazu Regenschirm und Schutzblase.', { umbrella: 1, shield: true, weapon: 'bubble' }, { sp: -0.05, tilt: 0.5, bob: 1.4, ex: 'bubp' }, 'foam', 'Schaumparty', 4.2, 'water', 'Schaumberge füllen die Luft und bremsen alles aus.'),
+    X(20, 'Hexenbesen', 32, 'Eigene Waffe: Strudel. Dazu Glücksklee.', { weapon: 'vortex', luck: 1 }, { sp: 0.08, tilt: 1.4, ex: 'tr_star' }, 'pumpkin', 'Kürbiszauber', 4, 'magic', 'Freche Kürbisse hüpfen kreuz und quer durchs Bild.'),
     X(18, 'Libelle', 34, 'Sehr wendig. Startet mit Schnellfeuer und Glückstreffern.', { rate: 1, crit: 1 }, { sp: 0.18, tilt: 0.8, bob: 1, ex: '' }, 'slash', 'Sirr-Klingen', 2.4, 'wind', 'Blitzschnell von Gegner zu Gegner, unverwundbar und mit scharfen Flügeln.'),
-    X(19, 'Fliegender Teppich', 38, 'Startet mit Jo-Jo und Sparschwein.', { weapon: 'yoyo', wl: 2, piggy: 1 }, { tilt: 1, bob: 2, ex: 'tr_star' }, 'genie', 'Flaschengeist', 3.8, 'magic', 'Ein Katzengeist aus der Lampe teilt riesige Pfotenhiebe aus.'),
-    X(21, 'Himmelslok', 40, 'Startet mit Konfetti-Kanone und Stachelrumpf.', { weapon: 'shotgun', thorns: 1, hp: 1 }, { sp: -0.08, tilt: 0.4, ex: 'puff' }, 'ghosttrain', 'Geisterzug', 3.4, 'engine', 'Ein langer Geisterzug donnert zweimal über den Bildschirm.'),
-    X(8, 'Fliegende Untertasse', 43, 'Startet mit Regenbogen-Strahl und Magnet.', { weapon: 'beam', magnet: 1 }, { sp: 0.05, tilt: 0.2, bob: 2, ex: '' }, 'tractor', 'Mutterschiff', 4, 'magic', 'Das Mutterschiff saugt Gegner mit seinem Lichtstrahl auf.'),
-    X(11, 'Bastelrakete', 46, 'Startet mit Chili-Flamme und Kometenschweif.', { weapon: 'fire', trail: 1 }, { sp: 0.15, ex: 'tr_fire' }, 'bigrocket', 'Countdown', 2.2, 'engine', 'Eine Riesenrakete fliegt zum stärksten Gegner und macht einen gewaltigen Knall.'),
-    X(17, 'Nachtschatten', 50, 'Startet mit Glückstreffern, Durchschuss und Abprallern.', { weapon: 'laser', crit: 1, pierce: 1, ricochet: 1 }, { sp: 0.12, ex: '' }, 'ghost', 'Schattenflug', 3.4, 'magic', 'Unsichtbar und unverwundbar markierst du Gegner. Am Ende knallt es überall.'),
-    X(24, 'Mecha-Drache', 55, 'Die Legende. Startet mit Chili-Flamme Stufe 3, Popcorn und einem Herz mehr.', { weapon: 'fire', wl: 3, popcorn: 1, hp: 1 }, { sp: 0.1, tilt: 0.8, bob: 1.6, ex: 'tr_fire' }, 'dragonfire', 'Drachenatem', 3.2, 'boom', 'Ein gewaltiger Feuerstrahl schwenkt über den ganzen Himmel.')
+    X(19, 'Fliegender Teppich', 38, 'Eigene Waffe: Jo-Jo. Dazu ein Sparschwein.', { weapon: 'yoyo', wl: 2, piggy: 1 }, { tilt: 1, bob: 2, ex: 'tr_star' }, 'genie', 'Flaschengeist', 3.8, 'magic', 'Ein Katzengeist aus der Lampe teilt riesige Pfotenhiebe aus.'),
+    X(21, 'Himmelslok', 40, 'Eigene Waffe: Konfetti-Kanone. Dazu ein Stachelrumpf.', { weapon: 'shotgun', thorns: 1, hp: 1 }, { sp: -0.08, tilt: 0.4, ex: 'puff' }, 'ghosttrain', 'Geisterzug', 3.4, 'engine', 'Ein langer Geisterzug donnert zweimal über den Bildschirm.'),
+    X(8, 'Fliegende Untertasse', 43, 'Eigene Waffe: Regenbogen-Strahl. Dazu ein Magnet.', { weapon: 'beam', magnet: 1 }, { sp: 0.05, tilt: 0.2, bob: 2, ex: '' }, 'tractor', 'Mutterschiff', 4, 'magic', 'Das Mutterschiff saugt Gegner mit seinem Lichtstrahl auf.'),
+    X(11, 'Bastelrakete', 46, 'Eigene Waffe: Chili-Flamme. Dazu ein Kometenschweif.', { weapon: 'fire', trail: 1 }, { sp: 0.15, ex: 'tr_fire' }, 'bigrocket', 'Countdown', 2.2, 'engine', 'Eine Riesenrakete fliegt zum stärksten Gegner und macht einen gewaltigen Knall.'),
+    X(17, 'Nachtschatten', 50, 'Eigene Waffe: Laser. Dazu Glückstreffer, Durchschuss und Abpraller.', { weapon: 'laser', crit: 1, pierce: 1, ricochet: 1 }, { sp: 0.12, ex: '' }, 'ghost', 'Schattenflug', 3.4, 'magic', 'Unsichtbar und unverwundbar markierst du Gegner. Am Ende knallt es überall.'),
+    X(24, 'Mecha-Drache', 55, 'Die Legende. Eigene Waffe: Chili-Flamme auf Stufe 3. Dazu Popcorn und ein Herz mehr.', { weapon: 'fire', wl: 3, popcorn: 1, hp: 1 }, { sp: 0.1, tilt: 0.8, bob: 1.6, ex: 'tr_fire' }, 'dragonfire', 'Drachenatem', 3.2, 'boom', 'Ein gewaltiger Feuerstrahl schwenkt über den ganzen Himmel.')
   ].sort((a, b) => a.id - b.id);
   // Workshop upgrades. One source of truth for numbers AND texts:
   //   lv[l]  – cumulative effect at level l (0..5); js/game.js reads these numbers (makePlayer / loadStage / flyHurt),
@@ -356,8 +439,10 @@
     M('perfect', 'Haarscharf', 'Weiche 25-mal perfekt aus.', 'perfect', 25, 150),
     M('bounce', 'Hüpfpilz', 'Springe 20-mal auf einem Pilz.', 'bounce', 20, 80),
     M('hives', 'Honigdieb', 'Öffne 15 Bienenstöcke.', 'hives', 15, 100),
-    M('syn', 'Tüftler', 'Entdecke 4 Synergien.', 'syn', 4, 200)
+    M('syn', 'Tüftler', 'Entdecke 4 Synergien.', 'syn', 4, 200),
+    M('legs3', 'Fernweh', 'Schaffe 3 Etappen in einem Endlos-Flug.', 'legs', 3, 300),
+    M('legs12', 'Einmal um die Welt', 'Schaffe 12 Etappen in einem Endlos-Flug.', 'legs', 12, 1000)
   ];
 
-  window.CONTENT = { HATS: HATS, PAINTS: PAINTS, SYNERGIES: SYNERGIES, RARITY: RARITY, WORLDS: WORLDS, STAGES: STAGES, ENEMIES: ENEMIES, BOSSES: BOSSES, POWERUPS: POWERUPS, PILOTS: PILOTS, PLANES: PLANES, UPGRADES: UPGRADES, UPG: UPG, MISSIONS: MISSIONS };
+  window.CONTENT = { START: START, UNLOCKS: UNLOCKS, OPENAT: OPENAT, HATS: HATS, PAINTS: PAINTS, SYNERGIES: SYNERGIES, RARITY: RARITY, WORLDS: WORLDS, STAGES: STAGES, ENEMIES: ENEMIES, BOSSES: BOSSES, POWERUPS: POWERUPS, PILOTS: PILOTS, PLANES: PLANES, UPGRADES: UPGRADES, UPG: UPG, MISSIONS: MISSIONS };
 })();

@@ -95,7 +95,7 @@
   let tab = 'home', busy = false;
   function go(t, silent) {
     if (!TABS.hasOwnProperty(t)) t = 'home';
-    closeSheet();
+    closeSheet(); $('guns').classList.remove('on');
     const changed = t !== tab; tab = t;
     Object.keys(TABS).forEach(k => $('scr-' + k).classList.toggle('on', k === t));
     document.querySelectorAll('#nav .tab').forEach(b => { const on = b.dataset.tab === t || (t === 'codex' && b.dataset.tab === 'home'); b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -134,6 +134,7 @@
     $('hero').innerHTML = crewDisplay(k, p) + '<b>' + PI.name + ' · ' + PL.name + '</b><span class="skc">' + img(PL.skill.icon) + '<span>Spezial: ' + PL.skill.name + '</span></span><span class="tx">Antippen: Pilot und Flugzeug wechseln</span>';
     $('playTxt').textContent = all ? 'Nochmal fliegen' : clears() || (S.stats.runs | 0) ? 'Weiterfliegen' : 'Losfliegen';
     $('playSub').textContent = st.code + ' ' + st.name;
+    $('homeGun').innerHTML = gunRow(); $('btnEndless').hidden = !F.endlessOpen();
     $('goal').innerHTML = goalHtml(goalData(F.next()), 0, '');
   }
 
@@ -141,7 +142,7 @@
   function starsHtml(n, a, b) { let h = ''; for (let i = 0; i < 3; i++) h += img(i < n ? (a || 'star1') : (b || 'star0')); return h; }
   function renderMap() {
     const cur = nextStage(), curOpen = !(S.stages[cur] && S.stages[cur].done);
-    let h = '';
+    const eo = F.endlessOpen(), er = S.endless; let h = '<div class="card wc endl' + (eo ? '' : ' lock') + '"><button type="button" id="endlGo" class="endb">' + img(eo ? 'fx_tornado0' : 'lock') + '<span><b>Endlos-Flug</b><small>' + (eo ? 'Durch alle Welten, so weit du kommst. Zufällige Gegner, nach jeder Etappe ein Boss.' : 'Schaffe Stufe ' + C.STAGES[C.STAGES.length - 1].code + ', dann geht die Reise ohne Ende los.') + '</small>' + (eo && er.dist ? '<small class="gold">Rekord: ' + er.dist.toLocaleString('de-CH') + ' m · ' + er.legs + (er.legs === 1 ? ' Etappe' : ' Etappen') + '</small>' : '') + '</span></button></div>';
     C.WORLDS.forEach((W, wi) => {
       const open = F.stageOpen(wi * 4), boss = C.BOSSES[W.boss];
       let got = 0; for (let k = 0; k < 4; k++) { const r = S.stages[wi * 4 + k]; if (r) got += r.stars | 0; }
@@ -158,6 +159,20 @@
     });
     $('stages').innerHTML = h;
   }
+  // ---------------------------------------------------------------- main weapon: chosen before the flight
+  const unlockText = id => { const k = C.OPENAT[id]; return k < 0 ? '' : 'Stufe ' + C.STAGES[k].code + ' schaffen'; };
+  function gunRow() { const g = C.POWERUPS[F.gun()]; return '<button type="button" class="gunrow" data-guns="1">' + img('cap_' + g.id) + '<span><small>Deine Waffe</small><b>' + g.name + '</b></span><u>Wechseln</u></button>'; }
+  let gunFrom = null;
+  function renderGuns() {
+    const cur = F.gun(), list = Object.keys(C.POWERUPS).map(k => C.POWERUPS[k]).filter(p => p.cat === 'w').sort((a, b) => C.OPENAT[a.id] - C.OPENAT[b.id]), g = C.POWERUPS[cur];
+    $('gunsInfo').textContent = list.filter(q => F.pickOpen(q.id)).length + '/' + list.length;
+    $('gunsNow').innerHTML = img('cap_' + cur) + '<span><b>' + g.name + '</b><span class="tx">' + g.desc + '</span></span>';
+    $('gunsList').innerHTML = list.map(q => { const o = F.gunOpen(q.id); return '<button type="button" class="card gtile' + (q.id === cur ? ' sel' : '') + (o ? '' : ' shut') + '" data-id="' + q.id + '" aria-pressed="' + (q.id === cur) + '">' + img('cap_' + q.id) + '<b>' + q.name + '</b>' + (o ? (F.pickOpen(q.id) ? '' : '<span class="tx">von deinem Flugzeug</span>') : '<span class="tx">' + img('lock') + unlockText(q.id).replace(' schaffen', '') + '</span>') + '</button>'; }).join('');
+  }
+  function openGuns(from) { gunFrom = from || null; renderGuns(); $('guns').classList.add('on'); $('gunsList').scrollTop = 0; $('gunsBack').focus({ preventScroll: true }); sfx('ui'); }
+  function closeGuns() { if (!$('guns').classList.contains('on')) return; $('guns').classList.remove('on'); const r = document.querySelector('#sheet.on .gunrow'); if (r) r.outerHTML = gunRow(); render(); }
+  function gunsClick(e) { const t = e.target.closest('.gtile'); if (!t) return; sndInit(); busy = true; const ok = F.select('weapon', t.dataset.id); busy = false; if (!ok) { restart(t, 'shake'); return; } const y = $('gunsList').scrollTop; renderGuns(); $('gunsList').scrollTop = y; restart($('gunsNow'), 'pop'); }
+
   let sheetStage = -1, sheetT = 0, sheetInvoker = null;
   function openSheet(i, invoker) {
     const st = C.STAGES[i], rec = S.stages[i], W = C.WORLDS[st.world], stars = rec ? rec.stars | 0 : 0;
@@ -171,8 +186,13 @@
     h += '<span>Belohnung</span><b>+' + st.reward + ' Eicheln</b>';
     if (!(rec && rec.done)) h += '<span>' + (st.boss ? 'Erster Sieg' : 'Erstes Mal') + '</span><b>+' + st.first + ' Eicheln</b>';
     if (stars < 3) h += '<span>Alle 3 Goldeicheln</span><b>+' + st.star3 + ' Eicheln</b>';
-    $('sheetBody').innerHTML = h + '</div>';
+    $('sheetBody').innerHTML = h + '</div>' + gunRow();
     $('sheet').classList.add('on'); $('sheetGo').focus({preventScroll:true}); sfx('ui');
+  }
+  function openEndless(invoker) {
+    const er = S.endless; sheetStage = 'endless'; sheetT = Date.now(); sheetInvoker = invoker || null; $('sheetTitle').textContent = 'Endlos-Flug';
+    $('sheetBody').innerHTML = '<span class="tx">Eine Reise durch alle Welten. Dein Flugzeug behält alles, was du unterwegs einsammelst. Nach jeder Etappe wartet ein Boss, danach gibt es ein Herz zurück.</span><div class="kv"><span>Weitester Flug</span><b>' + (er.dist ? er.dist.toLocaleString('de-CH') + ' m' : 'noch keiner') + '</b><span>Meiste Etappen</span><b>' + er.legs + '</b><span>Bester Stil</span><b>' + er.score.toLocaleString('de-CH') + ' Punkte</b></div>' + gunRow();
+    $('sheet').classList.add('on'); $('sheetGo').focus({ preventScroll: true }); sfx('ui');
   }
   function closeSheet(restoreFocus = true) {
     sheetStage = -1; $('sheet').classList.remove('on');
@@ -183,7 +203,7 @@
   // ---------------------------------------------------------------- hangar
   function renderHangar() {
     const k = curPlane(), p = curPilot(), PL = C.PLANES[k], PI = C.PILOTS[p], ts = F.totalStars();
-    $('hprev').innerHTML = '<div class="plate">' + crewDisplay(k, p) + '</div><b class="nm">' + PI.name + ' · ' + PL.name + '</b>' +
+    $('hprev').innerHTML = '<div class="plate">' + crewDisplay(k, p) + '</div><b class="nm">' + PI.name + ' · ' + PL.name + '</b>' + gunRow() +
       '<span class="tx">' + PI.animal + ': ' + PI.desc + '</span><span class="tx">' + PL.name + ': ' + PL.desc + '</span>' +
       '<span class="skc"><span>' + img(PL.skill.icon) + 'Spezial: ' + PL.skill.name + '</span><span class="tx">' + PL.skill.desc + '</span></span>';
     $('planeInfo').textContent = C.PLANES.filter(q => F.planeOpen(q.id)).length + '/' + C.PLANES.length + ' · ' + ts + ' Goldeicheln';
@@ -286,29 +306,31 @@
   // ---------------------------------------------------------------- collection
   function renderCodex() {
     const T = S.stats, n = v => (v | 0).toLocaleString('de-CH'), box = (id, name, text, on) => '<div class="card' + (on ? '' : ' un') + '">' + img(id) + '<span><b class="nm">' + (on ? name : '???') + '</b><span class="tx">' + text + '</span></span></div>';
-    const cats = [['w', 'Waffen', 'Eine ist aktiv. Karten verbessern sie oder tauschen sie aus.'], ['p', 'Talente', 'Bleiben den ganzen Flug über aktiv.'], ['i', 'Boni', 'Wirken sofort oder für kurze Zeit.']];
+    const cats = [['w', 'Hauptwaffen', 'Wähle eine vor dem Flug. Sie bleibt dir bis zum Ende.'], ['m', 'Umbauten', 'Verwandeln deine Hauptwaffe. Alle lassen sich kombinieren.'], ['p', 'Talente', 'Bleiben den ganzen Flug über aktiv.'], ['i', 'Boni', 'Wirken sofort oder für kurze Zeit.']];
     let h = '<h3 class="sec"><span>Rekorde</span></h3><div class="lexi">' + [['nut', 'Abschüsse', n(T.kills)], ['ic_power', 'Beste Kombo', 'x' + n(T.maxCombo)], ['ic_evade', 'Perfekt ausgewichen', n(T.perfect)], ['acorn', 'Eicheln gesammelt', n(T.acornsTotal)], ['star1', 'Flüge', n(T.runs)], ['it_honey', 'Bienenstöcke geöffnet', n(T.hives)]].map(q => box(q[0], q[1], q[2], true)).join('') + '</div>';
     h += '<h3 class="sec"><span>Boss-Trophäen</span></h3><div class="lexi">' + Object.keys(C.BOSSES).map(k => box(C.BOSSES[k].f + '0', C.BOSSES[k].name.replace(/^d(er|ie) /, ''), S.trophy[k] ? S.trophy[k] + '-mal besiegt' : 'Noch nicht besiegt', S.trophy[k])).join('') + '</div>';
     h += '<h3 class="sec"><span>Glückskäfer (' + S.lady.length + '/' + C.STAGES.length + ')</span><small>In jeder Stufe versteckt sich einer.</small></h3><div class="lexi">' + C.STAGES.map((q, i) => box('lady1', q.code + ' ' + q.name, S.lady.indexOf(i) >= 0 ? 'Gefunden' : q.code + ': noch versteckt', S.lady.indexOf(i) >= 0)).filter((q, i) => S.lady.indexOf(i) >= 0 || F.stageOpen(i)).join('') + '</div>';
     h += '<h3 class="sec"><span>Gegner-Lexikon</span></h3><div class="lexi">' + Object.keys(C.ENEMIES).map(k => box(C.ENEMIES[k].f + (C.ENEMIES[k].frames === 1 ? '' : '0'), C.ENEMIES[k].name, T['k_' + k] ? n(T['k_' + k]) + ' besiegt' : 'Noch nie besiegt', T['k_' + k])).join('') + '</div>';
-    h += '<h3 class="sec"><span>Synergien (' + Object.keys(S.syn).length + '/' + C.SYNERGIES.length + ')</span><small>Zwei Power-ups, die zusammen mehr können.</small></h3><div class="grid cgrid">' + C.SYNERGIES.map(q => '<div class="card ccd">' + img('cap_' + q.need[0]) + '<b>' + (S.syn[q.id] ? q.name : '???') + '</b><span class="tx">' + C.POWERUPS[q.need[0]].name + ' + ' + C.POWERUPS[q.need[1]].name + (S.syn[q.id] ? ': ' + q.desc : '') + '</span></div>').join('') + '</div>';
+    h += '<h3 class="sec"><span>Synergien (' + Object.keys(S.syn).length + '/' + C.SYNERGIES.length + ')</span><small>Zwei Power-ups, die zusammen mehr können.</small></h3><div class="grid cgrid">' + C.SYNERGIES.map(q => '<div class="card ccd">' + img('cap_' + q.need[0].split('|')[0]) + '<b>' + (S.syn[q.id] ? q.name : '???') + '</b><span class="tx">' + q.need.map(l => l.split('|').map(k => C.POWERUPS[k].name).join(' oder ')).join(' + ') + (S.syn[q.id] ? ': ' + q.desc : '') + '</span></div>').join('') + '</div>';
     cats.forEach(c => {
       const list = Object.keys(C.POWERUPS).map(k => C.POWERUPS[k]).filter(p => p.cat === c[0]);
-      h += '<h3 class="sec"><span>' + c[1] + ' (' + list.length + ')</span><small>' + c[2] + '</small></h3><div class="grid cgrid">' +
-        list.map(p => '<div class="card ccd c' + p.cat + '">' + img('cap_' + p.id) + '<b>' + p.name + '</b><span class="tx">' + p.desc + (p.max > 1 ? ' Bis Stufe ' + p.max + '.' : '') + '</span></div>').join('') + '</div>';
+      h += '<h3 class="sec"><span>' + c[1] + ' (' + list.filter(q => F.pickOpen(q.id)).length + '/' + list.length + ')</span><small>' + c[2] + '</small></h3><div class="grid cgrid">' +
+        list.map(p => F.pickOpen(p.id) ? '<div class="card ccd c' + p.cat + '">' + img('cap_' + p.id) + '<b>' + p.name + '</b><span class="tx">' + p.desc + (p.max > 1 ? ' Bis Stufe ' + p.max + '.' : '') + '</span></div>' : '<div class="card ccd shut c' + p.cat + '">' + img('cap_' + p.id) + '<b>???</b><span class="tx">' + unlockText(p.id) + '</span></div>').join('') + '</div>';
     });
     $('codex').innerHTML = h;
   }
 
   // ---------------------------------------------------------------- result / fail screens
   function crashTip(res) {
+    if (res.run) return 'Umbauten passen immer. Im Endlos-Flug zahlen sich Schutzblasen, Naschkatze und Picknick besonders aus.';
     if (res.phase === 'boss') return 'Im Bosskampf: Weiche zuerst aus. Die Spezialfähigkeit hilft, wenn dir Geschosse den Weg abschneiden.';
     if (res.phase === 'finale') return 'Du hast das Finale erreicht. Hebe eine Spezialladung für die letzte Welle auf.';
     if (res.stage === 0 && res.time < 18) return 'Kurze Bewegungen reichen. Flitz schiesst von selbst; du kannst dich aufs Ausweichen konzentrieren.';
     if (res.skillUses === 0) return 'Leuchtet der Spezialknopf? Mit X, Leertaste oder einem Tipp setzt du die Spezialfähigkeit ein.';
-    if (res.level < 4) return 'Verbessere beim Level-up deine aktive Waffe. So bleiben dir mehr Wege zwischen den Gegnern frei.';
+    if (res.level < 4) return 'Nimm beim Level-up Umbauten und Waffen-Stufen für deine Hauptwaffe. So bleiben dir mehr Wege zwischen den Gegnern frei.';
     return 'Deine Eicheln bleiben dir. In der Werkstatt verbessern Rumpf und Wumms deinen nächsten Flug.';
   }
+  const FAILT = $('failTitle').textContent;
   let resTimers = [], resSkip = null;
   function clearRes() { resTimers.forEach(clearTimeout); resTimers = []; resSkip = null; }
   function renderResult(res) {
@@ -319,12 +341,14 @@
       $('btnNext').style.display = res.hasNext ? '' : 'none';
       $('btnMenu2').classList.toggle('ghost', !!res.hasNext);
     }
-    let h = '<div class="rHead"><span class="tx">' + st.code + ' ' + st.name + (win && res.firstClear ? ' <span class="tag">Neu geschafft</span>' : '') + (res.record ? ' <span class="tag g">Rekord: ' + res.score + '</span>' : '') + '</span>';
+    const run = res.run; $('failTitle').textContent = run ? 'Reise zu Ende!' : FAILT;
+    let h = '<div class="rHead"><span class="tx">' + (run ? 'Endlos-Flug' + (run.record ? ' <span class="tag g">Neuer Rekord!</span>' : '') : st.code + ' ' + st.name) + (win && res.firstClear ? ' <span class="tag">Neu geschafft</span>' : '') + (res.record ? ' <span class="tag g">Rekord: ' + res.score + '</span>' : '') + '</span>';
     if (win) h += '<span class="rank k' + res.rank + '" aria-label="Wertung ' + res.rank + '">' + res.rank + '</span>';
     if (win) h += '<div class="rStars" aria-label="' + res.stars + ' von 3 Goldeicheln">' + [0, 1, 2].map(k => img(res.gold[k] ? 'gold' : 'gold_e', res.gold[k] ? 'rv' : 'e')).join('') + '</div>';
     h += '</div><div class="rCols"><div class="rCol"><ul class="rLines">';
     res.rewards.forEach(r => { h += '<li class="rv"><span>' + r.label + '</span><b data-n="' + r.acorns + '">+' + r.acorns + '</b></li>'; });
     h += '</ul><div class="rTotal rv"><span>' + (win ? 'Beute' : 'Behalten') + '</span><span><b data-n="' + res.acorns + '">+' + res.acorns + '</b>' + img('acorn') + '</span></div>';
+    if (run) h += '<div class="rTotal rv"><span>Flugstrecke</span><span><b>' + run.dist.toLocaleString('de-CH') + ' m</b></span></div><div class="rTotal rv"><span>Etappen</span><span><b>' + run.legs + '</b></span></div>';
     h += '<div class="rStats"><span>Zeit <b>' + fmtTime(res.time) + '</b></span><span>Abschüsse <b>' + res.kills + '</b></span><span>Kombo <b>x' + res.maxCombo + '</b></span><span>Flug-Stufe <b>' + res.level + '</b></span></div>';
     h += '</div><div class="rCol">';
     if (!win && Number.isFinite(res.progress)) {
@@ -333,8 +357,8 @@
       h += '<div class="rRoute"><span>' + label + '</span><span class="bar g"><i style="width:0%" data-w="' + p + '"></i></span></div>';
     }
     res.newUnlocks.forEach(u => {
-      const icn = u.kind === 'plane' ? planeFrame(u.id, curPilot()) : u.kind === 'world' ? C.BOSSES[C.WORLDS[u.id].boss].f + '0' : u.kind === 'hat' ? 'hat' + u.id : u.kind === 'paint' ? 'pl_' + curPlane() + '_' + curPilot() + '_0@' + S.hat + '.' + u.id : 'star1';
-      h += '<div class="rNew rv" data-s="unlock">' + img(icn) + '<span><span class="tag">Neu</span> ' + (u.kind === 'plane' ? 'Flugzeug ' : u.kind === 'world' ? 'Welt ' : u.kind === 'hat' ? 'Hut ' : u.kind === 'paint' ? 'Lackierung ' : 'Stufe ') + u.name + '</span></div>';
+      const icn = u.kind === 'plane' ? planeFrame(u.id, curPilot()) : u.kind === 'world' ? C.BOSSES[C.WORLDS[u.id].boss].f + '0' : u.kind === 'gun' || u.kind === 'power' ? 'cap_' + u.id : u.kind === 'hat' ? 'hat' + u.id : u.kind === 'paint' ? 'pl_' + curPlane() + '_' + curPilot() + '_0@' + S.hat + '.' + u.id : 'star1';
+      h += '<div class="rNew rv" data-s="unlock">' + img(icn) + '<span><span class="tag">Neu</span> ' + (u.kind === 'plane' ? 'Flugzeug ' : u.kind === 'world' ? 'Welt ' : u.kind === 'gun' ? 'Waffe ' : u.kind === 'power' ? (C.POWERUPS[u.id].cat === 'm' ? '' : 'Power-up ') : u.kind === 'hat' ? 'Hut ' : u.kind === 'paint' ? 'Lackierung ' : 'Stufe ') + u.name + '</span>' + (u.kind === 'gun' ? '<button type="button" class="btn ghost eq" data-gun="' + u.id + '">Ausrüsten</button>' : '') + '</div>';
     });
     res.missions.forEach(m => { h += '<button type="button" class="goal rdy rNew m rv" data-go="missions" data-s="mission">' + img('acorn') + '<span><span class="tag g">Auftrag</span> ' + m.name + ': +' + m.reward + ' abholen</span></button>'; });
     h += goalHtml(goalData(next).filter(r => r.go !== 'missions' || !res.missions.length), res.acorns, 'rv');
@@ -368,6 +392,7 @@
     resSkip = () => { clearRes(); els.forEach(e => { e.classList.add('in'); const n = e.querySelector('b[data-n]'); if (n) { if (n._ct) clearInterval(n._ct); n.textContent = '+' + n.dataset.n; } }); bars(); };
   }
   function resClick(e) {
+    const q = e.target.closest('[data-gun]'); if (q) { sndInit(); if (F.select('weapon', q.dataset.gun)) { q.textContent = 'Ausgerüstet'; q.disabled = true; } return; }
     const g = e.target.closest('[data-go]');
     if (g) { sndInit(); F.toMenu(); go(g.dataset.go); return; }
     if (resSkip) resSkip();
@@ -377,9 +402,9 @@
   function renderPause(b) {
     b = b || F.build(); if (!b) return;
     const PL = C.PLANES[b.plane], PI = C.PILOTS[b.pilot], st = C.STAGES[b.stage], PU = C.POWERUPS;
-    let h = '<div class="pzTop"><span class="skc">' + img('pilot' + b.pilot) + '<span>' + st.code + ' ' + st.name + ' · Flug-Stufe ' + b.level + '</span></span>' +
+    let h = '<div class="pzTop"><span class="skc">' + img('pilot' + b.pilot) + '<span>' + (b.run ? 'Endlos · Etappe ' + (b.run.n + 1) + ' ' + b.run.name : st.code + ' ' + st.name) + ' · Flug-Stufe ' + b.level + '</span></span>' +
       '<span class="skc">' + img(PL.skill.icon) + '<span class="gold">' + PL.skill.name + ' ' + b.charges + '/' + b.cap + '</span></span></div><div class="grid">';
-    h += '<span class="bi w">' + img('cap_' + b.weapon.id) + '<span>' + (PU[b.weapon.id] ? PU[b.weapon.id].name : b.weapon.id) + '</span><b>St. ' + b.weapon.lvl + '</b></span>';
+    h += '<span class="bi w">' + img('cap_' + b.weapon.id) + '<span>' + b.weapon.name + '</span><b>St. ' + b.weapon.lvl + '</b></span>';
     b.items.forEach(it => { if (PU[it.id]) h += '<span class="bi">' + img('cap_' + it.id) + '<span>' + PU[it.id].name + '</span><b>' + (PU[it.id].max > 1 ? 'St. ' + it.lvl : '') + '</b></span>'; });
     if (b.shield && !b.items.some(it => it.id === 'shield')) h += '<span class="bi">' + img('cap_shield') + '<span>Schutzblase</span><b></b></span>';
     $('build').innerHTML = h + '</div>' + (b.items.length ? '' : '<p class="tx" style="margin-top:8px">Noch keine Talente. Sammle Erfahrung für die nächste Karte!</p>');
@@ -392,14 +417,19 @@
   $('goal').addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
   $('btnCodex').addEventListener('click', () => go('codex'));
   $('btnCodexBack').addEventListener('click', () => go('home'));
+  $('btnEndless').addEventListener('click', e => openEndless(e.currentTarget));
   $('stages').addEventListener('click', e => {
+    const eb = e.target.closest('#endlGo'); if (eb) { sndInit(); if (F.endlessOpen()) openEndless(eb); else { sfx('deny'); restart(eb, 'shake'); } return; }
     const n = e.target.closest('.node'); if (!n) return; sndInit();
     const i = +n.dataset.i; if (!F.stageOpen(i)) { sfx('deny'); restart(n, 'shake'); return; }
     openSheet(i, n);
   });
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-guns]'); if (b && F.state() === 'menu') { sndInit(); openGuns(b); } });
+  $('gunsList').addEventListener('click', gunsClick); $('gunsBack').addEventListener('click', () => { sfx('ui'); closeGuns(); }); $('guns').addEventListener('click', e => { if (e.target === $('guns')) closeGuns(); });
+  addEventListener('keydown', e => { if ($('guns').classList.contains('on') && e.code === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); closeGuns(); } else if ($('guns').classList.contains('on') && e.code === 'Enter' && !(e.target.closest && e.target.closest('button'))) e.stopImmediatePropagation(); }, true);
   $('sheetBack').addEventListener('click', () => { sfx('ui'); closeSheet(); });
   $('sheet').addEventListener('click', e => { if (e.target === $('sheet') && Date.now() - sheetT > 400) closeSheet(); });   // a double tap on a map node must not close the panel again
-  $('sheetGo').addEventListener('click', () => { const i = sheetStage; if (i < 0) return; sndInit(); sfx('ui'); closeSheet(false); F.startStage(i); });
+  $('sheetGo').addEventListener('click', () => { const i = sheetStage; if (i < 0) return; sndInit(); sfx('ui'); closeSheet(false); if (i === 'endless') F.startEndless(); else F.startStage(i); });
   addEventListener('keydown', e => {
     if (!$('sheet').classList.contains('on') || F.state() !== 'menu') return;
     if (e.code === 'Escape') { e.preventDefault(); closeSheet(); e.stopPropagation(); }
