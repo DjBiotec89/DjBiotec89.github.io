@@ -1,4 +1,4 @@
-/* FLITZ lands, second half: enchanted forest, garden pond, snow mountains, thunder sky, paper universe. See js/lands.js for the format. */
+/* WildNutz lands, second half: enchanted forest, garden pond, snow mountains, thunder sky, paper universe. See js/lands.js for the format. */
 (function () {
   'use strict';
   const LANDS = window.LANDS, S = window.SCENE, K = S.kit, WK = window.WORLDKIT, LK = window.LANDKIT, Pix = K.Pix, B = K.B, hex = K.hex, rng = K.rng, TAU = Math.PI * 2, GW = WK.GW, GH = WK.GH, w1 = WK.w1, mk = LK.mk, strip = LK.strip;

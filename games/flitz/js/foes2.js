@@ -1,4 +1,4 @@
-// FLITZ – the 30 travellers. They turn up as guests in the normal stages (from world 3 on, one group per stage) and everywhere in the endless flight.
+// WildNutz – the 30 travellers. They turn up as guests in the normal stages (from world 3 on, one group per stage) and everywhere in the endless flight.
 // Same contract as js/foes.js. Rule: every attack is announced, few bullets, all pink.
 (function () {
   'use strict';

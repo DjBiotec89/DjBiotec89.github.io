@@ -1,4 +1,4 @@
-// FLITZ – interactive world: things that react when you fly past, touch or shoot them. None of them costs a heart.
+// WildNutz – interactive world: things that react when you fly past, touch or shoot them. None of them costs a heart.
 // Component system: a thing is a picture plus a list of components with parameters. Components implement any of
 //   init(o,c) upd(o,dt,c) touch(o,dt,c) shot(o,n,c) and share the object o = { x, y, w, h, t, st, hp, s:[sprites] }.
 // New things only need an entry in TYPES and a place in PLAN.

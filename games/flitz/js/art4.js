@@ -1,4 +1,4 @@
-// FLITZ – art for the 20 newer main weapons, the 14 conversions, the newer talents and bonuses (js/arsenal.js).
+// WildNutz – art for the 20 newer main weapons, the 14 conversions, the newer talents and bonuses (js/arsenal.js).
 // Same toolkit and scale as sprites.js. Own shots are never pink: pink belongs to enemy bullets.
 (function () {
   'use strict';

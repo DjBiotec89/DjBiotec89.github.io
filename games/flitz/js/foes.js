@@ -1,4 +1,4 @@
-// FLITZ – enemies of worlds 6 to 12. One entry per type in G.FOES: init(e, w) after spawning, upd(e, dt) every step,
+// WildNutz – enemies of worlds 6 to 12. One entry per type in G.FOES: init(e, w) after spawning, upd(e, dt) every step,
 // fr(e, time) picks the frame (0 / 1 or a frame name), draw(e, c0, time) for extras, die(e) when it is beaten; extra sprites e.spr2 and e.sb are freed by the engine.
 // window.FOESEG: their formations for the stage scripts (buildWaves in game.js). Rule: every attack is announced, few bullets, all pink.
 (function () {

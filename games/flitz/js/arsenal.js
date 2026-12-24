@@ -1,4 +1,4 @@
-// FLITZ – the main weapon: 20 newer guns, and the conversions that rebuild whichever gun was chosen before the flight.
+// WildNutz – the main weapon: 20 newer guns, and the conversions that rebuild whichever gun was chosen before the flight.
 // The gun itself never changes in the air. Every conversion (POWERUPS cat 'm') changes its shots visibly: colour, number, path, effect.
 // Damage is budgeted: extras (twins, fan, rain ...) share a fixed percentage of the volley's damage, so many small shots are not stronger.
 (function () {

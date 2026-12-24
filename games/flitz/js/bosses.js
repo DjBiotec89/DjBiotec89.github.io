@@ -1,4 +1,4 @@
-// FLITZ – boss modules. One entry per boss in G.BOSSM: start (intro), upd (phases + attacks), draw, end (defeat).
+// WildNutz – boss modules. One entry per boss in G.BOSSM: start (intro), upd (phases + attacks), draw, end (defeat).
 // Shared frame: PHASES with a health floor – the bar stops there, the boss is locked for a moment, bullets vanish, the next phase starts.
 // The Brummkönigin is the reference; the other bosses still use the shorter behaviour in game.js.
 (function () {

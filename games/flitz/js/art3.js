@@ -1,4 +1,4 @@
-// FLITZ – art for worlds 6 to 10: ten new enemies, five new bosses, boss effects. Same toolkit and scale as sprites.js. Loads after art2.js.
+// WildNutz – art for worlds 6 to 10: ten new enemies, five new bosses, boss effects. Same toolkit and scale as sprites.js. Loads after art2.js.
 (function () {
   'use strict';
   const A = window.ART, K = A.kit, B = K.B, O = K.O, W = '#ffffff', E = K.EYE, TAU = Math.PI * 2, add = A.addFx, eyeL = K.eyeL, PNK = '#f79aa6', RED = '#e5423c';

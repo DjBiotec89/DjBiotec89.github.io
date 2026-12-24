@@ -1,4 +1,4 @@
-// FLITZ – scenery painter: skies, three parallax strips, a front fringe and the ground of the five worlds.
+// WildNutz – scenery painter: skies, three parallax strips, a front fringe and the ground of the five worlds.
 // Everything is painted per pixel from small hand-picked ramps: Bayer-dithered gradients, foliage and clouds
 // made of lit sphere clusters, light beams, glows. Props are drawn with the lit Buf toolkit from sprites.js.
 // Strips are 1024x512 px, tile horizontally and stand on the bottom edge of the view (ground line = y 448).

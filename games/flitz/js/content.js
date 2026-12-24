@@ -1,4 +1,4 @@
-// FLITZ – all game content as data: worlds, stages, enemies, power-ups, pilots, planes, workshop upgrades.
+// WildNutz – all game content as data: worlds, stages, enemies, power-ups, pilots, planes, workshop upgrades.
 // Texts are Hochdeutsch with Swiss spelling (ss). Sizes (w/h) are hit boxes in game units (1 unit = 1 screen px; enemy sprites are designed at 2 px per unit and rasterised at half size).
 (function () {
   'use strict';
@@ -391,7 +391,7 @@
   const UPGRADES = [
     U('hull', 'Rumpf', '+1 Herz auf Stufe 1, 3 und 5. Stufe 2 und 4: Notreparatur.', 'ic_hull',
       [{ hp: 0, repair: 0 }, { hp: 1, repair: 0 }, { hp: 1, repair: 1 }, { hp: 2, repair: 1 }, { hp: 2, repair: 2 }, { hp: 3, repair: 2 }],
-      (n, o) => n.hp > o.hp ? '+1 Herz (gesamt +' + n.hp + ')' : 'Notreparatur: ' + n.repair + '× pro Flug gibt es beim letzten Herz eines zurück'),
+      (n, o) => n.hp > o.hp ? '+1 Herz (gesamt +' + n.hp + ')' : 'Notreparatur: ' + n.repair + '-mal pro Flug gibt es beim letzten Herz eines zurück'),
     U('power', 'Wumms', '+8% Schaden pro Stufe.', 'ic_power', lin('dmg', 0.08), n => '+8% Schaden (gesamt +' + pc(n.dmg) + ')'),
     U('rate', 'Schnellfeuer', '+5% Feuerrate pro Stufe.', 'ic_rate', lin('rate', 0.05), n => '+5% Feuerrate (gesamt +' + pc(n.rate) + ')'),
     U('magnet', 'Magnet', 'Grössere Sammelreichweite pro Stufe.', 'ic_magnet', lin('mag', 0.45), n => '+45% Sammelreichweite (gesamt +' + pc(n.mag) + ')'),

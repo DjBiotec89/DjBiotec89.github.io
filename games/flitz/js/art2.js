@@ -1,4 +1,4 @@
-// FLITZ – art for the interactive world: things in the garden, three new bees and beetles, new weapons, flight and weather effects.
+// WildNutz – art for the interactive world: things in the garden, three new bees and beetles, new weapons, flight and weather effects.
 // Same toolkit and scale as sprites.js (2 design px per unit, lit from the top left). Loads after planes.js.
 (function () {
   'use strict';

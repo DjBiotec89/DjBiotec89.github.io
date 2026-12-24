@@ -1,4 +1,4 @@
-// FLITZ – wood, paper and gold: the frames of the whole interface as small pixel pictures (nine-slice), drawn once at start,
+// WildNutz – wood, paper and gold: the frames of the whole interface as small pixel pictures (nine-slice), drawn once at start,
 // plus the settings panel. No image files, so the look stays in one place.
 (function () {
   'use strict';

@@ -1,4 +1,4 @@
-// FLITZ – hangar art: the hulls of planes 5-24, the effects of their special skills and the skill badges.
+// WildNutz – hangar art: the hulls of planes 5-24, the effects of their special skills and the skill badges.
 // Designs use the 96x72 frame of the first five planes (2 design px per unit): the nose points right, the pilot's head sits at
 // `head` [dx, dy] (0 pose: head centre 43/22), back() is painted behind the pilot, front() before him. p = 0/1 animation frame.
 (function () {

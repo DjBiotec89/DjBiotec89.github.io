@@ -1,0 +1,47 @@
+// WildNutz – art of hangar and workshop: small signs (ic_...), and the eight aircraft parts of the workshop.
+// Every part is drawn in six states: blueprint, wood, copper, steel, gold, crystal. PARTS.get(id, level) returns a small canvas.
+(function () {
+  'use strict';
+  const A = window.ART, K = A.kit, B = K.B, O = K.O, W = '#ffffff', TAU = Math.PI * 2, star = K.starPts, add = (n, b) => A.addFx(n, b);
+  const ic = (n, fn, o, w, h) => { const b = B(w || 30, h || 30); fn(b); b.outline(o || O); add(n, b); };
+  const Y = '#ffd45c', YL = '#fff3b0', R = '#e5523c', BR = '#a8683c', BL = '#e0a468', ST = '#c2ccdc', SD = '#7a86a0';
+  // ---------------------------------------------------------------- signs
+  ic('ic_tabplane', b => { b.poly([[2, 11], [7, 13], [10, 18], [4, 18]], R); b.cap(8, 17, 21, 17, 4.4, 4.6, R); b.ell(15, 14, 3.4, 3, '#a8e4ff'); b.poly([[10, 17], [19, 17], [14, 26], [9, 26]], Y); b.ell(26, 17, 1.8, 9, YL); b.ell(25, 17, 2, 2, SD); });
+  ic('ic_tabpilot', b => { b.ell(15, 15, 11, 11, BR); b.ell(15, 20, 7, 6, BL, '*'); b.rect(3, 11, 24, 3, '#5a3218', '*'); b.ell(10, 13, 4.6, 4.6, Y); b.ell(20, 13, 4.6, 4.6, Y); b.ell(10, 13, 3, 3, '#8ad8ff', '*'); b.ell(20, 13, 3, 3, '#8ad8ff', '*'); b.rect(9, 11, 2, 1, W, '*'); b.rect(19, 11, 2, 1, W, '*'); b.ell(15, 19, 2, 1.4, '#3a2018', '*'); });
+  ic('ic_tabgun', b => { b.cap(9, 18, 21, 9, 5, 4, SD); b.cap(20, 10, 25, 6, 4.6, 4.6, ST); b.ell(25, 6, 2.4, 2.4, '#3a3a50', '*'); b.ell(9, 20, 6, 6, BR); b.ell(9, 20, 2.4, 2.4, Y, '*'); b.rect(3, 25, 13, 3, BR); });
+  ic('ic_tabwear', b => { b.ell(15, 21, 13, 4, '#7a4ac0'); b.poly([[8, 20], [10, 6], [20, 6], [22, 20]], '#9a6ae0'); b.rect(8, 16, 14, 3, Y, '*'); b.ell(15, 6, 5, 1.8, '#b890f0'); b.poly(star(15, 17.5, 3.4, 1.6, 5), YL, '*'); });
+  ic('ic_prev', b => b.poly([[21, 3], [21, 27], [5, 15]], Y)); ic('ic_next', b => b.poly([[9, 3], [9, 27], [25, 15]], Y));
+  ic('ic_check', b => { b.cap(6, 16, 12, 23, 2.8, 2.8, '#8af26a'); b.cap(12, 23, 24, 7, 2.8, 2.8, '#8af26a'); }, '#1c5a24');
+  ic('ic_arrow', b => { b.rect(2, 7, 9, 5, Y); b.poly([[10, 2], [18, 9.5], [10, 17]], Y); }, '#5a3218', 21, 20);
+  ic('ic_speed', b => { b.poly([[2, 22], [9, 9], [27, 3], [22, 12], [15, 18], [8, 23]], '#8ad8ff'); b.cap(4, 22, 23, 6, 0.8, 0.8, W, '*'); b.cap(10, 26, 22, 26, 1.1, 1.1, '#c8f0ff'); b.cap(15, 22, 26, 20, 1.1, 1.1, '#c8f0ff'); });
+  ic('ic_charge', b => { b.poly([[17, 2], [6, 17], [14, 17], [11, 28], [24, 12], [16, 12]], Y); b.poly([[16, 5], [10, 15], [15, 14]], YL, '*'); });
+  ic('ic_hammer', b => { b.cap(8, 26, 18, 12, 2.2, 2.2, BR); b.poly([[10, 6], [15, 2], [28, 12], [23, 18]], ST); b.poly([[10, 6], [15, 2], [18, 4], [13, 9]], SD, '*'); });
+  ic('ic_brush', b => { b.cap(12, 17, 25, 4, 1.8, 2.2, BR); b.poly([[8, 17], [13, 22], [15, 18], [12, 15]], ST); b.ell(7, 23, 5.4, 4.6, '#4ac8a8'); b.ell(5, 21, 2, 1.4, '#c8fff0', '*'); });
+  ic('ic_parts', b => { b.poly(Array.from({ length: 32 }, (_, i) => { const a = i / 32 * TAU, q = i % 4 < 2 ? 12.4 : 9; return [15 + Math.cos(a) * q, 15 + Math.sin(a) * q]; }), Y); b.ell(15, 15, 5, 5, '#6a3c18'); });
+
+  // ---------------------------------------------------------------- parts: m = [shadow, body, light] of the material, L = level
+  const MAT = [['#24508c', '#3a70b4', '#8cc8ff'], ['#7c4424', '#b8743e', '#eab478'], ['#9c4826', '#de7a42', '#ffc496'], ['#66748e', '#a6b4ca', '#eef4ff'], ['#c07c18', '#ffc83c', '#fff4ac'], ['#4c84e8', '#94dcff', '#ffffff']];
+  const NAME = ['Bauplan', 'Holz', 'Kupfer', 'Stahl', 'Gold', 'Kristall'];
+  const rivet = (b, l, m) => l.forEach(q => { b.rect(q[0], q[1], 2, 2, m[2], '*'); b.rect(q[0] + 1, q[1] + 1, 1, 1, m[0], '*'); });
+  const DRAW = {
+    hull(b, m, L) { b.poly([[24, 3], [42, 9], [40, 28], [24, 45], [8, 28], [6, 9]], m[0]); b.poly([[24, 7], [38, 12], [36, 27], [24, 40], [12, 27], [10, 12]], m[1]); b.poly([[24, 7], [24, 40], [12, 27], [10, 12]], m[2], [m[1]]); b.poly([[24, 9], [24, 37], [14, 26], [12, 13]], m[1], [m[2]]); b.ell(20, 20, 5.4, 5, '#ff7a7a', '*'); b.ell(28, 20, 5.4, 5, '#ff7a7a', '*'); b.poly([[14.8, 22], [33.2, 22], [24, 32]], '#ff7a7a', '*'); b.ell(19, 18, 1.8, 1.4, W, '*'); if (L > 1) rivet(b, [[11, 12], [35, 12], [23, 9]], m); if (L > 2) rivet(b, [[13, 26], [33, 26], [23, 38]], m); if (L > 3) { b.poly([[4, 8], [9, 8], [9, 20], [3, 14]], m[1]); b.poly([[44, 8], [39, 8], [39, 20], [45, 14]], m[1]); } },
+    power(b, m, L) { b.cap(14, 32, 33, 17, 9, 7, m[1]); b.cap(33, 17, 38, 13, 8.4, 8.4, m[0]); b.ell(39, 12, 4.6, 5, '#2a2438', '*'); b.cap(13, 28, 30, 14, 1.6, 1.4, m[2], '*'); b.ell(13, 35, 9.4, 9.4, m[0]); b.ell(13, 35, 6, 6, m[1], '*'); b.ell(13, 35, 2.2, 2.2, m[2], '*'); if (L > 1) b.poly([[19, 20], [24, 16], [31, 26], [26, 30]], m[0], '*'); if (L > 2) rivet(b, [[22, 21], [27, 26]], m); if (L > 3) b.cap(28, 30, 36, 24, 3, 3, m[1]); b.rect(6, 42, 16, 4, '#6a3c20'); },
+    rate(b, m, L) { const n = L < 2 ? 2 : L < 4 ? 3 : 4; for (let i = 0; i < n; i++) { const y = 24 + (i - (n - 1) / 2) * 8.6; b.cap(16, y, 40, y, 3.2, 3.2, m[1]); b.rect(17, y - 2, 22, 1, m[2], '*'); b.rect(41, y - 1.6, 2, 3, '#2a2438', '*'); } b.ell(12, 24, 10, 16, m[0]); b.ell(11, 24, 6.6, 12, m[1], '*'); b.poly(Array.from({ length: 24 }, (_, i) => { const a = i / 24 * TAU, q = i % 4 < 2 ? 5.4 : 3.6; return [11 + Math.cos(a) * q, 24 + Math.sin(a) * q]; }), m[2], '*'); b.rect(28, 24 - n * 4.8, 4, n * 9.6, m[0]); },
+    magnet(b, m, L) { b.cap(12, 14, 12, 28, 6.4, 6.4, m[1]); b.cap(36, 14, 36, 28, 6.4, 6.4, m[1]); b.cap(13, 32, 24, 39, 6.4, 6.4, m[1]); b.cap(35, 32, 24, 39, 6.4, 6.4, m[1]); b.rect(5, 6, 14, 8, W); b.rect(29, 6, 14, 8, W); b.rect(8, 16, 2, 14, m[2], '*'); b.rect(32, 16, 2, 14, m[2], '*'); for (let i = 0; i < L; i++) { b.rect(5, 17 + i * 3, 14, 1.4, i % 2 ? m[0] : '#ff9440', '*'); b.rect(29, 17 + i * 3, 14, 1.4, i % 2 ? m[0] : '#ff9440', '*'); } if (L > 2) b.poly([[22, 3], [26, 3], [24, 10], [28, 10], [21, 21], [23, 13], [20, 13]], '#ffe45c'); },
+    bombs(b, m, L) { const n = Math.min(5, 1 + L), P = [[14, 30], [33, 30], [24, 19], [9, 16], [39, 16]]; b.rect(3, 37, 42, 8, m[0]); b.rect(3, 37, 42, 3, m[1], '*'); b.rect(3, 6, 4, 34, m[1]); b.rect(41, 6, 4, 34, m[1]); if (L > 2) b.rect(3, 4, 42, 4, m[1]); for (let i = n - 1; i >= 0; i--) { const q = P[i]; b.ell(q[0], q[1], 7.4, 7.4, i === 2 ? '#ff8a3c' : '#4a5474'); b.ell(q[0] - 2.4, q[1] - 2.6, 2.4, 1.8, W, '*'); b.rect(q[0] - 2, q[1] - 10, 4, 3, m[1]); } rivet(b, [[4, 41], [42, 41]], m); },
+    xp(b, m, L) { b.poly([[6, 9], [22, 6], [24, 9], [26, 6], [42, 9], [42, 41], [26, 38], [24, 41], [22, 38], [6, 41]], m[0]); b.poly([[9, 8], [22, 5], [23, 34], [9, 37]], '#fff6dc', '*'); b.poly([[26, 5], [39, 8], [39, 37], [25, 34]], '#f0dfb8', '*'); [14, 19, 24].forEach(y => { b.rect(11, y, 9, 1.4, '#c8a878', '*'); }); b.poly(star(32, 20, 7, 3.2, 5), m[1], '*'); b.poly(star(32, 20, 3.6, 1.8, 5), m[2], '*'); if (L > 1) b.rect(22, 4, 4, 38, m[1], '*'); if (L > 2) { b.rect(4, 7, 5, 5, m[1]); b.rect(39, 7, 5, 5, m[1]); b.rect(4, 37, 5, 5, m[1]); b.rect(39, 37, 5, 5, m[1]); } if (L > 3) b.poly([[29, 34], [34, 35], [34, 46], [31, 43], [29, 46]], '#ff7a4c'); },
+    luck(b, m, L) { b.ell(24, 25, 20, 20, m[0]); b.ell(24, 25, 17, 17, m[1], '*'); b.ell(24, 25, 13.6, 13.6, m[0], '*'); b.ell(24, 25, 12.6, 12.6, '#1f5a3c', '*'); b.cap(24, 26, 29, 36, 1.4, 1.2, '#3fa04a', '*'); [[-5, -5], [5, -5], [-5, 4.4], [5, 4.4]].forEach(q => { b.ell(23.6 + q[0], 24 + q[1], 5, 5, '#6ad85a', '*'); b.ell(22.4 + q[0], 22.6 + q[1], 1.6, 1.4, '#d4ffb0', '*'); }); b.ell(23.6, 23.8, 2, 2, '#e8ffc0', '*'); if (L) b.rect(21, 1, 6, 6, m[1]); if (L > 1) rivet(b, [[23, 8], [7, 24], [39, 24], [23, 40]], m); if (L > 3) rivet(b, [[12, 12], [35, 12], [12, 36], [35, 36]], m); },
+    revive(b, m, L) { const w = 12 + L * 1.4; [-1, 1].forEach(s => { [[0, 0, 1], [0, 6, 0.86], [1, 12, 0.66]].forEach((q, i) => b.poly([[24 + s * 6, 18 + q[1]], [24 + s * (9 + w * q[2]), 9 + q[1] * 1.3], [24 + s * (10 + w * q[2] * 0.96), 15 + q[1] * 1.3], [24 + s * 6, 26 + q[1]]], i % 2 ? m[2] : i ? m[1] : W)); }); b.ell(18.6, 24, 7, 7, '#ff7a7a'); b.ell(29.4, 24, 7, 7, '#ff7a7a'); b.poly([[12.4, 27], [35.6, 27], [24, 40]], '#ff7a7a'); b.ell(17, 22, 2.4, 1.8, W, '*'); K.ring(b, 24, 6, 9, 3.6, 2, m[1]); if (L > 2) b.rect(16, 29, 16, 2.6, m[1], '*'); }
+  };
+  const cache = {};
+  function get(id, L) {
+    const key = id + L; if (cache[key]) return cache[key]; const b = B(48, 48); DRAW[id](b, MAT[L], L); b.outline(L ? '#2c1410' : '#a8dcff'); const c = document.createElement('canvas'); c.width = c.height = 48; const g = c.getContext('2d'); b.draw(g, 0, 0);
+    if (!L) {                                                // not built yet: a blueprint, everything in blue ink
+      const d = g.getImageData(0, 0, 48, 48), q = d.data, lum = i => (q[i] * 0.3 + q[i + 1] * 0.59 + q[i + 2] * 0.11), src = Array.from({ length: 48 * 48 }, (_, i) => q[i * 4 + 3] ? lum(i * 4) : -1);
+      for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) { const i = y * 48 + x, v = src[i]; if (v < 0) continue; const e = Math.abs(v - (x < 47 ? src[i + 1] : v)) > 26 || Math.abs(v - (y < 47 ? src[i + 48] : v)) > 26; const c2 = e ? [168, 220, 255] : (x + y) % 6 === 0 ? [62, 112, 170] : [36, 76, 132]; q[i * 4] = c2[0]; q[i * 4 + 1] = c2[1]; q[i * 4 + 2] = c2[2]; }
+      g.putImageData(d, 0, 0);
+    }
+    return cache[key] = c;
+  }
+  const url = {}; window.PARTS = { get: get, url: (id, L) => url[id + L] || (url[id + L] = get(id, L).toDataURL()), mat: NAME, col: MAT, ids: Object.keys(DRAW) };
+})();

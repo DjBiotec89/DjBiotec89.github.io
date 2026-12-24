@@ -1,4 +1,4 @@
-// FLITZ – flight feel: evade (barrel roll / dash), perfect dodge, swoop, low flying, faces and tail of the pilot, visible damage,
+// WildNutz – flight feel: evade (barrel roll / dash), perfect dodge, swoop, low flying, faces and tail of the pilot, visible damage,
 // wing trails, speed lines, take-off and victory loop. One button for all evading: what happens depends on how you fly.
 (function () {
   'use strict';

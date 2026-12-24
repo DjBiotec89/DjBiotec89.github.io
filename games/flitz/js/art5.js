@@ -1,4 +1,4 @@
-// FLITZ – art of the 30 "travellers": enemies that turn up as rare guests in all worlds and fill the endless flight (behaviour: js/foes2.js).
+// WildNutz – art of the 30 "travellers": enemies that turn up as rare guests in all worlds and fill the endless flight (behaviour: js/foes2.js).
 // Same toolkit and scale as art3.js: 2 design px per unit, lit from the top left, everybody looks to the left.
 (function () {
   'use strict';

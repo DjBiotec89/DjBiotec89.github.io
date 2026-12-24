@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>FLITZ – Kleiner Held, grosse Welt (Testbuild)</title>
+<title>WildNutz – Kleiner Held, grosse Welt (Testbuild)</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="flitz-build" content="20261224-titel">
+<meta name="flitz-build" content="20261224-wildnutz">
 <meta name="theme-color" content="#2a160c">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="description" content="FLITZ ist ein Pixelart-Arcade-Shooter mit einem Eichhörnchen im Flugzeug.">
+<meta name="description" content="WildNutz ist ein Pixelart-Arcade-Shooter mit einem Eichhörnchen im Flugzeug.">
 <style>@font-face{font-family:'Press Start 2P';font-display:swap;src:url(assets/fonts/press-start-2p-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'VT323';font-display:swap;size-adjust:122%;src:url(assets/fonts/vt323-latin-400-normal.woff2) format('woff2')}</style>
 <style>
 :root{--night:#1a1430;--violet:#3a2a6a;--gold:#f6cd3c;--gold-d:#c98f1a;--cream:#fdf1d6;--ink:#1c0e08;--red:#d8372f}
@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 img{image-rendering:pixelated}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/flight-deck.css?v=20261224-titel">
+<link rel="stylesheet" href="assets/flight-deck.css?v=20261224-wildnutz">
 </head>
 <body>
 
@@ -289,46 +289,7 @@ body.lowfx .ov *,body.lowfx .ov *::before{animation:none!important;transition:no
 .kv{display:grid;grid-template-columns:auto auto;gap:4px 16px;text-align:left}
 .kv b{text-align:right;color:var(--gold);font-weight:normal;font-size:1em}
 
-/* hangar */
-.hangar{display:grid;grid-template-columns:minmax(200px,30%) 1fr;gap:14px;align-items:start}
-.hprev{position:sticky;top:0;display:flex;flex-direction:column;gap:7px;align-items:center;text-align:center}
-.hprev .pl{width:192px;height:144px;animation:bob 1.6s ease-in-out infinite alternate}
-.hprev .plate{background:radial-gradient(closest-side,rgba(246,205,60,.3),rgba(246,205,60,0) 72%)}
-.hprev .skc{align-items:flex-start;flex-direction:column;gap:4px;width:100%;padding:7px 8px}
-.hprev .skc span{display:flex;align-items:center;gap:6px}
-.hprev .skc .tx{font-size:.95em}
-.pcd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:start}
-.pcd>img{width:96px;height:72px}
-.pcd.pilot>img{width:64px;height:64px}
-.pcd .inf{display:flex;flex-direction:column;gap:4px;min-width:0}
-.pcd>b,.pcd .full{grid-column:1/-1;min-width:0}
-#planes{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
-.pcd .ft{grid-column:1/-1;display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
-.pcd .ft .bar{flex:1;min-width:70px}
-.pcd .act{font-size:1em;padding:.5em .9em;margin-left:auto}
-.pcd .skl{grid-column:1/-1;display:grid;grid-template-columns:24px minmax(0,1fr);gap:2px 7px;align-items:center;background:rgba(28,14,8,.6);padding:5px 6px}
-.pcd .skl img{width:24px;height:24px;grid-row:span 2;align-self:start}
-.pcd.plane>img{grid-row:span 2}
-.pcd.plane .inf{order:1}.pcd.plane .ft{order:2;grid-column:2;align-self:end}.pcd.plane .skl{order:3}.pcd.plane .act{padding:.7em 1.1em}
-.wgrid{display:grid;gap:7px;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));margin-bottom:10px}
-.wtile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 5px;text-align:center;font:inherit;color:inherit;cursor:pointer;min-height:104px}
-.wtile>img{width:96px;height:72px;object-fit:contain;image-rendering:pixelated}.wtile.hat>img{width:72px;height:60px}.wtile.shut>img{opacity:.55}
-.wtile .tx img{width:11px;height:13px;margin-right:4px;vertical-align:-2px}.wtile .pr{display:inline-flex;gap:4px;align-items:center;color:var(--dim)}.wtile .pr.can{color:var(--gold)}.wtile .pr img{width:12px;height:14px}
-.wtile b{font-family:'VT323',monospace;font-weight:400;font-size:18px;line-height:1;overflow-wrap:normal;max-width:100%}#app .wtile .tag{align-self:center}
-.pcd .lk{position:absolute;right:8px;top:8px;width:20px;height:24px}
-@media (orientation:portrait){.hangar{grid-template-columns:1fr}.hprev{position:static}.hprev .pl{width:240px;height:180px}}
-@media (min-width:1000px) and (min-height:600px){.hprev .pl{width:288px;height:216px}#planes{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
-
-/* workshop */
-.ucd{display:grid;grid-template-columns:52px 1fr;gap:6px 10px;align-items:center}
-.ucd>img{width:52px;height:52px}
-.ucd .inf{display:flex;flex-direction:column;gap:5px;min-width:0}
-.ucd .tx,.ucd .nx,.ucd>.tag{grid-column:1/-1}
-.ucd>.tag{justify-self:start}
-.ucd .nx{color:var(--green);min-height:3.4em}
-.ucd .act{grid-column:1/-1;font-size:1.05em;padding:.5em .6em;width:100%}
-.ucd.max .nx{color:var(--gold)}
-
+/* hangar and workshop: end of assets/flight-deck.css */
 /* missions */
 .mgrid{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 .mcd{display:grid;grid-template-columns:1fr auto;gap:5px 10px;align-items:center}
@@ -441,7 +402,7 @@ body.lowfx .rv{opacity:1}
     <div class="scr on" id="scr-home">
       <button class="hero" type="button" id="hero" aria-label="Flitz macht ein Kunststück"></button>
       <div class="home">
-        <div class="hLogo"><h1 class="vh">FLITZ</h1><div id="logoArt" aria-hidden="true"></div><p class="sub"><span>Kleiner Held, grosse Welt</span></p></div>
+        <div class="hLogo"><h1 class="vh">WildNutz</h1><div id="logoArt" aria-hidden="true"></div><p class="sub"><span>Kleiner Held, grosse Welt</span></p></div>
         <div class="deck">
           <button class="btn" id="btnPlay" type="button"><img id="playIcon" alt=""><span><b id="playTxt">Losfliegen</b><small id="playSub"></small></span></button>
           <div id="homeRow"><div id="homeGun"></div><button class="btn green" id="btnEndless" type="button" hidden>Endlos-Flug</button></div>
@@ -453,23 +414,21 @@ body.lowfx .rv{opacity:1}
 
     <div class="scr" id="scr-map"><div class="wrap" id="stages"></div></div>
 
-    <div class="scr" id="scr-hangar"><div class="wrap hangar">
-      <div class="hprev" id="hprev"></div>
-      <div>
-        <h3 class="sec">Flugzeuge <small id="planeInfo"></small></h3>
-        <div class="grid" id="planes"></div>
-        <h3 class="sec">Piloten <small id="pilotInfo"></small></h3>
-        <div class="grid" id="pilots"></div>
-        <h3 class="sec">Garderobe <small id="wearInfo"></small></h3>
-        <div class="wgrid" id="hats" aria-label="Hüte"></div>
-        <div class="wgrid" id="paints" aria-label="Lackierungen"></div>
-      </div>
-    </div></div>
+    <div class="scr room" id="scr-hangar">
+      <canvas id="hgC" aria-hidden="true"></canvas>
+      <div id="hgTabs" role="tablist" aria-label="Hangar"></div>
+      <div id="hgStage"><div id="hgSpot"></div><button type="button" class="hgAr" id="hgPrev" aria-label="Zurück"></button><button type="button" class="hgAr" id="hgNext" aria-label="Weiter"></button></div>
+      <div id="hgStrip"></div>
+      <div class="hgCard" id="hgInfo"></div>
+    </div>
 
-    <div class="scr" id="scr-shop"><div class="wrap">
-      <h3 class="sec">Dauerhafte Verbesserungen <small id="shopInfo"></small></h3>
-      <div class="grid" id="shop"></div>
-    </div></div>
+    <div class="scr room" id="scr-shop">
+      <canvas id="wsC" aria-hidden="true"></canvas>
+      <div id="shop" aria-label="Bauteile"></div>
+      <div id="wsSpot"></div>
+      <div class="hgCard" id="wsInfo"></div>
+      <span id="shopInfo" hidden></span>
+    </div>
 
     <div class="scr" id="scr-missions"><div class="wrap">
       <h3 class="sec"><span id="missInfo"></span><button class="btn green" id="btnClaimAll" type="button">Alle abholen</button></h3>
@@ -556,31 +515,33 @@ body.lowfx .rv{opacity:1}
 </div>
 
 <script src="../vendor/three-r128.min.js"></script>
-<script src="js/sprites.js?v=20261224-titel"></script>
-<script src="js/planes.js?v=20261224-titel"></script>
-<script src="js/art2.js?v=20261224-titel"></script>
-<script src="js/art3.js?v=20261224-titel"></script>
-<script src="js/art4.js?v=20261224-titel"></script>
-<script src="js/art5.js?v=20261224-titel"></script>
-<script src="js/hud.js?v=20261224-titel"></script>
-<script src="js/scenery.js?v=20261224-titel"></script>
-<script src="js/content.js?v=20261224-titel"></script>
-<script src="js/audio.js?v=20261224-titel"></script>
-<script src="js/world.js?v=20261224-titel"></script>
-<script src="js/lands.js?v=20261224-titel"></script>
-<script src="js/lands2.js?v=20261224-titel"></script>
-<script src="js/lands3.js?v=20261224-titel"></script>
-<script src="js/flight.js?v=20261224-titel"></script>
-<script src="js/objects.js?v=20261224-titel"></script>
-<script src="js/arsenal.js?v=20261224-titel"></script>
-<script src="js/foes.js?v=20261224-titel"></script>
-<script src="js/foes2.js?v=20261224-titel"></script>
-<script src="js/bosses.js?v=20261224-titel"></script>
-<script src="js/bosses2.js?v=20261224-titel"></script>
-<script src="js/game.js?v=20261224-titel"></script>
-<script src="js/meta.js?v=20261224-titel"></script>
-<script src="js/unlock.js?v=20261224-titel"></script>
-<script src="js/title.js?v=20261224-titel"></script>
+<script src="js/sprites.js?v=20261224-wildnutz"></script>
+<script src="js/planes.js?v=20261224-wildnutz"></script>
+<script src="js/art2.js?v=20261224-wildnutz"></script>
+<script src="js/art3.js?v=20261224-wildnutz"></script>
+<script src="js/art4.js?v=20261224-wildnutz"></script>
+<script src="js/art5.js?v=20261224-wildnutz"></script>
+<script src="js/art6.js?v=20261224-wildnutz"></script>
+<script src="js/hud.js?v=20261224-wildnutz"></script>
+<script src="js/scenery.js?v=20261224-wildnutz"></script>
+<script src="js/content.js?v=20261224-wildnutz"></script>
+<script src="js/audio.js?v=20261224-wildnutz"></script>
+<script src="js/world.js?v=20261224-wildnutz"></script>
+<script src="js/lands.js?v=20261224-wildnutz"></script>
+<script src="js/lands2.js?v=20261224-wildnutz"></script>
+<script src="js/lands3.js?v=20261224-wildnutz"></script>
+<script src="js/flight.js?v=20261224-wildnutz"></script>
+<script src="js/objects.js?v=20261224-wildnutz"></script>
+<script src="js/arsenal.js?v=20261224-wildnutz"></script>
+<script src="js/foes.js?v=20261224-wildnutz"></script>
+<script src="js/foes2.js?v=20261224-wildnutz"></script>
+<script src="js/bosses.js?v=20261224-wildnutz"></script>
+<script src="js/bosses2.js?v=20261224-wildnutz"></script>
+<script src="js/game.js?v=20261224-wildnutz"></script>
+<script src="js/meta.js?v=20261224-wildnutz"></script>
+<script src="js/unlock.js?v=20261224-wildnutz"></script>
+<script src="js/hangar.js?v=20261224-wildnutz"></script>
+<script src="js/title.js?v=20261224-wildnutz"></script>
 <script>
 if (!window.FLITZ || !window.META) {
   document.getElementById('title').classList.remove('on');

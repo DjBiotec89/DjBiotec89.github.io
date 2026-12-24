@@ -1,4 +1,4 @@
-// FLITZ – pixel art drawn in code (64x64 sprites). A small shape rasteriser builds every frame from
+// WildNutz – pixel art drawn in code (64x64 sprites). A small shape rasteriser builds every frame from
 // ellipses, capsules and polygons. Every shape carries a surface normal, so outline() can light the part:
 // light from the top left, hue-shifted colour ramps (warm highlights, violet shadows), coloured outlines,
 // contact shadows between parts, fur clusters and gloss depending on the material (= base colour).

@@ -1,4 +1,4 @@
-// FLITZ – bosses of worlds 2 to 12. They share one frame (intro, three phases with a health floor, defeat) and a library of attacks (ATK).
+// WildNutz – bosses of worlds 2 to 12. They share one frame (intro, three phases with a health floor, defeat) and a library of attacks (ATK).
 // A boss is data: three phases with a list of attacks [name, options], its own signature move, what it sheds, what the sky does.
 // Rules: every attack is announced (trembling, lit lanes, marks, arrows), there is always a gap, all bullets are pink.
 (function () {

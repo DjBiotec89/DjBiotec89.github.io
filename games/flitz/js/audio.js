@@ -1,4 +1,4 @@
-// FLITZ – tiny WebAudio chiptune synth. No samples, no network: oscillators + one shared noise buffer.
+// WildNutz – tiny WebAudio chiptune synth. No samples, no network: oscillators + one shared noise buffer.
 // window.SND = { init, sfx(name, arg), music(name|null), setMuted, isMuted, pause,
 //                setVolume(kind, v), current(), list }   (last three are additions, see bottom)
 // Signal path:  voices -> sfxBus / (songBus -> musicBus) -> compressor (limiter) -> master (mute) -> destination

@@ -1,4 +1,4 @@
-/* FLITZ lands – every world except the garden: what the background is made of, where things stand, which weather passes by.
+/* WildNutz lands – every world except the garden: what the background is made of, where things stand, which weather passes by.
    js/world.js moves and lights them. Fields: see the comment above LANDS in js/world.js. Things are painted at 2 px per unit. */
 (function () {
   'use strict';

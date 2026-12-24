@@ -1,4 +1,4 @@
-// FLITZ – meta layer: hub (start, world map, hangar, workshop, missions, collection), result / fail screens and the pause panel.
+// WildNutz – meta layer: hub (start, world map, hangar, workshop, missions, collection), result / fail screens and the pause panel.
 // Builds only on the public window.FLITZ API of js/game.js. All texts Hochdeutsch with Swiss spelling.
 (function () {
   'use strict';
@@ -99,7 +99,7 @@
     const changed = t !== tab; tab = t;
     Object.keys(TABS).forEach(k => $('scr-' + k).classList.toggle('on', k === t));
     document.querySelectorAll('#nav .tab').forEach(b => { const on = b.dataset.tab === t || (t === 'codex' && b.dataset.tab === 'home'); b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    $('hubTitle').textContent = TABS[t]; $('title').classList.toggle('ttl', t === 'home');
+    $('hubTitle').textContent = TABS[t]; $('title').classList.toggle('ttl', t === 'home'); $('title').classList.toggle('room', t === 'hangar' || t === 'shop'); if (changed && t === 'hangar' && window.HANGAR) window.HANGAR.enter();
     if (changed) $('scr-' + t).scrollTop = 0;
     if (!silent && changed) sfx('ui');
     render(); if (t === 'map' && changed) { const n = document.querySelector('#stages .node.cur'); if (n) { const c = n.closest('.wc'), sc = $('scr-map'); sc.scrollTop = Math.max(0, c.offsetTop - 60); } }      // ten worlds: jump to the current one
@@ -121,11 +121,10 @@
   }
 
   // ---------------------------------------------------------------- home
-  const crewDisplay = (k, p) => '<span class="crewDisplay"><img class="pl" data-pl="pl_' + k + '_' + p + '_" src="' + ic(planeFrame(k, p)) + '" alt=""></span>';
 
   // The hero on the start and hangar screens is alive: turning propeller, blinking, a happy face now and then.
   setInterval(() => {
-    if (document.hidden || F.state() !== 'menu' || (tab !== 'home' && tab !== 'hangar') || lowFx()) return;
+    if (document.hidden || F.state() !== 'menu' || (tab !== 'home') || lowFx()) return;
     const t = performance.now(), b = t % 5200, pose = b > 1500 && b < 1640 || b > 3900 && b < 4030 ? 'pose1_' : b > 4030 ? 'pose2_' : '', pr = Math.floor(t / 90) % 2;
     $('scr-' + tab).querySelectorAll('[data-pl]').forEach(el => { const n = el.dataset.pl + pose + pr; if (el.dataset.f !== n) { el.src = ic(n); el.dataset.f = n; } });
   }, 65);
@@ -200,83 +199,9 @@
     sheetInvoker = null;
   }
 
-  // ---------------------------------------------------------------- hangar
-  function renderHangar() {
-    const k = curPlane(), p = curPilot(), PL = C.PLANES[k], PI = C.PILOTS[p], ts = F.totalStars();
-    $('hprev').innerHTML = '<div class="plate">' + crewDisplay(k, p) + '</div><b class="nm">' + PI.name + ' · ' + PL.name + '</b>' + gunRow() +
-      '<span class="tx">' + PI.animal + ': ' + PI.desc + '</span><span class="tx">' + PL.name + ': ' + PL.desc + '</span>' +
-      '<span class="skc"><span>' + img(PL.skill.icon) + 'Spezial: ' + PL.skill.name + '</span><span class="tx">' + PL.skill.desc + '</span></span>';
-    $('planeInfo').textContent = C.PLANES.filter(q => F.planeOpen(q.id)).length + '/' + C.PLANES.length + ' · ' + ts + ' Goldeicheln';
-    $('pilotInfo').textContent = S.pilots.filter(Boolean).length + '/' + C.PILOTS.length;
-    $('planes').innerHTML = C.PLANES.slice().sort((a, b) => a.stars - b.stars).map(q => {
-      const open = F.planeOpen(q.id), sel = q.id === k;
-      return '<div class="card pcd plane' + (sel ? ' sel' : '') + (open ? '' : ' lock') + '" data-k="' + q.id + '">' + '<b>' + q.name + '</b>' + img(planeFrame(q.id, p)) +
-        '<div class="inf"><span class="tx">' + q.desc + '</span></div>' +
-        '<div class="skl">' + img(q.skill.icon) + '<span class="gold">Spezial: ' + q.skill.name + '</span><span class="tx">' + q.skill.desc + '</span></div>' +
-        '<div class="ft">' + (open ? (sel ? '<span class="tag g">Gewählt</span>' : '<button type="button" class="btn ghost act">Wählen</button>')
-          : img('lock') + '<span class="gold">' + ts + '/' + q.stars + ' Goldeicheln</span><span class="bar"><i style="width:' + pct(ts, q.stars) + '%"></i></span>') + '</div></div>';
-    }).join('');
-    $('pilots').innerHTML = C.PILOTS.map(q => {
-      const own = !!S.pilots[q.id], sel = q.id === p, can = S.acorns >= q.cost;
-      return '<div class="card pcd pilot' + (sel ? ' sel' : '') + '" data-k="' + q.id + '">' + img('pilot' + q.id) +
-        '<div class="inf"><b>' + q.name + '</b><span class="gold">' + q.animal + '</span><span class="tx">' + q.desc + '</span></div>' +
-        '<div class="ft">' + (own ? (sel ? '<span class="tag g">Gewählt</span>' : '<button type="button" class="btn ghost act">Wählen</button>')
-          : (can ? '' : '<span class="tx">Noch ' + (q.cost - S.acorns) + '</span><span class="bar"><i style="width:' + pct(S.acorns, q.cost) + '%"></i></span>') +
-            '<button type="button" class="btn act' + (can ? ' green' : ' poor') + '">Kaufen ' + q.cost + img('acorn') + '</button>') + '</div></div>';
-    }).join('');
-    renderWear();
-  }
-  // Garderobe: hats for the pilot, paint for the chosen plane. Looks only.
-  function renderWear() {
-    const k = curPlane(), p = curPilot(), tile = (kind, q, sel) => {
-      const open = F.wearOpen(kind, q.id), can = S.acorns >= q.cost, pic = kind === 'hat' ? (q.id ? img('hat' + q.id) : img('pilot' + p)) : '<img src="' + ic('pl_' + k + '_' + p + '_0@' + S.hat + '.' + q.id) + '" alt="">';
-      return '<button type="button" class="card wtile ' + kind + (sel ? ' sel' : '') + (open ? '' : ' shut') + '" data-kind="' + kind + '" data-k="' + q.id + '" aria-pressed="' + sel + '">' + pic + '<b>' + q.name + '</b>' +
-        (sel ? '<span class="tag g">An</span>' : open ? '<span class="tx">Anziehen</span>' : q.boss ? '<span class="tx">' + img('lock') + 'Besiege ' + C.BOSSES[q.boss].name.replace(/^der /, 'den ') + '</span>' : '<span class="pr' + (can ? ' can' : '') + '">' + q.cost + img('acorn') + '</span>') + '</button>'; };
-    const n = C.HATS.concat(C.PAINTS).filter(q => q.id).length, have = C.HATS.filter(q => q.id && F.wearOpen('hat', q.id)).length + C.PAINTS.filter(q => q.id && F.wearOpen('paint', q.id)).length;
-    $('wearInfo').textContent = have + '/' + n; $('hats').innerHTML = C.HATS.map(q => tile('hat', q, S.hat === q.id)).join(''); $('paints').innerHTML = C.PAINTS.map(q => tile('paint', q, (S.paint[k] || 0) === q.id)).join('');
-  }
-  function wearClick(e) {
-    const t = e.target.closest('.wtile'); if (!t) return; const kind = t.dataset.kind, k = +t.dataset.k; sndInit(); busy = true; let ok = true, bought = false;
-    if (!F.wearOpen(kind, k)) ok = bought = F.buy(kind, k); if (ok) ok = F.select(kind, k); busy = false; if (!ok) { restart(t, 'shake'); return; }
-    if (kind === 'paint') sfx('reward', 1); render(); restart($('hprev').querySelector('.pl'), 'pop'); if (bought) restart(document.querySelector('.wtile.' + kind + '[data-k="' + k + '"]'), 'pop'); if (bought && window.UNLOCK) window.UNLOCK.show([{ kind: kind, id: k }]);
-  }
-  function hangarClick(e) {
-    const card = e.target.closest('.pcd'); if (!card) return;
-    const k = +card.dataset.k, isPlane = card.classList.contains('plane'); sndInit(); busy = true;
-    let ok = false, bought = false;
-    if (isPlane) ok = k === curPlane() ? null : F.select('plane', k);
-    else if (S.pilots[k]) ok = k === curPilot() ? null : F.select('pilot', k);
-    else if (e.target.closest('.act')) { const r = e.target.closest('.act'); ok = F.buy('pilot', k); if (ok) { bought = true; F.select('pilot', k); window.UNLOCK && window.UNLOCK.show([{ kind: 'pilot', id: k }]); } else restart(r, 'shake'); }
-    else ok = null;
-    busy = false;
-    if (ok === false) { restart(card, 'shake'); return; }
-    if (ok === null) return;
-    render();
-    restart($('hprev').querySelector('.pl'), 'pop');
-    if (bought) restart(document.querySelector('#pilots .pcd[data-k="' + k + '"]'), 'pop');
-  }
-
-  // ---------------------------------------------------------------- workshop
-  function renderShop() {
-    let lv = 0; C.UPGRADES.forEach(u => { lv += up(u.id); });
-    $('shopInfo').textContent = lv + '/' + C.UPGRADES.length * 5 + ' Stufen';
-    $('shop').innerHTML = C.UPGRADES.map(u => {
-      const l = up(u.id), max = l >= u.max, can = !max && S.acorns >= u.cost[l];
-      let pips = ''; for (let i = 0; i < u.max; i++) pips += '<i' + (i < l ? ' class="f"' : '') + '></i>';
-      return '<div class="card ucd' + (max ? ' max sel' : '') + '" data-id="' + u.id + '">' + img(u.icon) + '<div class="inf"><b>' + u.name + '</b><div class="pips" aria-label="Stufe ' + l + ' von ' + u.max + '">' + pips + '</div></div>' +
-        '<span class="tx">' + u.desc + '</span><span class="nx">' + (max ? 'Voll ausgebaut!' : 'Stufe ' + (l + 1) + ': ' + u.say(l + 1)) + '</span>' +
-        (max ? '<span class="tag">Maximal</span>' : '<button type="button" class="btn act' + (can ? ' green' : ' poor') + '">' + (can ? 'Kaufen ' : 'Noch ' + (u.cost[l] - S.acorns) + ' · ') + u.cost[l] + img('acorn') + '</button>') + '</div>';
-    }).join('');
-  }
-  function shopClick(e) {
-    const b = e.target.closest('.act'), card = e.target.closest('.ucd'); if (!b || !card) return;
-    const id = card.dataset.id; sndInit(); busy = true;
-    const ok = F.buy('upgrade', id); busy = false;
-    if (!ok) { restart(b, 'shake'); return; }
-    render();
-    const nc = document.querySelector('#shop .ucd[data-id="' + id + '"]');
-    if (nc) { const f = nc.querySelectorAll('.pips i.f'); if (f.length) f[f.length - 1].classList.add('new'); restart(nc.querySelector('img'), 'pop'); }
-  }
+  // hangar and workshop: js/hangar.js
+  function renderHangar() { if (window.HANGAR) window.HANGAR.render(); }
+  function renderShop() { if (window.HANGAR) window.HANGAR.shop(); }
 
   // ---------------------------------------------------------------- missions
   function renderMissions() {
@@ -428,7 +353,7 @@
     const i = +n.dataset.i; if (!F.stageOpen(i)) { sfx('deny'); restart(n, 'shake'); return; }
     openSheet(i, n);
   });
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-guns]'); if (b && F.state() === 'menu') { sndInit(); openGuns(b); } });
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-guns]'); if (!b || F.state() !== 'menu') return; sndInit(); if (b.closest('#homeGun')) { window.HANGAR.open('gun'); go('hangar'); } else openGuns(b); });      // from the title straight to the test bench in the hangar
   $('gunsList').addEventListener('click', gunsClick); $('gunsBack').addEventListener('click', () => { sfx('ui'); closeGuns(); }); $('guns').addEventListener('click', e => { if (e.target === $('guns')) closeGuns(); });
   addEventListener('keydown', e => { if ($('guns').classList.contains('on') && e.code === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); closeGuns(); } else if ($('guns').classList.contains('on') && e.code === 'Enter' && !(e.target.closest && e.target.closest('button'))) e.stopImmediatePropagation(); }, true);
   $('sheetBack').addEventListener('click', () => { sfx('ui'); closeSheet(); });
@@ -444,8 +369,6 @@
     }
     else if (e.code === 'Enter' || e.code === 'Space') { e.stopImmediatePropagation(); }
   }, true);
-  $('planes').addEventListener('click', hangarClick); $('pilots').addEventListener('click', hangarClick); $('hats').addEventListener('click', wearClick); $('paints').addEventListener('click', wearClick);
-  $('shop').addEventListener('click', shopClick);
   $('missions').addEventListener('click', missionClick);
   $('btnClaimAll').addEventListener('click', claimAll);
   $('doneBody').addEventListener('click', resClick); $('failBody').addEventListener('click', resClick);

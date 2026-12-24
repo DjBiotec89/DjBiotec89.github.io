@@ -1,4 +1,4 @@
-// FLITZ – Kleiner Held, grosse Welt. Cute side-scrolling shoot'em up rendered with Three.js (orthographic, low-res pixel buffer).
+// WildNutz – Kleiner Held, grosse Welt. Cute side-scrolling shoot'em up rendered with Three.js (orthographic, low-res pixel buffer).
 (function () {
   'use strict';
   const T = 16, VH = 240, S = 1;                          // 16 px tiles, one screen pixel per unit, 240 px high base canvas
@@ -1409,10 +1409,11 @@ const sw = SCENE.W / S, sh = SCENE.H / S;
     return out;
   }
   function cardLevel(id) {
+    const ARW = '<img class="ar" src="' + icon('ic_arrow') + '" alt=" auf ">';
     const d = PU[id], p = P;
-    if (id === 'wup') return 'Stufe ' + p.wl + ' → ' + (p.wl + 1);
-    if (d.cat === 'm') return lv(id) ? 'Stufe ' + lv(id) + ' → ' + (lv(id) + 1) : 'verwandelt deine Waffe';
-    if (d.cat === 'p') return d.max <= 1 ? 'Neu' : L.dbl && L.dbl[id] ? 'Glückskarte: +2 Stufen' : lv(id) ? 'Stufe ' + lv(id) + ' → ' + (lv(id) + 1) : 'Neu · Stufe 1';
+    if (id === 'wup') return 'Stufe ' + p.wl + ARW + (p.wl + 1);
+    if (d.cat === 'm') return lv(id) ? 'Stufe ' + lv(id) + ARW + (lv(id) + 1) : 'verwandelt deine Waffe';
+    if (d.cat === 'p') return d.max <= 1 ? 'Neu' : L.dbl && L.dbl[id] ? 'Glückskarte: +2 Stufen' : lv(id) ? 'Stufe ' + lv(id) + ARW + (lv(id) + 1) : 'Neu · Stufe 1';
     return 'Sofort';
   }
   const CATNAME = { w: 'Waffe', m: 'Umbau', p: 'Talent', i: 'Bonus' };

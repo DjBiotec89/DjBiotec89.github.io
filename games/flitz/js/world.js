@@ -1,4 +1,4 @@
-// FLITZ – living world: seven depth layers, one wind for everything, plants that sway and react, weather, light and small creatures.
+// WildNutz – living world: seven depth layers, one wind for everything, plants that sway and react, weather, light and small creatures.
 // Registers itself as a game module (see FLITZ_MODS in game.js). Outdoor scenes get the full set (garden: painted here from scratch,
 // roofs: weather + light on top of the painted strips); rooms get dust motes and light only.
 //
