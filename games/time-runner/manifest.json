@@ -1,0 +1,14 @@
+{
+ "name": "TIME RUNNER",
+ "short_name": "TIME RUNNER",
+ "description": "3D-Voxel-Runner von der Steinzeit bis in die Zukunft",
+ "lang": "de",
+ "start_url": "./index.html",
+ "display": "fullscreen",
+ "background_color": "#1c1240",
+ "theme_color": "#1c1240",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+ ]
+}
