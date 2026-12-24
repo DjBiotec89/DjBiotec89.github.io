@@ -56,6 +56,29 @@ q.r(0, 0, W, 7, '#3c2012'); q.r(0, 1, W, 4, '#8a5632'); q.r(0, 1, W, 1, '#b87c4a
     c.top = top; return c;
   }
 
+  // walls behind map, missions and collection: wooden planks and one big thing the page content lies on. r = the scrolling field
+  function paintWall(W, H, r, kind) {
+    const c = sheet(W, H), g = c.getContext('2d'), q = Pen(g); boards(q, 0, 0, W, H, 13, ['#6c4028', '#663a24', '#5e3620', '#42240f', '#7c4e30']);
+    q.r(0, 0, W, 6, '#2c160c'); q.r(0, 1, W, 3, '#7a4a2a'); q.r(0, 1, W, 1, '#a8703e'); q.r(0, H - 5, W, 5, '#2c160c'); q.r(0, H - 4, W, 2, '#6a4024');
+    const x = r.x - 3, y = Math.max(8, r.y - 2), w = r.w + 6, h = Math.min(H - 4, r.y + r.h + 2) - y; if (w < 20 || h < 20) return c;
+    g.globalAlpha = 0.35; q.r(x + 2, y + 3, w, h, '#1c0c04'); g.globalAlpha = 1;
+    if (kind === 'map') {                                    // a big sheet of paper: folds, a dotted route, compass rose, small hills and waves
+      q.r(x, y, w, h, '#b89a62'); q.r(x + 1, y + 1, w - 2, h - 2, '#ecd9a6'); q.r(x + 2, y + 2, w - 4, h - 4, '#f3e4b8'); [[x, y], [x + w - 2, y], [x, y + h - 2], [x + w - 2, y + h - 2]].forEach(p => q.r(p[0], p[1], 2, 2, '#6c4028'));
+      for (let i = 1; i < 3; i++) { const fx = x + Math.round(w * i / 3); q.r(fx, y + 2, 1, h - 4, '#e2cf9c'); q.r(fx + 1, y + 2, 1, h - 4, '#faf0cc'); }
+      for (let i = 0; i < 46; i++) { const hx = x + 6 + hash(i, 3) * (w - 14), hy = y + 5 + hash(i, 9) * (h - 12); if (hash(i, 5) < 0.5) { q.r(hx, hy, 3, 1, '#d6c08a'); q.r(hx + 1, hy - 1, 1, 1, '#d6c08a'); } else { q.r(hx, hy, 2, 1, '#c4d2c0'); q.r(hx + 3, hy + 1, 2, 1, '#c4d2c0'); } }
+      for (let t = 0; t < 1; t += 0.012) { const px = x + 5 + t * (w - 10), py = y + h * (0.5 + 0.34 * Math.sin(t * 9) * Math.cos(t * 3.1)); if (Math.floor(t / 0.012) % 2 === 0) q.r(px, py, 1, 1, '#c8a468'); }
+      const cx = x + w - 13, cy = y + h - 13; if (w > 90 && h > 60) { q.ell(cx, cy, 9, 9, '#d8c08a'); q.ell(cx, cy, 7.4, 7.4, '#f3e4b8'); for (let i = 1; i < 8; i++) { q.r(cx, cy - i, 1, 1, '#c0503c'); q.r(cx, cy + i, 1, 1, '#b89a62'); q.r(cx - i, cy, 1, 1, '#b89a62'); q.r(cx + i, cy, 1, 1, '#b89a62'); } q.r(cx - 1, cy - 4, 3, 2, '#c0503c'); q.r(cx - 1, cy - 1, 3, 3, '#6c4028'); }
+    } else if (kind === 'missions') {                        // cork board in a wooden frame
+      q.r(x - 3, y - 3, w + 6, h + 6, '#2c160c'); q.r(x - 2, y - 2, w + 4, h + 4, '#b07844'); q.r(x - 2, y - 2, w + 4, 1, '#dca468'); q.r(x - 2, y + h + 1, w + 4, 1, '#7c4c26'); q.r(x, y, w, h, '#8a6238'); q.r(x + 1, y + 1, w - 1, h - 1, '#cfa268');
+      for (let yy = 1; yy < h; yy++) for (let xx = 1; xx < w; xx++) { const k = hash(xx + 31, yy + 7); if (k > 0.88) q.r(x + xx, y + yy, 1, 1, '#b88a52'); else if (k < 0.07) q.r(x + xx, y + yy, 1, 1, '#e0b880'); }
+      q.r(x + 1, y + 1, w - 1, 1, '#a87c48'); q.r(x + 1, y + 1, 1, h - 1, '#a87c48');
+    } else {                                                 // show case lined with green felt
+      q.r(x - 3, y - 3, w + 6, h + 6, '#2c160c'); q.r(x - 2, y - 2, w + 4, h + 4, '#a06a3c'); q.r(x - 2, y - 2, w + 4, 1, '#d09a5c'); q.r(x, y, w, h, '#1e3c30'); q.r(x + 1, y + 1, w - 1, h - 1, '#34644e');
+      for (let yy = 1; yy < h; yy++) for (let xx = 1 + (yy & 1); xx < w; xx += 2) if (hash(xx, yy + 90) > 0.72) q.r(x + xx, y + yy, 1, 1, '#2c5844'); q.r(x + 1, y + 1, w - 1, 2, '#264c3c'); q.r(x + 1, y + 1, 2, h - 1, '#264c3c');
+    }
+    return c;
+  }
+
   // ================================================================ canvas helper: whole pixel steps, positions taken from the page
   function Stage(cv, spot, div) {
     const o = { g: cv.getContext('2d'), k: 3, W: 0, H: 0, bg: null, key: '' };
@@ -175,9 +198,11 @@ q.r(0, 0, W, 7, '#3c2012'); q.r(0, 1, W, 4, '#8a5632'); q.r(0, 1, W, 1, '#b87c4a
 
   // ================================================================ loop: only while one of the two rooms is visible
   let raf = 0, last = 0; const tabOn = t => $('scr-' + t).classList.contains('on') && F.state() === 'menu';
-  function loop(n) { const h = tabOn('hangar'), s = tabOn('shop'); if (!h && !s) { raf = 0; last = 0; bits.length = 0; return; } raf = requestAnimationFrame(loop); if (document.hidden) return; const dt = Math.min(0.05, last ? (n - last) / 1000 : 0.016); last = n; if (h) drawHangar(dt, n / 1000); else drawShop(dt, n / 1000); }
+  const WALL = {}; [['map', 'mapC'], ['missions', 'misC'], ['codex', 'cdxC']].forEach(q => { WALL[q[0]] = Stage($(q[1]), () => $('scr-' + q[0])); });
+  function drawWall(t) { const s = WALL[t]; if (!s.fit() || !s.spot) return; const key = [s.W, s.H, s.spot.x, s.spot.y, s.spot.w, s.spot.h].join(); if (s.key === key) return; s.key = key; s.g.drawImage(paintWall(s.W, s.H, s.spot, t), 0, 0); }
+  function loop(n) { const h = tabOn('hangar'), s = tabOn('shop'), wl = h || s ? '' : ['map', 'missions', 'codex'].find(tabOn); if (wl) { raf = requestAnimationFrame(loop); last = 0; drawWall(wl); return; } if (!h && !s) { raf = 0; last = 0; bits.length = 0; return; } raf = requestAnimationFrame(loop); if (document.hidden) return; const dt = Math.min(0.05, last ? (n - last) / 1000 : 0.016); last = n; if (h) drawHangar(dt, n / 1000); else drawShop(dt, n / 1000); }
   function kick() { if (!raf) raf = requestAnimationFrame(loop); }
   $('hgPrev').innerHTML = img('ic_prev'); $('hgNext').innerHTML = img('ic_next');
   addEventListener('keydown', e => { if (!tabOn('hangar') || window.UNLOCK.active() || $('settings').classList.contains('on')) return; if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { e.preventDefault(); step(e.code === 'ArrowLeft' ? -1 : 1); } });
-  window.HANGAR = { render: () => renderHangar(seen === sec), shop: renderShop, open(s) { sec = s; view = null; }, enter() { view = null; seen = null; setTimeout(() => center(), 0); }, section: () => sec, view: () => view };
+  window.HANGAR = { wake: kick, render: () => renderHangar(seen === sec), shop: renderShop, open(s) { sec = s; view = null; }, enter() { view = null; seen = null; setTimeout(() => center(), 0); }, section: () => sec, view: () => view };
 })();

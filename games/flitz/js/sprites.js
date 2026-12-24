@@ -33,6 +33,9 @@
   ['#2b1a20', '#5c2a22'].forEach(c => { FLAT[c] = 1; });
   const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
+  // per colour number: 1 flat, 2 fuzzy, 4 gloss, 8 eye colour, 16 pure white (looked up millions of times, so no string keys in the loops)
+  const MATF = [], matf = v => { const c = cols[v]; return (MATF[v] = (FLAT[c] ? 1 : 0) | (FUZZY[c] ? 2 : 0) | (GLOSS[c] ? 4 : 0) | (c === '#2b1a20' ? 8 : 0) | (c === '#ffffff' ? 16 : 0)); };
+  const OUTC = [], SHC = [], T4 = new Int8Array(4), V4 = new Uint16Array(4), W4 = new Float64Array(4);
   const LUM = [], lumOf = v => { if (LUM[v] === undefined) { const c = hex(cols[v]); LUM[v] = (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) / 255; } return LUM[v]; };
 
   let K = 1;                                         // current design scale (shots, drops and capsules are rasterised natively in several sizes)
@@ -72,10 +75,12 @@
       const k = this.k; if (k !== 1) pts = pts.map(p => [p[0] * k, p[1] * k]);
       const c = id(col), m = mk(mask); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
       pts.forEach(p => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
-      for (let y = Math.floor(y0); y <= Math.ceil(y1); y++) for (let x = Math.floor(x0); x <= Math.ceil(x1); x++) {
-        const px = x + 0.5, py = y + 0.5; let ins = false;
-        for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if ((a[1] > py) !== (b[1] > py) && px < (b[0] - a[0]) * (py - a[1]) / (b[1] - a[1]) + a[0]) ins = !ins; }
-        if (ins) this.put(x, y, c, m);
+      const n = pts.length, xs = new Float64Array(n), xa = Math.floor(x0), xb = Math.ceil(x1);
+      for (let y = Math.floor(y0); y <= Math.ceil(y1); y++) {      // per row: where the edges cross it, then count crossings to the right of each pixel
+        const py = y + 0.5; let cnt = 0;
+        for (let i = 0, j = n - 1; i < n; j = i++) { const a = pts[i], b = pts[j]; if ((a[1] > py) !== (b[1] > py)) xs[cnt++] = (b[0] - a[0]) * (py - a[1]) / (b[1] - a[1]) + a[0]; }
+        if (!cnt) continue;
+        for (let x = xa; x <= xb; x++) { const px = x + 0.5; let ins = false; for (let q = 0; q < cnt; q++) if (px < xs[q]) ins = !ins; if (ins) this.put(x, y, c, m); }
       }
       return this;
     }
@@ -94,36 +99,40 @@
     // light the current part: writes a tone (-3..3) per pixel
     light() {
       if (!this.lit) return this;
-      const w = this.w, h = this.h;
+      const w = this.w, h = this.h, d = this.d, fl = this.fl, tt = this.t, zz = this.z, NX = this.nx, NY = this.ny;
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const i = y * w + x, v = this.d[i]; if (!v) continue;
-        const c = cols[v]; if (this.fl[i] || FLAT[c]) { this.t[i] = 0; continue; }
+        const i = y * w + x, v = d[i]; if (!v) continue;
+        let mf = MATF[v]; if (mf === undefined) mf = matf(v);
+        if (fl[i] || (mf & 1)) { tt[i] = 0; continue; }
         let nx, ny;
-        if (this.z[i] > 0) { nx = this.nx[i]; ny = this.ny[i]; }
+        if (zz[i] > 0) { nx = NX[i]; ny = NY[i]; }
         else {                                    // flat plate: bevel from the distance to the silhouette
-          const e = (dx, dy) => { for (let k = 1; k <= 3; k++) if (!this.get(x + dx * k, y + dy * k)) return (4 - k) / 3; return 0; };
-          nx = (e(1, 0) - e(-1, 0)) * 0.75; ny = (e(0, 1) - e(0, -1)) * 0.75;
+          let e1 = 0, e2 = 0, e3 = 0, e4 = 0;
+          for (let k = 1; k <= 3; k++) if (x + k >= w || !d[i + k]) { e1 = (4 - k) / 3; break; }
+          for (let k = 1; k <= 3; k++) if (x - k < 0 || !d[i - k]) { e2 = (4 - k) / 3; break; }
+          for (let k = 1; k <= 3; k++) if (y + k >= h || !d[i + k * w]) { e3 = (4 - k) / 3; break; }
+          for (let k = 1; k <= 3; k++) if (y - k < 0 || !d[i - k * w]) { e4 = (4 - k) / 3; break; }
+          nx = (e1 - e2) * 0.75; ny = (e3 - e4) * 0.75;
         }
         let l2 = nx * nx + ny * ny; if (l2 > 0.98) { const k = Math.sqrt(0.98 / l2); nx *= k; ny *= k; l2 = 0.98; }
         let L = nx * -0.46 + ny * -0.66 + Math.sqrt(1 - l2) * 0.6;
-        if (FUZZY[c]) L += (((x * 5 + y * 3) % 7) - 3) * 0.022 + (((x - y) & 3) === 0 ? 0.05 : 0);
-        const gl = GLOSS[c];
+        if (mf & 2) L += (((x * 5 + y * 3) % 7) - 3) * 0.022 + (((x - y) & 3) === 0 ? 0.05 : 0);
+        const gl = mf & 4;
         let t = L > (gl ? 0.965 : 9) ? 3 : L > 0.9 ? 2 : L > 0.72 ? 1 : L > 0.3 ? 0 : L > 0.02 ? -1 : -2;
         if (gl && L < -0.35 && l2 > 0.8) t = -1;   // reflected light along the lower edge
-        this.t[i] = t;
+        tt[i] = t;
       }
       return this;
     }
     outline(col) {
       this.light();
-      const o = new Uint16Array(this.d), w = this.w, fixed = !this.lit || col !== '#4a2618';
-      for (let y = 0; y < this.h; y++) for (let x = 0; x < w; x++) {
-        const i = y * w + x; if (this.d[i]) continue;
-        const a = this.get(x + 1, y) || this.get(x, y + 1) || this.get(x - 1, y) || this.get(x, y - 1); if (!a) continue;
-        if (fixed) o[i] = id(col);
+      const d = this.d, o = new Uint16Array(d), w = this.w, h = this.h, fixed = !this.lit || col !== '#4a2618'; let fc = 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const i = y * w + x; if (d[i]) continue;
+        const r = x + 1 < w ? d[i + 1] : 0, dn = y + 1 < h ? d[i + w] : 0, a = r || dn || (x > 0 ? d[i - 1] : 0) || (y > 0 ? d[i - w] : 0); if (!a) continue;
+        if (fixed) o[i] = fc || (fc = id(col));
         else {                                    // coloured outline: a deep version of the neighbouring colour, lighter towards the light
-          const lightSide = this.get(x + 1, y) || this.get(x, y + 1);
-          o[i] = id(toHex(mixC(shade(cols[a], -3), [52, 20, 34], lightSide ? 0.5 : 0.72)));
+          const key = a * 2 + (r || dn ? 1 : 0); let c = OUTC[key]; if (c === undefined) c = OUTC[key] = id(toHex(mixC(shade(cols[a], -3), [52, 20, 34], r || dn ? 0.5 : 0.72))); o[i] = c;
         }
         this.t[i] = 0; this.fl[i] = 1;
       }
@@ -146,13 +155,20 @@
     // four colours below it (majority, eyes and highlights win ties), then the silhouette gets a fresh, closed 1 px outline.
     half() {
       const W = this.w, H = this.h, w = Math.ceil(W / 2), h = Math.ceil(H / 2), o = new Buf(w, h), rim = new Uint8Array(W * H), edge = new Uint16Array(w * h);
-      const solid = (x, y) => this.get(x, y) !== 0;
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (this.d[i] && this.fl[i] === 1 && !this.t[i] && (!solid(x - 1, y) || !solid(x + 1, y) || !solid(x, y - 1) || !solid(x, y + 1)) && lumOf(this.d[i]) < 0.5) rim[i] = 1; }
+      const d = this.d, fl = this.fl, tt = this.t, od = o.d, ot = o.t;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (d[i] && fl[i] === 1 && !tt[i] && (x < 1 || !d[i - 1] || x + 1 >= W || !d[i + 1] || y < 1 || !d[i - W] || y + 1 >= H || !d[i + W]) && lumOf(d[i]) < 0.5) rim[i] = 1; }
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const n = {}, tn = []; let fill = 0, rc = 0, best = 0, bw = 0;
-        for (let k = 0; k < 4; k++) { const X = x * 2 + (k & 1), Y = y * 2 + (k >> 1); if (X >= W || Y >= H) continue; const i = Y * W + X, v = this.d[i]; if (!v) continue; if (rim[i]) { rc = v; continue; } fill++; const c = cols[v], q = (n[v] = (n[v] || 0) + (c === '#2b1a20' ? 1.6 : c === '#ffffff' && this.fl[i] ? 1.7 : lumOf(v) < 0.2 ? 0.7 : 1)); if (q > bw) { bw = q; best = v; } }
+        let fill = 0, rc = 0, best = 0, bw = 0, nv = 0;
+        for (let k = 0; k < 4; k++) {
+          const X = x * 2 + (k & 1), Y = y * 2 + (k >> 1); if (X >= W || Y >= H) continue; const i = Y * W + X, v = d[i]; if (!v) continue; if (rim[i]) { rc = v; continue; } fill++;
+          let mf = MATF[v]; if (mf === undefined) mf = matf(v); const wt = mf & 8 ? 1.6 : (mf & 16) && fl[i] ? 1.7 : lumOf(v) < 0.2 ? 0.7 : 1;
+          let q = 0; while (q < nv && V4[q] !== v) q++; if (q === nv) { V4[nv] = v; W4[nv] = 0; nv++; } const sum = (W4[q] += wt); if (sum > bw) { bw = sum; best = v; }
+        }
         const j = y * w + x; edge[j] = rc;
-        if (fill >= 2 || (fill && !rc)) { for (let k = 0; k < 4; k++) { const X = x * 2 + (k & 1), Y = y * 2 + (k >> 1); if (X < W && Y < H && this.d[Y * W + X] === best) tn.push(this.t[Y * W + X]); } tn.sort((a, b) => a - b); o.d[j] = best; o.t[j] = tn[tn.length >> 1]; }
+        if (fill >= 2 || (fill && !rc)) {
+          let tn = 0; for (let k = 0; k < 4; k++) { const X = x * 2 + (k & 1), Y = y * 2 + (k >> 1); if (X < W && Y < H && d[Y * W + X] === best) { const t = tt[Y * W + X]; let q = tn++; while (q > 0 && T4[q - 1] > t) { T4[q] = T4[q - 1]; q--; } T4[q] = t; } }
+          od[j] = best; ot[j] = T4[tn >> 1];
+        }
       }
       const at = (x, y) => x >= 0 && y >= 0 && x < w && y < h ? edge[y * w + x] : 0, src = o.d.slice(), fillAt = (x, y) => x >= 0 && y >= 0 && x < w && y < h ? src[y * w + x] : 0;
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const j = y * w + x; if (src[j]) continue; const nb = fillAt(x + 1, y) || fillAt(x, y + 1) || fillAt(x - 1, y) || fillAt(x, y - 1); if (!nb) continue; const c = edge[j] || at(x + 1, y) || at(x, y + 1) || at(x - 1, y) || at(x, y - 1); if (c) { o.d[j] = c; o.t[j] = 0; } }
@@ -166,10 +182,12 @@
     }
     // haze: [r,g,b] and strength 0..1 pushes a prop into the distance
     draw(ctx, ox, oy, haze, k) {
-      const im = ctx.createImageData(this.w, this.h);
-      for (let i = 0; i < this.d.length; i++) {
-        const v = this.d[i]; if (!v) continue; let s = shade(cols[v], this.t[i]); if (haze) s = mixC(s, haze, this.fl[i] === 1 && !this.t[i] && lumOf(v) < 0.42 ? k + (1 - k) * 0.42 : k);
-        im.data[i * 4] = s[0]; im.data[i * 4 + 1] = s[1]; im.data[i * 4 + 2] = s[2]; im.data[i * 4 + 3] = 255;
+      const im = ctx.createImageData(this.w, this.h), px = im.data, d = this.d, tt = this.t, fl = this.fl;
+      for (let i = 0; i < d.length; i++) {
+        const v = d[i]; if (!v) continue; const t = tt[i], key = v * 8 + t + 3, s = SHC[key] || (SHC[key] = shade(cols[v], t)), o = i * 4;
+        if (haze) { const q = fl[i] === 1 && !t && lumOf(v) < 0.42 ? k + (1 - k) * 0.42 : k; px[o] = s[0] + (haze[0] - s[0]) * q; px[o + 1] = s[1] + (haze[1] - s[1]) * q; px[o + 2] = s[2] + (haze[2] - s[2]) * q; }
+        else { px[o] = s[0]; px[o + 1] = s[1]; px[o + 2] = s[2]; }
+        px[o + 3] = 255;
       }
       ctx.putImageData(im, ox, oy);
     }
@@ -307,6 +325,8 @@
     f.outline(O); return f;
   }
   function nut() { const f = B(14, 14); f.ell(7, 7, 4.6, 5, FUR); f.rim(FUR, -1, 1, FURD, 1); f.rect(8, 4, 1, 2, FURL, [FUR]); f.ell(7, 3.4, 4.6, 2, '#8f5c30', [FUR, FURD, FURL]); f.outline(O); return f; }
+  // the nut as a shot: bright kernel with a dark tip in front and a streak behind, so it can never be taken for an acorn to collect
+  function nutShot() { const f = B(26, 14); f.cap(2.5, 7, 10.5, 7, 0.6, 3.3, '#ffd27a'); f.cap(4, 7, 10, 7, 0.4, 1.5, '#fff6d8', ['#ffd27a']); f.ell(13, 7, 4.7, 4.8, '#ffe28a'); f.ell(11.6, 5.2, 2, 1.5, '#ffffff', ['#ffe28a']); f.ell(16.4, 7, 2.2, 4.2, '#b0703a', ['#ffe28a']); f.outline('#d86a14'); return f; }
   function spring(down) {
     const f = B(32, 26), cy = down ? 10 : 0, MT = '#a9a6ba', MD = '#6f6b84';
     const n = down ? 2 : 5;
@@ -1122,11 +1142,11 @@ const q = B(96, 72); tail(q, tailPts(mood, fl));
   const EBUL = { spike: 1.75, ball: 1.65, egg: 1.5, ering: 1.65, pollen: 1.9, slime: 1.65 };
   // shots in ten sizes: <name>_1 .. <name>_10. Strong shots carry rings of light.
   const SHOTS = ['nut', 'laser', 'wave', 'rocket', 'flame', 'boomr', 'bub', 'star', 'cherryb', 'icicle', 'zap', 'sawb', 'confetti0', 'confetti1', 'confetti2', 'confetti3', 'yoyo', 'vortex', 'melon', 'seed', 'horn', 'popc'];
-  const TSCALE = [], RINGS = [[], [], ['#fff6d0'], ['#fff6d0'], ['#ffe680'], ['#ffe680'], ['#fff6d0', '#ffb03c'], ['#fff6d0', '#ffb03c'], ['#ffffff', '#ff8ad0'], ['#ffffff', '#ff8ad0', '#a878f0']];
+  const TSCALE = [], RINGS = [[], [], ['#fff6d0'], ['#fff6d0'], ['#ffe680'], ['#ffe680'], ['#fff6d0', '#ffb03c'], ['#fff6d0', '#ffb03c'], ['#ffffff', '#8ae8ff'], ['#ffffff', '#8ae8ff', '#5aa0f0']];      // never pink: that colour belongs to enemy bullets
   for (let t = 0; t < 10; t++) {
     TSCALE.push(1.12 + t * 0.15); K = TSCALE[t];
     const put = (name, b) => { if (SHOTS.indexOf(name) >= 0) addRaw(name + '_' + (t + 1), b.half().halo(RINGS[t])); };
-    put('nut', nut()); mkShots(put, true); mkShots2(put); K = 1;
+    put('nut', nutShot()); mkShots(put, true); mkShots2(put); K = 1;
   }
   // Planes are drawn on demand (25 planes x 5 pilots x 6 poses would not fit): the flown one lives in seven fixed atlas slots.
   // Hulls 0-4 are propeller planes in five colours, the others come from js/planes.js via ART.addHull.

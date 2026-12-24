@@ -176,7 +176,9 @@
 
     // -------- prop atlas: every plant exists once, instances bend in the wind
     let pmat = null, PF = {}, ptex = null;
-    function atlas(L) {
+    const WC = new Map();                                // the two worlds painted last: going back to the world you just left costs nothing
+    function atlas(L, hit) {
+      if (hit) { PF = hit.PF; if (ptex) ptex.dispose(); ptex = G.tex(hit.cv); pmat.map = ptex; pmat.needsUpdate = true; M.atlas = hit.cv; return hit; }
       const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 1024; const g = cv.getContext('2d'); let x = 1, y = 1, rh = 0; const hz = hex(L.haze || '#cdeee6'); PF = {};
       const put = (n, b, haze, o) => {
         const pix = b instanceof Pix, h = b.half(), c = document.createElement('canvas'); c.width = h.w; c.height = h.h; if (x + h.w + 1 > 1024) { x = 1; y += rh + 1; rh = 0; } if (y + h.h > 1024) console.error('world atlas overflow ' + n);
@@ -187,7 +189,7 @@
       put('brd0', bird(0), 0, s); put('brd1', bird(1), 0, s);
       [[190, 74, 4], [140, 58, 9], [250, 92, 14], [96, 42, 21], [170, 64, 33]].forEach((q, i) => put('cl' + i, cloudPix(q[0], q[1], q[2]), 0, s));
       const lf = B(16, 12); lf.ell(8, 6, 6.4, 3.4, '#6cc65a', null, 0.4); lf.cap(3, 4, 13, 8, 0.5, 0.5, '#c4f09a', ['#6cc65a']); lf.outline('#2c6a48'); put('leaf', lf, 0, s); const lf2 = B(16, 12); lf2.ell(8, 6, 6.4, 3.4, '#f2a23c', null, -0.4); lf2.outline('#9a4a1c'); put('leaf2', lf2, 0, s); const pt = B(12, 10); pt.ell(6, 5, 4.6, 3, '#ffb4cc', null, 0.5); pt.outline('#d8709c'); put('petal', pt, 0, s);
-      if (ptex) ptex.dispose(); ptex = G.tex(cv); if (pmat) { pmat.map = ptex; pmat.needsUpdate = true; } else pmat = G.mat(ptex); M.atlas = cv;
+      if (ptex) ptex.dispose(); ptex = G.tex(cv); if (pmat) { pmat.map = ptex; pmat.needsUpdate = true; } else pmat = G.mat(ptex); M.atlas = cv; return { cv: cv, PF: PF, strips: [] };
     }
     const pool = [];
     function prop(name, order, own) {
@@ -237,7 +239,8 @@
         lay.forEach(l => { l.act.forEach(a => { free(a.p); if (a.bl) free(a.bl); }); }); lay = []; crit.forEach(c => free(c.p)); crit = []; leaves.forEach(c => free(c.p)); leaves = []; if (flock) { flock.p.forEach(free); flock = null; }
         clouds.forEach(c => { c.p.m.material = pmat; free(c.p); c.m.dispose(); }); clouds = []; hive = 0; hiveOn = false; HV.m.visible = false; if (HE) HE.visible = false; flash = 0; boltFl.visible = false;
         if (fresh) {
-          atlas(D); ST3.forEach((s, i) => { const d = D.strips[i]; s.on = !!d; if (s.tex) { s.tex.dispose(); s.tex = null; } if (!d) return; let c = d.paint(); if (c.canvas) c = c.canvas(); s.w = c.width; s.tex = G.tex(c, true); if (s.m.material) { s.m.material.map = s.tex; s.m.material.needsUpdate = true; } else s.m.material = G.mat(s.tex); s.f = d.f; s.dy = d.dy || 0; });
+          let hit = WC.get(theme); if (hit) WC.delete(theme); hit = atlas(D, hit); WC.set(theme, hit); while (WC.size > 2) WC.delete(WC.keys().next().value);
+          ST3.forEach((s, i) => { const d = D.strips[i]; s.on = !!d; if (s.tex) { s.tex.dispose(); s.tex = null; } if (!d) return; let c = hit.strips[i]; if (!c) { c = d.paint(); if (c.canvas) c = c.canvas(); hit.strips[i] = c; } s.w = c.width; s.tex = G.tex(c, true); if (s.m.material) { s.m.material.map = s.tex; s.m.material.needsUpdate = true; } else s.m.material = G.mat(s.tex); s.f = d.f; s.dy = d.dy || 0; });
         }
         const idx = L.i % 4; garden = !!D.sky; live = true; plan = D.plan && D.plan[idx]; moods = plan ? plan.slice() : [];
         lay = sow(D, L.i, idx, (L.def.len + 40) * G.SCROLL); if (D.sky) mkClouds(9);

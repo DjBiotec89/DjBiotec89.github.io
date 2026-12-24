@@ -66,6 +66,22 @@
   const canvas = $('game');
   const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, alpha: false });
   renderer.setPixelRatio(1);
+  // Output. The picture is drawn in game pixels. If one game pixel is a whole number of screen pixels, the browser enlarges it hard (pixelated).
+  // If not (most phones while flying), it is enlarged in whole steps on the graphics card and the browser shrinks that softly: every pixel equally wide, no shimmer.
+  const out = { n: 1, rt: null, sc: null, cam: null, key: '' };
+  function present(bw, bh, cw, ch) {                     // buffer in game pixels, canvas size on the page in CSS pixels
+    const dpr = Math.min(4, window.devicePixelRatio || 1), d = ch * dpr / bh, whole = Math.abs(d - Math.round(d)) < 0.02 && Math.abs(cw * dpr / bw - Math.round(d)) < 0.05; let n = 1;
+    if (!whole && !autoLow) { n = Math.max(1, Math.ceil(d - 0.02)); while (n > 1 && (bw * n * bh * n > 6.2e6 || bw * n > 4096)) n--; }
+    const key = [bw, bh, n].join(); canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px'; canvas.style.imageRendering = n > 1 ? 'auto' : '';
+    if (key === out.key) return; out.key = key; out.n = n; renderer.setSize(bw * n, bh * n, false);
+    if (out.rt) { out.rt.dispose(); out.rt = null; }
+    if (n > 1) {
+      out.rt = new THREE.WebGLRenderTarget(bw, bh, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, stencilBuffer: false }); out.rt.texture.generateMipmaps = false;
+      if (!out.sc) { out.sc = new THREE.Scene(); out.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); out.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ depthTest: false, depthWrite: false })); out.sc.add(out.quad); }
+      out.quad.material.map = out.rt.texture; out.quad.material.needsUpdate = true;
+    }
+  }
+  function draw() { if (out.rt) { renderer.setRenderTarget(out.rt); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.render(out.sc, out.cam); } else renderer.render(scene, cam); }
   const scene = new THREE.Scene();
   let VW = 320;
   const TV = { k: 3, w: 160, h: 130, oy: 90, fx: 0.7, fy: 0.5, t: 0, trick: 0, kind: false, puff: 0 };      // title view: zoom, visible part of the field, where the plane hovers
@@ -451,11 +467,18 @@
   }
   // style points for good flying: v x combo step. The text pops up next to the plane
   function style(v, text, cls) { L.score += Math.round(v * L.mult); L.style[text || '-'] = (L.style[text || '-'] || 0) + 1; if (text) pop(text, pcx() + 12, pcy() - 20, cls || ''); L.hudD = true; }
-  // short pop-up words above the canvas; eight elements are reused
-  const POPS = []; let popI = 0;
+  // Short pop-up words above the canvas; six elements are reused. Words never lie on top of each other: a new word moves one line up
+  // (or down at the top edge); if there is no free line it takes the place of the word it would cover. At most four at a time.
+  const POPS = [], POPF = { big: 16, boss: 20, gun: 13, perf: 13, myth: 15 }, POPT = { boss: 1.8, gun: 1.5, myth: 1.6 };
   function pop(text, x, y, cls) {
-    const box = $('pops'); if (!box) return; if (!POPS.length) for (let i = 0; i < 8; i++) { const e = document.createElement('span'); box.appendChild(e); POPS.push(e); }
-    const e = POPS[popI++ % 8]; e.className = ''; e.textContent = text; e.style.left = clamp(x / VW * 100, 17, 83) + '%'; e.style.top = clamp(y / VH * 100, 14, 84) + '%'; void e.offsetWidth; e.className = 'on ' + (cls || '');
+    const box = $('pops'); if (!box) return; if (!POPS.length) for (let i = 0; i < 6; i++) { const e = document.createElement('span'); box.appendChild(e); POPS.push({ e: e, until: 0, x: 0, y: 0, w: 0, h: 0 }); }
+    cls = cls || ''; const kind = cls.indexOf('boss') >= 0 ? 'boss' : cls.split(' ')[0], f = POPF[kind] || 10, W = box.clientWidth || 600, H = box.clientHeight || 300, now = clock;
+    const w = (kind === 'gun' ? 86 : Math.min(86, text.length * f / W * 100)) + 1.5, h = f * (kind === 'gun' && text.length * f > W * 0.86 ? 2.9 : 1.55) / H * 100, px = clamp(x / VW * 100, 17, 83); let py = clamp(y / VH * 100, 14, 84), slot = null;
+    const live = POPS.filter(q => q.until > now), hitAt = Y => live.find(q => Math.abs(q.x - px) < (q.w + w) / 2 && Math.abs(q.y - Y) < (q.h + h) / 2);
+    for (let n = 0, dir = -1; n < 5; n++) { const q = hitAt(py); if (!q) break; const to = q.y + dir * ((q.h + h) / 2 + 0.6); if (to < 13 || to > 86) { if (dir < 0 && n < 3) { dir = 1; continue; } slot = q; py = q.y; break; } py = to; if (n === 4) { const z = hitAt(py); if (z) { slot = z; py = z.y; } } }
+    if (!slot) { slot = POPS.find(q => q.until <= now); if (!slot || live.length >= 4) slot = live.reduce((a, b) => a.until < b.until ? a : b, live[0]) || POPS[0]; }
+    const e = slot.e; slot.until = now + (POPT[kind] || 0.85) * (save.set.calm ? 0.7 : 1) * 0.92; slot.x = px; slot.y = py; slot.w = w; slot.h = h;
+    e.className = ''; e.textContent = text; e.style.left = px + '%'; e.style.top = py + '%'; void e.offsetWidth; e.className = 'on ' + cls;
   }
 
   // ---------------------------------------------------------------- enemies: spawn
@@ -648,7 +671,7 @@
     if (L.nuts.length >= (o.minor ? 105 : 150)) return null;      // helper shots (friends, drone, rear gun) give way first
     const p = P, big = lv('big'), f = o.f || 'nut', tiered = TIERED[f] && !o.raw, tr = tiered ? shotTier(o) : 1, bs = tiered ? 1 + 0.07 * (tr - 1) + 0.12 * big : 1 + 0.3 * big, w = (o.w || 6) * bs, h = (o.h || 6) * bs;
     const n = { x: o.x, y: o.y - (h - (o.h || 6)) / 2, w: w, h: h, vx: (o.vx || 0) * Z, vy: (o.vy || 0) * Z, dmg: (o.dmg || 1), t: 0, kind: o.kind || '', pierce: !!o.pierce, pl: 0, bn: 0, hits: null, rehit: (o.rehit || 0) / Z, rt: 0,
-      o: o, minor: !!o.minor, life: o.life || 0, ph: o.ph || 0, by: o.by || 0, back: false, gone: false, sweep: !!o.sweep, ice: !!o.ice, raw: !!o.raw, bp: o.bp || 0, spr: Spr.get(tiered ? f + '_' + tr : f, 25), line: null, tr: 0, trt: 0, pop: false, split: 0 };
+      o: o, minor: !!o.minor, life: o.life || 0, ph: o.ph || 0, by: o.by || 0, rot: f === 'nut', back: false, gone: false, sweep: !!o.sweep, ice: !!o.ice, raw: !!o.raw, bp: o.bp || 0, spr: Spr.get(tiered ? f + '_' + tr : f, 25), line: null, tr: 0, trt: 0, pop: false, split: 0 };
     if (!n.raw) {
       n.dmg *= p.dmgMul * (1 + 0.25 * lv('power')) * (1 + 0.15 * big) * (p.wl > 3 ? 1 + 0.3 * (p.wl - 3) : 1);
       n.pl = lv('pierce'); if (n.kind === '' || n.kind === 'ice' || n.kind === 'zap') n.bn = lv('ricochet');
@@ -1417,13 +1440,21 @@ const sw = SCENE.W / S, sh = SCENE.H / S;
     return 'Sofort';
   }
   const CATNAME = { w: 'Waffe', m: 'Umbau', p: 'Talent', i: 'Bonus' };
+  // level of a card as dots: owned, the ones this card adds (they blink), still open. Where dots say nothing, a short word
+  function cardFoot(id) {
+    const d = PU[id], cur = id === 'wup' ? P.wl : lv(id), max = id === 'wup' ? 5 : d.max || 1, add = L.dbl && L.dbl[id] ? 2 : 1;
+    if (id !== 'wup' && d.cat === 'i') return '<em>Sofort</em>';
+    if (id !== 'wup' && d.cat === 'm' && !cur) return '<em>verwandelt deine Waffe</em>';
+    if (max < 2 || max > 8) return '<em>' + cardLevel(id) + '</em>';
+    let h = '<span class="pips" role="img" aria-label="Stufe ' + cur + ' von ' + max + ', danach ' + Math.min(max, cur + add) + '">'; for (let i = 0; i < max; i++) h += '<s class="' + (i < cur ? 'f' : i < cur + add ? 'n' : '') + '"></s>'; return h + '</span>' + (add > 1 ? '<em>Glückskarte</em>' : '');
+  }
   function renderCards() {
     const box = $('pcards'); box.innerHTML = '';
     $('lvTitle').textContent = 'Stufe ' + (L.lvl - L.pending + 1) + ' erreicht!';
     L.offer.forEach((id, k) => {
       const d = PU[id], b = document.createElement('button');
       const sy = synOf(id), rr = sy ? 5 : L.dbl[id] ? Math.max(3, d.r) : d.r; b.className = 'pcard c' + d.cat + ' r' + rr; b.type = 'button';
-      b.innerHTML = '<img src="' + icon('cap_' + (id === 'wup' ? P.weapon : id)) + '" alt=""><span class="pt"><b>' + (id === 'wup' ? PU[P.weapon].name + ' verbessern' : d.name) + '</b><span class="ds">' + (sy ? '«' + sy.name + '»: ' + sy.desc : d.desc) + '</span><i><u>' + RAR[rr].name + '</u> ' + CATNAME[id === 'wup' ? 'w' : d.cat] + ' · ' + cardLevel(id) + '</i></span><kbd>' + (k + 1) + '</kbd>';
+      b.innerHTML = '<span class="pcI"><img src="' + icon('cap_' + (id === 'wup' ? P.weapon : id)) + '" alt=""></span><span class="pt"><b>' + (id === 'wup' ? PU[P.weapon].name + ' verbessern' : d.name) + '</b><span class="ds">' + (sy ? '«' + sy.name + '»: ' + sy.desc : d.desc) + '</span></span><span class="pcF"><span class="pcR"><u>' + RAR[rr].name + '</u><i>' + CATNAME[id === 'wup' ? 'w' : d.cat] + '</i></span>' + cardFoot(id) + '</span><kbd>' + (k + 1) + '</kbd>';
       b.addEventListener('click', () => choose(k));
       box.appendChild(b);
     });
@@ -1696,25 +1727,40 @@ $('toast').classList.remove('on');
   function muteLabel() { const t = SND.isMuted() ? 'Ton: aus' : 'Ton: an'; $('btnMute').textContent = t; $('btnMute2').textContent = t; }
   function toggleMute() { SND.init(); SND.setMuted(!SND.isMuted()); muteLabel(); if (state === 'menu') SND.music('menu'); }
   click('btnMute', toggleMute); click('btnMute2', toggleMute);
-  click('btnFull', () => { try { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); } catch (e) {} });
+  // Full screen. iPhones cannot do it from a page: there the button explains the way over the home screen (and is hidden once started from there)
+  const fullEl = document.documentElement, fullReq = fullEl.requestFullscreen || fullEl.webkitRequestFullscreen, standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (standalone && !fullReq) $('btnFull').hidden = true;
+  click('btnFull', () => {
+    try { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else if (fullReq) { const r = fullReq.call(fullEl); if (r && r.catch) r.catch(() => {}); } else fullTip(); } catch (e) { fullTip(); }
+  });
+  function fullTip() {
+    let t = $('fullTip'); if (!t) { t = document.createElement('p'); t.id = 'fullTip'; t.setAttribute('role', 'status'); t.textContent = 'Auf dem iPhone geht Vollbild so: auf «Teilen» tippen, dann «Zum Home-Bildschirm». Von dort startet WildNutz ohne Leisten.'; $('title').appendChild(t); t.addEventListener('click', () => t.classList.remove('on')); }
+    t.classList.add('on'); clearTimeout(fullTip.t); fullTip.t = setTimeout(() => t.classList.remove('on'), 9000);
+  }
 
   // ---------------------------------------------------------------- loop
   function resize() {
-    document.body.classList.toggle('titleview', state === 'menu'); const st = $('stage'), w = st.clientWidth || 320, h = st.clientHeight || VH;
+    document.body.classList.toggle('titleview', state === 'menu'); const st = $('stage'), w = st.clientWidth || 320, h = st.clientHeight || VH; fitKey = sizeKey();
     if (state === 'menu') {                                // title: a close-up of the world in whole pixel steps, the camera shows only a part of the field
       const k = Math.max(2, Math.round(h / (w < h * 1.15 ? 152 : 128))), tw = Math.ceil(w / k), th = Math.min(VH, Math.ceil(h / k)), v = clamp(Math.max(tw, Math.round(VH * w / h)), Math.round(240 * Z), 640);
-      TV.k = k; TV.w = tw; TV.h = th; TV.oy = Math.max(0, GROUND_Y + 17 - th); VW = v; resize.done = false; renderer.setSize(tw * S, th * S, false);
+      TV.k = k; TV.w = tw; TV.h = th; TV.oy = Math.max(0, GROUND_Y + 17 - th); VW = v; resize.done = false; present(tw, th, tw * k, th * k);
       cam.left = 0; cam.right = tw; cam.top = -TV.oy; cam.bottom = -(TV.oy + th); cam.updateProjectionMatrix(); sky.scale.set(VW, VH, 1); if (L) paintSky(L.th); return;
     }
     const nw = Math.max(Math.round(240 * Z), Math.min(Math.round(440 * Z), Math.round(VH * w / h)));      // aspect 1.36 .. 2.5
+    present(nw, VH, w, h);
     if (nw !== VW || !resize.done) {
       VW = nw; resize.done = true;
-      renderer.setSize(VW * S, VH * S, false); cam.left = 0; cam.right = VW; cam.top = 0; cam.bottom = -VH; cam.updateProjectionMatrix();
+      cam.left = 0; cam.right = VW; cam.top = 0; cam.bottom = -VH; cam.updateProjectionMatrix();
       sky.scale.set(VW, VH, 1);
       if (L) paintSky(L.th);
     }
   }
   addEventListener('resize', resize);
+  // Phones often report the turn before the page has its new size (or not at all in full screen): watch the size of the stage itself
+  let fitKey = '', fitTick = 0; function sizeKey() { const st = $('stage'); return st.clientWidth + 'x' + st.clientHeight + '@' + (window.devicePixelRatio || 1); }
+  function watchSize() { if (sizeKey() !== fitKey) dispatchEvent(new Event('resize')); }
+  if (window.ResizeObserver) new ResizeObserver(watchSize).observe($('stage'));
+  addEventListener('orientationchange', () => { [60, 250, 600].forEach(t => setTimeout(watchSize, t)); }); if (window.visualViewport) visualViewport.addEventListener('resize', watchSize);
 
   // ---------------------------------------------------------------- the plane on the title screen
   function titleFly(dt) {
@@ -1727,18 +1773,20 @@ $('toast').classList.remove('on');
   }
   function titleTrick() { if (state !== 'menu' || TV.trick > 0 || TV.t < 1.7) return; TV.trick = 0.7; TV.kind = !TV.kind; P.face = 7; P.faceT = 1.3; SND.init(); SND.sfx('roll'); burst('tr_star', pcx(), pcy(), 8, 90, 0.6); }
 
-  let last = 0, clock = 0;
+  let last = 0, clock = 0; const titleEl = $('title');
   function frame(now) {
     requestAnimationFrame(frame);
     let dt = last ? (now - last) / 1000 : 1 / 60; last = now;
     if (dt > 0.05) dt = 0.05;
     if (!(dt > 0)) return;                               // two frames with the same timestamp (or a clock going backwards): skip
-    if (window.__flitz.manual) { if (!window.__flitz.norender) renderer.render(scene, cam); return; }
+    if ((++fitTick & 31) === 0) watchSize();
+    if (window.__flitz.manual) { if (!window.__flitz.norender) draw(); return; }
     pad(); quality(dt); step(dt);
   }
   // adaptive quality: three slow seconds in a row switch the extras off (setting: automatic / high / low)
   let ema = 1 / 60, slowT = 0;
-  function quality(dt) { const q = save.set.q; if (q) { autoLow = q === 2; return; } if (state !== 'play') return; ema += (dt - ema) * 0.05; slowT = ema > 1 / 44 ? slowT + dt : Math.max(0, slowT - dt); if (slowT > 3) autoLow = true; }
+  function quality(dt) { const was = autoLow; qualityNow(dt); if (was !== autoLow) { resize.done = false; resize(); } }      // low quality also drops the enlarged output
+  function qualityNow(dt) { const q = save.set.q; if (q) { autoLow = q === 2; return; } if (state !== 'play') return; ema += (dt - ema) * 0.05; slowT = ema > 1 / 44 ? slowT + dt : Math.max(0, slowT - dt); if (slowT > 3) autoLow = true; }
   // game pad: stick / cross to fly, A special, B or X evade, Start pause
   const padOn = {}; function pad() {
     const gs = navigator.getGamepads ? navigator.getGamepads() : [], g = gs && [...gs].find(Boolean); if (!g) return; const ax = g.axes || [], bt = i => !!(g.buttons[i] && g.buttons[i].pressed);
@@ -1758,9 +1806,10 @@ $('toast').classList.remove('on');
       if (state === 'play' && L.pending > 0 && !P.dead && L.endT <= 0) openCards();
     } else if (state === 'menu') { L.scroll += 34 * dt; titleFly(dt); }
     if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
-    if (state !== 'pause' && state !== 'cards') { syncFly(dt, clock); updCamera(dt); }
+    const covered = state === 'menu' && titleEl.classList.contains('room');      // a painted room lies over the picture: nothing to draw
+    if (state !== 'pause' && state !== 'cards' && !covered) { syncFly(dt, clock); updCamera(dt); }
     if (state !== 'menu') { if (L.hudD) hud(); hudLive(dt); }
-    if (!window.__flitz.norender) renderer.render(scene, cam);
+    if (!window.__flitz.norender && !covered) draw();
   }
 
   function hasStoredSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } }
@@ -1779,7 +1828,7 @@ $('toast').classList.remove('on');
     useSkill: useSkill, evade: evade, applySet: applySet, pause: setPause, refresh: buildMenu, build: buildInfo };
 
   // test hook (used by the automated checks; harmless in play)
-  window.__flitz = { manual: false, norender: false, step: step, state: () => state, P: () => P, L: () => L, inp: inp, view: view, save: save,
+  window.__flitz = { manual: false, norender: false, step: step, pop: pop, state: () => state, P: () => P, L: () => L, inp: inp, view: view, save: save,
     start: i => startStage(i, true), endless: () => startEndless(true), ENDL: ENDL, nextLeg: nextLeg, menu: toMenu, pickup: pickup, skill: useSkill, evade: evade, G: G, renderer: renderer, mods: MODS, setPlaneHp: n => { P.hp = n; }, bomb: useSkill, cards: () => (L.offer || []).slice(), choose: choose, reroll: reroll,
     spawn: (type, y, o) => spawnFly(Object.assign({ type: type, y: y }, o || {})), spawnBoss: spawnBoss, xp: addXp, charge: n => { P.charges = Math.min(P.cap, P.charges + (n || 1)); hudKey = ''; L.hudD = true; },
     setSave: o => { adopt(Object.assign(freshSave(), o || {})); persist(); if (state === 'menu') { menuScene(); buildMenu(); } return save; },

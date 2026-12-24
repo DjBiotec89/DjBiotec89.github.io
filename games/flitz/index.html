@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>WildNutz – Kleiner Held, grosse Welt (Testbuild)</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="flitz-build" content="20261224-wildnutz">
+<meta name="flitz-build" content="20261224-politur">
 <meta name="theme-color" content="#2a160c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="WildNutz ist ein Pixelart-Arcade-Shooter mit einem Eichhörnchen im Flugzeug.">
@@ -19,14 +19,31 @@ button{font:inherit;color:inherit;cursor:pointer}
 img{image-rendering:pixelated}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/flight-deck.css?v=20261224-wildnutz">
+<link rel="stylesheet" href="assets/flight-deck.css?v=20261224-politur">
+<style>
+#boot{position:fixed;inset:0;z-index:999;background:#2a160c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .3s;font-family:'Press Start 2P',ui-monospace,Menlo,Consolas,monospace;color:#ffd45c}
+#boot.off{opacity:0;pointer-events:none}
+#boot svg{width:72px;height:84px;animation:bootHop .42s cubic-bezier(.3,0,.6,1) infinite alternate;filter:drop-shadow(0 4px 0 #1c0e08)}
+#boot b{font-weight:400;font-size:20px;letter-spacing:.04em;text-shadow:0 3px 0 #8f3214,0 5px 0 #1c0e08}
+#boot small{font-size:9px;color:#c9a47c}
+#bootBar{display:block;width:min(220px,60vw);height:12px;background:#1c0e08;border:2px solid #6e4321;box-sizing:border-box}
+#bootBar i{display:block;height:100%;background:#ffd45c;box-shadow:inset 0 -3px 0 #e8962c;transform-origin:left center;transform:scaleX(0);transition:transform .25s}
+@keyframes bootHop{from{transform:translateY(4px)}to{transform:translateY(-12px)}}
+@media (prefers-reduced-motion:reduce){#boot svg{animation:none}}
+</style>
 </head>
 <body>
+<div id="boot" role="status" aria-label="WildNutz wird geladen">
+  <svg viewBox="0 0 12 14" shape-rendering="crispEdges" aria-hidden="true"><path fill="#5c3a1e" d="M5 0h2v2H5z"/><path fill="#8a5632" d="M3 2h6v1H3zM2 3h8v1H2zM1 4h10v2H1z"/><path fill="#b87c4a" d="M3 2h4v1H3zM2 3h3v1H2z"/><path fill="#6e4321" d="M2 5h1v1H2zM4 5h1v1H4zM6 5h1v1H6zM8 5h1v1H8zM10 5h1v1h-1z"/><path fill="#f2a23c" d="M2 6h8v3H2zM3 9h6v2H3zM4 11h4v1H4zM5 12h2v1H5z"/><path fill="#ffd98a" d="M3 6h2v1H3zM3 7h1v2H3z"/><path fill="#c8741c" d="M9 6h1v3H9zM8 9h1v2H8zM7 11h1v1H7z"/></svg>
+  <b>WildNutz</b>
+  <span id="bootBar"><i></i></span>
+  <small>Motor läuft warm</small>
+</div>
 
 <style>
 #app{position:fixed;inset:0;display:flex;flex-direction:column}
 #stage{position:relative;flex:1;min-height:0;background:#f6ecd2;overflow:hidden}
-#game{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+#game{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 @media (orientation:portrait){#stage{flex:none;height:70vw;margin-top:env(safe-area-inset-top)}}
 </style>
 <div id="app">
@@ -412,7 +429,7 @@ body.lowfx .rv{opacity:1}
       </div>
     </div>
 
-    <div class="scr" id="scr-map"><div class="wrap" id="stages"></div></div>
+    <div class="scr wall" id="scr-map"><canvas id="mapC" aria-hidden="true"></canvas><div class="wrap" id="stages"></div></div>
 
     <div class="scr room" id="scr-hangar">
       <canvas id="hgC" aria-hidden="true"></canvas>
@@ -430,13 +447,13 @@ body.lowfx .rv{opacity:1}
       <span id="shopInfo" hidden></span>
     </div>
 
-    <div class="scr" id="scr-missions"><div class="wrap">
+    <div class="scr wall" id="scr-missions"><canvas id="misC" aria-hidden="true"></canvas><div class="wrap">
       <h3 class="sec"><span id="missInfo"></span><button class="btn green" id="btnClaimAll" type="button">Alle abholen</button></h3>
       <div class="grid mgrid" id="missions"></div>
     </div></div>
 
-    <div class="scr" id="scr-codex"><div class="wrap">
-      <h3 class="sec"><span>Sammlung</span><button class="btn ghost" id="btnCodexBack" type="button">Zurück</button></h3>
+    <div class="scr wall" id="scr-codex"><canvas id="cdxC" aria-hidden="true"></canvas><div class="wrap">
+      <h3 class="sec cdxB"><button class="btn ghost" id="btnCodexBack" type="button">Zurück</button></h3>
       <div id="codex"></div>
     </div></div>
 
@@ -514,39 +531,47 @@ body.lowfx .rv{opacity:1}
 </section>
 </div>
 
-<script src="../vendor/three-r128.min.js"></script>
-<script src="js/sprites.js?v=20261224-wildnutz"></script>
-<script src="js/planes.js?v=20261224-wildnutz"></script>
-<script src="js/art2.js?v=20261224-wildnutz"></script>
-<script src="js/art3.js?v=20261224-wildnutz"></script>
-<script src="js/art4.js?v=20261224-wildnutz"></script>
-<script src="js/art5.js?v=20261224-wildnutz"></script>
-<script src="js/art6.js?v=20261224-wildnutz"></script>
-<script src="js/hud.js?v=20261224-wildnutz"></script>
-<script src="js/scenery.js?v=20261224-wildnutz"></script>
-<script src="js/content.js?v=20261224-wildnutz"></script>
-<script src="js/audio.js?v=20261224-wildnutz"></script>
-<script src="js/world.js?v=20261224-wildnutz"></script>
-<script src="js/lands.js?v=20261224-wildnutz"></script>
-<script src="js/lands2.js?v=20261224-wildnutz"></script>
-<script src="js/lands3.js?v=20261224-wildnutz"></script>
-<script src="js/flight.js?v=20261224-wildnutz"></script>
-<script src="js/objects.js?v=20261224-wildnutz"></script>
-<script src="js/arsenal.js?v=20261224-wildnutz"></script>
-<script src="js/foes.js?v=20261224-wildnutz"></script>
-<script src="js/foes2.js?v=20261224-wildnutz"></script>
-<script src="js/bosses.js?v=20261224-wildnutz"></script>
-<script src="js/bosses2.js?v=20261224-wildnutz"></script>
-<script src="js/game.js?v=20261224-wildnutz"></script>
-<script src="js/meta.js?v=20261224-wildnutz"></script>
-<script src="js/unlock.js?v=20261224-wildnutz"></script>
-<script src="js/hangar.js?v=20261224-wildnutz"></script>
-<script src="js/title.js?v=20261224-wildnutz"></script>
 <script>
-if (!window.FLITZ || !window.META) {
-  document.getElementById('title').classList.remove('on');
-  document.getElementById('startupError').hidden = false;
-}
+// Start-up: the waiting picture is painted first, then the scripts run one after the other (fetched together, executed in order), so the bar can move.
+(function () {
+  var L = ['../vendor/three-r128.min.js',
+    'js/sprites.js?v=20261224-politur',
+    'js/planes.js?v=20261224-politur',
+    'js/art2.js?v=20261224-politur',
+    'js/art3.js?v=20261224-politur',
+    'js/art4.js?v=20261224-politur',
+    'js/art5.js?v=20261224-politur',
+    'js/art6.js?v=20261224-politur',
+    'js/hud.js?v=20261224-politur',
+    'js/scenery.js?v=20261224-politur',
+    'js/content.js?v=20261224-politur',
+    'js/audio.js?v=20261224-politur',
+    'js/world.js?v=20261224-politur',
+    'js/lands.js?v=20261224-politur',
+    'js/lands2.js?v=20261224-politur',
+    'js/lands3.js?v=20261224-politur',
+    'js/flight.js?v=20261224-politur',
+    'js/objects.js?v=20261224-politur',
+    'js/arsenal.js?v=20261224-politur',
+    'js/foes.js?v=20261224-politur',
+    'js/foes2.js?v=20261224-politur',
+    'js/bosses.js?v=20261224-politur',
+    'js/bosses2.js?v=20261224-politur',
+    'js/game.js?v=20261224-politur',
+    'js/meta.js?v=20261224-politur',
+    'js/unlock.js?v=20261224-politur',
+    'js/hangar.js?v=20261224-politur',
+    'js/title.js?v=20261224-politur'];
+  var W = { sprites: 30, game: 12, scenery: 5, world: 4, title: 4 }, wt = function (s) { return W[s.replace(/^.*\/|\.js.*$/g, '')] || 1; }, sum = 0, done = 0, bad = false, started = false, boot = document.getElementById('boot'), bar = document.querySelector('#bootBar i');
+  L.forEach(function (s) { sum += wt(s); });
+  function fail() { if (bad) return; bad = true; boot.classList.add('off'); document.getElementById('title').classList.remove('on'); document.getElementById('startupError').hidden = false; }
+  function end() { if (bad) return; if (!window.FLITZ || !window.META) return fail(); window.dispatchEvent(new Event('flitz:ready')); boot.classList.add('off'); setTimeout(function () { boot.remove(); }, 450); }
+  function go() {
+    if (started) return; started = true;
+    L.forEach(function (src, k) { var s = document.createElement('script'); s.src = src; s.async = false; s.onerror = fail; s.onload = function () { done += wt(src); bar.style.transform = 'scaleX(' + (done / sum).toFixed(3) + ')'; if (k === L.length - 1) end(); }; document.body.appendChild(s); });
+  }
+  requestAnimationFrame(function () { setTimeout(go, 0); }); setTimeout(go, 400);
+})();
 </script>
 </body>
 </html>

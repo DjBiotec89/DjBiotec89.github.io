@@ -26,7 +26,7 @@
     ['Bild', [['shake', 'Bildwackeln', 'Kleine Stösse bei Treffern'], ['calm', 'Ruhige Bewegung', 'Weniger Bewegung, keine Zeitlupen-Effekte'], ['lowpart', 'Weniger Teilchen', 'Hilft auch älteren Handys'], ['noflash', 'Keine Lichtblitze', ''], ['cb', 'Kugeln mit Kontrastrand', 'Gegnerkugeln bekommen einen weiss-schwarzen Rand'], ['dmg', 'Schadenszahlen', ''], ['q', 'Grafik', '', ['Automatisch', 'Hoch', 'Sparsam']]]],
     ['Steuerung', [['sens', 'Empfindlichkeit beim Ziehen', '', 60, 160, 5], ['left', 'Linkshänder', 'Knöpfe auf die linke Seite'], ['bsize', 'Knopfgrösse', '', 80, 140, 5], ['bup', 'Knöpfe höher setzen', '', 0, 120, 10]]]
   ];
-  window.addEventListener('DOMContentLoaded', () => {
+  window.addEventListener('flitz:ready', () => {
     const F = window.FLITZ, $ = id => document.getElementById(id), S = F && F.save; if (!F) return; const body = $('setBody'), box = $('settings'); let back = null;
     function draw() {
       body.innerHTML = ''; ROWS.forEach(g => { const h = document.createElement('p'); h.className = 'setH'; h.textContent = g[0]; body.appendChild(h);

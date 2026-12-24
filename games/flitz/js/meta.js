@@ -99,7 +99,7 @@
     const changed = t !== tab; tab = t;
     Object.keys(TABS).forEach(k => $('scr-' + k).classList.toggle('on', k === t));
     document.querySelectorAll('#nav .tab').forEach(b => { const on = b.dataset.tab === t || (t === 'codex' && b.dataset.tab === 'home'); b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    $('hubTitle').textContent = TABS[t]; $('title').classList.toggle('ttl', t === 'home'); $('title').classList.toggle('room', t === 'hangar' || t === 'shop'); if (changed && t === 'hangar' && window.HANGAR) window.HANGAR.enter();
+    $('hubTitle').textContent = TABS[t]; $('title').classList.toggle('ttl', t === 'home'); $('title').classList.toggle('room', t !== 'home'); $('title').classList.toggle('wallv', t === 'map' || t === 'missions' || t === 'codex'); if (window.HANGAR) window.HANGAR.wake(); if (changed && t === 'hangar' && window.HANGAR) window.HANGAR.enter();
     if (changed) $('scr-' + t).scrollTop = 0;
     if (!silent && changed) sfx('ui');
     render(); if (t === 'map' && changed) { const n = document.querySelector('#stages .node.cur'); if (n) { const c = n.closest('.wc'), sc = $('scr-map'); sc.scrollTop = Math.max(0, c.offsetTop - 60); } }      // ten worlds: jump to the current one
@@ -210,7 +210,7 @@
     let open = 0, sum = 0; all.forEach(m => { if (m.done && !m.claimed) { open++; sum += m.reward; } });
     $('missInfo').textContent = all.filter(m => m.claimed).length + '/' + all.length + ' erledigt';
     const ca = $('btnClaimAll'); ca.style.display = open ? '' : 'none'; ca.innerHTML = 'Alle abholen +' + sum + img('acorn');
-    $('missions').innerHTML = list.map(m => '<div class="card mcd' + (m.claimed ? ' got' : m.done ? ' done' : '') + '" data-id="' + m.id + '">' +
+    $('missions').innerHTML = list.map(m => '<div class="card mcd' + (m.claimed ? ' got' : m.done ? ' done' : '') + '" data-id="' + m.id + '">' + img('ic_pin', 'mpin') +
       '<div class="inf"><b>' + m.name + '</b><span class="tx">' + m.desc + '</span></div><span class="rw">+' + m.reward + img('acorn') + '</span>' +
       '<div class="pr"><span class="bar g"><i style="width:' + pct(m.value, m.goal) + '%"></i></span><span>' + m.value + '/' + m.goal + '</span>' +
       (m.claimed ? '<span class="tag v">Erledigt</span>' : m.done ? '<button type="button" class="btn green act shiny">Abholen</button>' : '') + '</div></div>').join('');

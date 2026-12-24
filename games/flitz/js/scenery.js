@@ -6,7 +6,7 @@
   'use strict';
   let CAP = null;                                         // see SCENE.parts()
   const Buf = window.ART.Buf, W = 1024, H = 512, GL = 448;
-  const hex = s => [parseInt(s.substr(1, 2), 16), parseInt(s.substr(3, 2), 16), parseInt(s.substr(5, 2), 16)];
+  const hex = s => { if (s.length !== 7) return [parseInt(s.substr(1, 2), 16), parseInt(s.substr(3, 2), 16), parseInt(s.substr(5, 2), 16)]; const n = parseInt(s.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
   const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
   const BAY = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21];
   const bay = (x, y) => (BAY[(y & 7) * 8 + (x & 7)] + 0.5) / 64;
@@ -19,8 +19,8 @@
   class Pix {
     constructor(w, h, wrap) { this.w = w; this.h = h; this.wrap = wrap; this.a = new Uint8ClampedArray(w * h * 4); if (CAP && wrap && !CAP.far) CAP.far = this; }
     i(x, y) { if (this.wrap) x = ((x % this.w) + this.w) % this.w; else if (x < 0 || x >= this.w) return -1; return y < 0 || y >= this.h ? -1 : (y * this.w + x) * 4; }
-    set(x, y, c) { const i = this.i(x, y); if (i < 0) return; const a = this.a; a[i] = c[0]; a[i + 1] = c[1]; a[i + 2] = c[2]; a[i + 3] = 255; }
-    blend(x, y, c, k) { const i = this.i(x, y); if (i < 0) return; const a = this.a; if (!a[i + 3]) return; a[i] += (c[0] - a[i]) * k; a[i + 1] += (c[1] - a[i + 1]) * k; a[i + 2] += (c[2] - a[i + 2]) * k; }
+    set(x, y, c) { const w = this.w; if (x < 0 || x >= w) { if (!this.wrap) return; x = ((x % w) + w) % w; } if (y < 0 || y >= this.h) return; const i = (y * w + x) * 4, a = this.a; a[i] = c[0]; a[i + 1] = c[1]; a[i + 2] = c[2]; a[i + 3] = 255; }
+    blend(x, y, c, k) { const w = this.w; if (x < 0 || x >= w) { if (!this.wrap) return; x = ((x % w) + w) % w; } if (y < 0 || y >= this.h) return; const i = (y * w + x) * 4, a = this.a; if (!a[i + 3]) return; a[i] += (c[0] - a[i]) * k; a[i + 1] += (c[1] - a[i + 1]) * k; a[i + 2] += (c[2] - a[i + 2]) * k; }
     rect(x, y, w, h, col) { const c = hex(col); x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h); for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) this.set(xx, yy, c); }
     disc(cx, cy, r, col) { const c = hex(col); for (let y = -r; y <= r; y++) { const w = Math.floor(Math.sqrt(r * r - y * y)); for (let x = -w; x <= w; x++) this.set(Math.round(cx + x), Math.round(cy + y), c); } }
     // vertical dithered gradient; soft: width of the dither zone (0..1)
