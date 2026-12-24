@@ -1,13 +1,27 @@
 // BOUNCEYARD – Pixel-Renderer (Three.js). Interne Auflösung 180×320, 1 Bildpixel = 1 Spielpixel.
 import * as THREE from '../vendor/three.module.min.js';
 
+import { canvasRenderer } from './canvas.js';
+
 export const LW = 180, LH = 320, SCALE = 4;
 
-export const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
-renderer.setPixelRatio(1);
-renderer.setSize(LW * SCALE, LH * SCALE, false);
-renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-renderer.setClearColor('#2b1d3a');
+function makeRenderer() {
+  try {
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+    if (context) {
+      const gl = new THREE.WebGLRenderer({ canvas, context });
+      gl.setPixelRatio(1);
+      gl.setSize(LW * SCALE, LH * SCALE, false);
+      gl.outputColorSpace = THREE.LinearSRGBColorSpace;
+      gl.setClearColor('#2b1d3a');
+      return gl;
+    }
+  } catch (err) { console.warn('WebGL nicht verfügbar, verwende Canvas 2D.', err); }
+  return canvasRenderer(LW, LH, paintParticles);
+}
+export const renderer = makeRenderer();
+renderer.domElement.dataset.renderer = renderer.isCanvas2D ? 'canvas2d' : 'webgl2';
 
 export const scene = new THREE.Scene();
 export const camera = new THREE.OrthographicCamera(0, LW, 0, -LH, -100, 100);
@@ -28,7 +42,13 @@ const imgCache = new Map();
 export function img(url) {
   if (!imgCache.has(url)) {
     const im = new Image(); manager.itemStart(url);
-    im.onload = () => manager.itemEnd(url); im.onerror = () => manager.itemError(url);
+    im.onload = () => manager.itemEnd(url); im.onerror = () => {
+      // A broken optional image must not stall the loading manager or drawImage.
+      manager.itemError(url);
+      const empty = document.createElement('canvas'); empty.width = empty.height = 1;
+      im.onerror = () => manager.itemEnd(url);
+      im.src = empty.toDataURL();
+    };
     im.src = url; imgCache.set(url, im);
   }
   return imgCache.get(url);
@@ -114,7 +134,7 @@ export function emit(x, y, color, n = 6, speed = 40, size = 1, life = 0.45, opts
     p.g = opts.g ?? 120; p.drag = opts.drag ?? 1.5;
     p.life = p.max = life * (0.6 + Math.random() * 0.7);
     p.s = size > 1 && Math.random() < 0.5 ? size : Math.max(1, size - (Math.random() < 0.4 ? 1 : 0));
-    pMesh.setColorAt(idx, _c);
+    if (renderer.isCanvas2D) p.color = color; else pMesh.setColorAt(idx, _c);
   }
   pMesh.instanceColor.needsUpdate = true;
 }
@@ -124,11 +144,23 @@ export function updateParticles(dt) {
     if (p.life > 0) {
       p.life -= dt; p.vy += p.g * dt; p.vx *= 1 - p.drag * dt; p.vy *= 1 - p.drag * dt * 0.3;
       p.x += p.vx * dt; p.y += p.vy * dt;
+      if (renderer.isCanvas2D) continue;
       const s = p.life > p.max * 0.4 ? p.s : 1;
       _m.makeScale(s, s, 1).setPosition(Math.round(p.x) + s / 2, -(Math.round(p.y) + s / 2), 0);
-    } else _m.makeScale(0, 0, 0);
+    } else if (renderer.isCanvas2D) continue;
+    else _m.makeScale(0, 0, 0);
     pMesh.setMatrixAt(i, _m);
   }
   pMesh.instanceMatrix.needsUpdate = true;
 }
 export function clearParticles() { for (const p of P) p.life = 0; }
+
+function paintParticles(ctx) {
+  ctx.globalAlpha = 1;
+  for (const p of P) {
+    if (p.life <= 0) continue;
+    const size = p.life > p.max * 0.4 ? p.s : 1;
+    ctx.fillStyle = p.color;
+    ctx.fillRect(Math.round(p.x), Math.round(p.y), size, size);
+  }
+}

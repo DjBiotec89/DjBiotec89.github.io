@@ -255,20 +255,107 @@ canvas.gacha { width:calc(var(--u)*126); height:calc(var(--u)*180); image-render
 .dl { display:flex; flex-direction:column; gap:calc(var(--u)*2); align-items:center; margin-top:calc(var(--u)*2); }
 </style>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2b1d3a"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BOUNCEYARD">
+<style>
+#splash { display:none }
+.loading #wrap { visibility:hidden }
+.loading #splash { position:fixed; inset:0; background:#241833; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:18px; color:#ffd45c; font-size:clamp(16px,7vw,36px) }
+#loadText,#retry { font:11px/1.8 'Press Start 2P',monospace; color:#fff6d0; text-align:center }
+#retry { background:#412b53; padding:14px; border:2px solid #ffe48a }
+#loadProgress { width:min(65vw,310px); height:10px; accent-color:#8fd16a }
+#stage { --p:var(--u); touch-action:none }
+@supports (height:100dvh) {
+  #stage { --u:calc(min(100vw, 100dvh * 9 / 16) / 180); width:calc(180 * var(--u)); height:calc(320 * var(--u)) }
+}
+#title { background:linear-gradient(180deg,#21183355,transparent 24%,transparent 57%,#1e132c77 76%,#241833f5 98%) }
+.tbar { left:calc(5 * var(--p)); right:calc(5 * var(--p)); top:calc(2 * var(--p)); gap:calc(2 * var(--p)); font-size:calc(5 * var(--p)) }
+.tbar .cnt { background:#271b38eb; padding:calc(2 * var(--p)); border:var(--p) solid #644b76; box-shadow:0 var(--p) #1a1224 }
+.tbar .ibtn { width:calc(17 * var(--p)); height:calc(17 * var(--p)); margin:0; flex-shrink:0; border-color:#d7c0de; box-shadow:0 var(--p) #1a1224 }
+#bDaily { margin-left:auto }
+#logo { top:calc(26 * var(--p)); filter:drop-shadow(0 calc(2 * var(--p)) 0 #21172977) }
+#logo img { animation-timing-function:ease-out }
+#tBest { position:absolute; top:calc(54 * var(--p)); display:flex; align-items:center; gap:calc(3 * var(--p)); padding:calc(2 * var(--p)) calc(4 * var(--p)); font-size:calc(4.5 * var(--p)); background:#2b1d3ae8; color:#fff5ce; box-shadow:0 var(--p) #1c1227 }
+#tBest b { font-weight:normal; color:#ffcf50 }
+.iconrow { display:grid; grid-template-columns:28fr 28fr 31fr 43fr 28fr; width:calc(170 * var(--p)); gap:calc(1.5 * var(--p)) }
+.tbtn { width:auto; min-width:0; position:relative; background:linear-gradient(#503864,#322141); border-color:#92779d; box-shadow:inset 0 calc(-2 * var(--p)) #211730,0 calc(1.5 * var(--p)) #170e21 }
+.tbtn span { font-size:calc(3.9 * var(--p)); line-height:1.6 }
+.tbtn.ready:after { content:""; position:absolute; top:0; right:0; width:calc(4 * var(--p)); height:calc(4 * var(--p)); background:#ffce46; box-shadow:0 0 0 var(--p) #30203f }
+#selName { box-sizing:border-box; max-width:calc(166 * var(--p)); padding:calc(1.3 * var(--p)) calc(4 * var(--p)); background:#231632ee; border:var(--p) solid #755783; white-space:nowrap; margin-top:calc(2 * var(--p)) }
+#selName span:first-of-type { text-overflow:ellipsis; overflow:hidden; min-width:0 }
+#selName canvas { flex-shrink:0 }
+.playbtn { padding:calc(5 * var(--p)) calc(17 * var(--p)); animation:playGlow 2.6s ease-in-out infinite }
+#stage button:active { filter:brightness(1.2); transform:translateY(var(--p)) }
+#stage button:focus-visible { outline:var(--p) solid #fff; outline-offset:var(--p) }
+#title.largeCounts .tbar { font-size:calc(3.9 * var(--p)); gap:var(--p) }
+#title.largeCounts .cnt { padding:var(--p) }
+.fuse { justify-content:center }
+.slot .small { font-size:calc(3.8 * var(--p)); max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#overlayText > .mc2 { width:100% }
+#map .mtop { top:calc(18 * var(--p)); align-items:center; background:#281c38e8; flex-direction:row; justify-content:space-between; padding:calc(2 * var(--p)) calc(5 * var(--p)); pointer-events:none }
+#mapTop { font-size:calc(4 * var(--p)) }
+#mapPips i { width:calc(5 * var(--p)) }
+#mapHint { top:auto; bottom:0; left:calc(16 * var(--p)); right:calc(16 * var(--p)); background:#21162ff2; padding:calc(3 * var(--p)) 0; animation:none }
+#mapInfo .objective { margin-top:calc(1.5 * var(--p)); color:#ffd45c }
+#mapInfo .objective img { width:calc(5 * var(--p)); height:calc(5 * var(--p)) }
+#pad { display:none; position:absolute; left:0; right:0; bottom:calc(28 * var(--p)); color:#e3d9fe; font-size:calc(5 * var(--p)); text-align:center; pointer-events:none; opacity:.72 }
+#stage[data-mode=play]:not(.feedback) #pad { display:block }
+#stage #skillBtn:not(:disabled) { border-color:#ffecaa }
+#stage[data-mode=play] #timing:not(:empty) { background:#251934dd }
+#mapInfo .mtxt { min-width:0; overflow-wrap:anywhere }
+#mapInfo #miTitle { font-size:calc(5 * var(--p)) }
+#stage #mapInfo .btn { min-height:calc(19 * var(--p)) }
+
+#stage[data-mode="map"] #pauseBtn { display:none }
+#hud { background:#271c36d9 }
+#pauseBtn { width:calc(16 * var(--p)); height:calc(15 * var(--p)) }
+#momBar { top:auto; bottom:calc(45 * var(--p)) }
+#momBar i { transition:width 90ms linear }
+#banner { font-size:calc(8.5 * var(--p)); padding:0 calc(3 * var(--p)); line-height:1.6; overflow-wrap:anywhere }
+#banner.on { animation:pop .16s ease-out }
+#hint,#timing,#combo { pointer-events:none; position:absolute; text-shadow:var(--p) var(--p) #21182e; text-align:center; line-height:1.55; font-size:calc(4.8 * var(--p)) }
+#hint { bottom:calc(14 * var(--p)); left:calc(10 * var(--p)); right:calc(10 * var(--p)); font-size:calc(4.2 * var(--p)) }
+#timing { bottom:calc(27 * var(--p)); left:calc(50 * var(--p)); right:calc(50 * var(--p)); color:#ffeb94 }
+#combo { bottom:calc(26 * var(--p)); left:calc(10 * var(--p)); color:var(--combo,#ffe48a); background:#281a39; padding:calc(1.5 * var(--p)); border-bottom:var(--p) solid currentColor }
+#skillBtn { position:absolute; bottom:calc(23 * var(--p)); right:calc(10 * var(--p)); color:#311d39; background:#ffd45c; border:var(--p) solid #251732; box-shadow:inset 0 calc(-2 * var(--p)) #e59b36; padding:0; width:calc(38 * var(--p)); height:calc(20 * var(--p)); font:calc(4.3 * var(--p))/1.5 'Press Start 2P',monospace }
+#skillBtn:disabled { background:#32243e; color:#ceb9d6; box-shadow:none }
+#msgRow { flex-wrap:wrap; justify-content:center; max-width:96%; row-gap:calc(4 * var(--p)) }
+#msgRow .btn { font-size:calc(5 * var(--p)); padding:calc(4 * var(--p)) }
+#overlayText { max-width:96% }
+#msgHead { font-size:calc(8 * var(--p)); line-height:1.55; max-width:95% }
+#msg.on .head,#mapInfo.on,.dialog.on .card { animation:arrive .18s ease-out }
+@keyframes playGlow { 50% { filter:brightness(1.09) } }
+@keyframes arrive { from { opacity:0; transform:translateY(calc(4 * var(--p))) } }
+@keyframes fusionIn { 0% { transform:scale(.2) rotate(-25deg); opacity:.1 } 55% { transform:scale(1.18) rotate(5deg); filter:brightness(1.8) } 100% { transform:none } }
+.fusionIn { animation:fusionIn .65s ease-out }
+.inherited { margin:calc(3 * var(--p)) auto; padding:calc(3 * var(--p)); max-width:calc(150 * var(--p)); background:#39284c; text-align:left; font-size:calc(4.3 * var(--p)); line-height:1.8; overflow-wrap:anywhere }
+.inherited b { color:#ffda79; font-weight:normal }
+#stage.calm *,#stage.calm *::before,#stage.calm *::after { animation:none!important; transition:none!important }
+#stage.contrast #hint,#stage.contrast #timing { background:#211531; color:white }
+#stage.contrast #hint:empty,#stage.contrast #timing:empty { background:none }
+#stage.contrast #momBar i { background:#ffdb39!important }
+#stage.contrast #momBar b { color:white }
+</style>
 </head>
-<body>
+<body class="loading">
+<div id="splash" role="status">
+  <div>BOUNCEYARD</div><progress id="loadProgress" max="1" value="0"></progress>
+  <span id="loadText">Kullerhain wird geladen …</span>
+  <button hidden id="retry" onclick="location.reload()">Nochmal laden</button>
+</div>
 <div id="wrap"><div id="stage">
   <canvas id="mapCanvas" width="180" height="320" style="display:none"></canvas>
 
-  <div id="hud"><div id="hearts"></div><div class="hudr u"><span id="hFloor">1-1</span><span><img class="px" src="assets/misc/coin.png"> <span id="hCoins">0</span></span><button id="pauseBtn" class="btn gray">II</button></div></div>
+  <div id="hud"><div id="hearts"></div><div class="hudr u"><span id="hFloor">1-1</span><span><img class="px" src="assets/misc/coin.png"> <span id="hCoins">0</span></span><button id="pauseBtn" aria-label="Pause" class="btn gray">II</button></div></div>
   <div id="puBar"></div>
+  <div id="pad" aria-hidden="true">◀ · · · ▶</div><div id="timing"></div><div id="combo" hidden></div>
+  <button id="skillBtn" hidden aria-label="Skill auslösen"></button>
   <div id="momBar"><b></b><span><i></i></span></div>
   <div id="hint" class="small"></div>
   <div id="banner" class="big"></div>
 
   <div id="title" class="screen on">
-    <div class="tbar"><span class="cnt"><img class="px" src="assets/misc/glanz.png"><b id="tGlanz">0</b></span><span class="cnt"><img class="px" src="assets/misc/kern.png"><b id="tKern">0</b></span><span class="cnt small" id="tBest"></span><button class="ibtn" id="bDaily"><img class="px" src="assets/ui/i_daily.png"></button><button class="ibtn" id="bHilfe"><img class="px" src="assets/ui/i_hilfe.png"></button><button class="ibtn" id="bVib"><img class="px" src="assets/ui/i_vib.png"></button><button class="ibtn" id="bSound"><img class="px" src="assets/ui/i_sound.png"></button></div>
-    <div id="logo"></div>
+    <div class="tbar"><span class="cnt"><img class="px" src="assets/misc/glanz.png"><b id="tGlanz">0</b></span><span class="cnt"><img class="px" src="assets/misc/kern.png"><b id="tKern">0</b></span><button class="ibtn" id="bDaily" aria-label="Tageslauf"><img class="px" src="assets/ui/i_daily.png"></button><button class="ibtn" id="bHilfe" aria-label="Hilfe und Optionen"><img class="px" src="assets/ui/i_hilfe.png"></button><button class="ibtn" id="bVib" aria-label="Vibration"><img class="px" src="assets/ui/i_vib.png"></button><button class="ibtn" id="bSound" aria-label="Ton"><img class="px" src="assets/ui/i_sound.png"></button></div>
+    <div id="logo" role="img" aria-label="Bounceyard"></div>
+    <div id="tBest"></div>
     <div class="tbottom">
       <button class="diffbtn" id="bDiff"></button>
       <button class="playbtn" id="startBtn"><img class="px" src="assets/ui/i_play.png"><span>SPIELEN</span></button>
@@ -292,12 +379,26 @@ canvas.gacha { width:calc(var(--u)*126); height:calc(var(--u)*180); image-render
   <div id="pick" class="dialog"><div class="shade"></div><div class="head big" id="pickHead">Wähle 1</div><div class="head small" id="pickSub"></div><div class="cards" id="pickCards"></div><div class="row" id="pickRow"></div></div>
   <div id="msg" class="dialog"><div class="shade"></div><div class="head big" id="msgHead"></div><div class="u" id="overlayText"></div><div class="stats small" id="msgStats"></div><div class="cards" id="msgCards"></div><div class="row" id="msgRow"></div></div>
 </div></div>
-<script>window.addEventListener("error", function (e) { window.__byErr = (e && e.message) || "Fehler"; });</script>
-<script defer src="js/bundle.js"></script>
+<script>
+(function () {
+  var timer;
+  function failed() {
+    if (!document.body.classList.contains('loading')) return;
+    document.getElementById('loadText').textContent = 'Laden dauert länger als erwartet.';
+    document.getElementById('retry').hidden = false;
+  }
+  window.byProgress = function (done, total) {
+    clearTimeout(timer);
+    if (done === total && done > 0) { document.body.classList.remove('loading'); return; }
+    document.getElementById('loadProgress').value = total ? done / total : 0;
+    timer = setTimeout(failed, 15000);
+  };
+  window.addEventListener('error', failed);
+  window.byProgress(0, 0);
+})();
+</script>
+<script defer src="js/bundle.js?v=5"></script>
 <script defer src="js/touchfix.js"></script>
-<script>try { if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}</script>
-<div id="oldbrowser" style="display:none;position:fixed;inset:0;z-index:99;background:#1a1224;color:#fffcf0;font:12px/1.8 monospace;padding:24px;text-align:center"></div>
-<script>window.addEventListener('error', function (e) { window.__byErr = (e && e.message) || 'Fehler'; });
-setTimeout(function () { if (!window.__BY) { var d = document.getElementById('oldbrowser'); d.style.display = 'block'; d.innerHTML = 'BOUNCEYARD konnte nicht starten.<br><br>Bitte Safari/iOS bzw. den Browser aktualisieren und die Seite neu laden.<br><br><small>' + (window.__byErr || navigator.userAgent) + '</small>'; } }, 9000);</script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});</script>
 </body>
 </html>
