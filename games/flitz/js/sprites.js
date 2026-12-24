@@ -1226,7 +1226,9 @@ const q = B(96, 72); tail(q, tailPts(mood, fl));
   const puff = B(14, 14); puff.ell(7, 7, 6, 6, WHT); puff.ell(8.5, 8.5, 3, 3, '#d6e6f6', [WHT]); add('puff', puff);
   const shard = B(6, 6); shard.rect(0, 0, 6, 6, FUR); shard.rect(0, 0, 4, 3, FURL); shard.rect(3, 4, 3, 2, FURD); add('shard', shard);
 
+  // a '#' at the end: the dark shape alone (things not met yet)
   function icon(name, scale) {
+    if (name.slice(-1) === '#') { const f = hiFrames[name.slice(0, -1)] || frames[name.slice(0, -1)], c = document.createElement('canvas'), g = c.getContext('2d'); c.width = f.w * scale; c.height = f.h * scale; g.imageSmoothingEnabled = false; g.drawImage(hiFrames[name.slice(0, -1)] ? hiCanvas : canvas, f.x, f.y, f.w, f.h, 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(20,10,6,.62)'; g.fillRect(0, 0, c.width, c.height); return c.toDataURL(); }
     const pm = /^pl_(\d+)_(\d+)_(?:pose(\d)_)?(\d)(?:@(\d+)\.(\d+))?$/.exec(name);
     if (pm) { const b = planeBuf(+pm[1], +pm[2], +(pm[3] || 0), +pm[4], +(pm[5] || 0), +(pm[6] || 0)), q = document.createElement('canvas'), o = document.createElement('canvas'); q.width = b.w; q.height = b.h; b.draw(q.getContext('2d'), 0, 0); o.width = b.w * scale; o.height = b.h * scale; const g = o.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(q, 0, 0, o.width, o.height); return o.toDataURL(); }
     const hi = hiFrames[name], f = hi || frames[name], c = document.createElement('canvas');

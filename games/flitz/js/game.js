@@ -1345,7 +1345,7 @@ const sw = SCENE.W / S, sh = SCENE.H / S;
 
   // ---------------------------------------------------------------- HUD
   const ICONC = {};
-  function icon(name) { const pm = /^pl_(\d+)_\d+_[^@]*$/.exec(name); if (pm) name += '@' + save.hat + '.' + (save.paint[pm[1]] || 0); return ICONC[name] || (ICONC[name] = A.icon(hasFrame(name) || /^pl_/.test(name) ? name : 'nut', 1)); }
+  function icon(name) { const pm = /^pl_(\d+)_\d+_[^@]*$/.exec(name); if (pm) name += '@' + save.hat + '.' + (save.paint[pm[1]] || 0); return ICONC[name] || (ICONC[name] = A.icon(hasFrame(name.replace(/#$/, '')) || /^pl_/.test(name) ? name : 'nut', 1)); }
   let hudKey = '', liveT = 0, passKey = '', buffKey = '';
   function hud() {
     if (!L || !P) return; L.hudD = false;

@@ -145,7 +145,7 @@
       const open = F.stageOpen(wi * 4), boss = C.BOSSES[W.boss];
       let got = 0; for (let k = 0; k < 4; k++) { const r = S.stages[wi * 4 + k]; if (r) got += r.stars | 0; }
       const prev = wi > 0 ? C.BOSSES[C.WORLDS[wi - 1].boss].name.replace(/^der /, 'den ') : '';
-      h += '<div class="card wc ' + W.theme + (open ? '' : ' lock') + '"><div class="wh">' + img(boss.f + '0') + '<span><b>' + (wi + 1) + ' ' + W.name + '</b><small>' + (open ? W.desc : 'Besiege zuerst ' + prev + '.') + '</small>' +
+      h += '<div class="card wc ' + W.theme + (open ? '' : ' lock') + '"><div class="wh">' + img(boss.f + '0' + (open ? '' : '#')) + '<span><b>' + (wi + 1) + ' ' + W.name + '</b><small>' + (open ? W.desc : 'Besiege zuerst ' + prev + '.') + '</small>' +
         '<span class="st">' + img('gold') + got + '/12</span></span></div><div class="nodes">';
       for (let k = 0; k < 4; k++) {
         const i = wi * 4 + k, st = C.STAGES[i], o = F.stageOpen(i), rec = S.stages[i], isCur = o && i === cur && curOpen;
@@ -204,12 +204,15 @@
   function renderShop() { if (window.HANGAR) window.HANGAR.shop(); }
 
   // ---------------------------------------------------------------- missions
+  function missHead() {
+    const all = F.missions(); let open = 0, sum = 0; all.forEach(m => { if (m.done && !m.claimed) { open++; sum += m.reward; } });
+    $('missInfo').textContent = all.filter(m => m.claimed).length + '/' + all.length + ' erledigt';
+    const ca = $('btnClaimAll'); ca.style.display = open ? '' : 'none'; ca.innerHTML = 'Alle abholen +' + sum + img('acorn');
+  }
   function renderMissions() {
     const all = F.missions(), rank = m => (m.claimed ? 2 : m.done ? 0 : 1);
     const list = all.slice().sort((a, b) => (rank(a) - rank(b)) || (b.value / b.goal - a.value / a.goal));
-    let open = 0, sum = 0; all.forEach(m => { if (m.done && !m.claimed) { open++; sum += m.reward; } });
-    $('missInfo').textContent = all.filter(m => m.claimed).length + '/' + all.length + ' erledigt';
-    const ca = $('btnClaimAll'); ca.style.display = open ? '' : 'none'; ca.innerHTML = 'Alle abholen +' + sum + img('acorn');
+    missHead();
     $('missions').innerHTML = list.map(m => '<div class="card mcd' + (m.claimed ? ' got' : m.done ? ' done' : '') + '" data-id="' + m.id + '">' + img('ic_pin', 'mpin') +
       '<div class="inf"><b>' + m.name + '</b><span class="tx">' + m.desc + '</span></div><span class="rw">+' + m.reward + img('acorn') + '</span>' +
       '<div class="pr"><span class="bar g"><i style="width:' + pct(m.value, m.goal) + '%"></i></span><span>' + m.value + '/' + m.goal + '</span>' +
@@ -217,20 +220,20 @@
   }
   function missionClick(e) {
     const b = e.target.closest('.act'), card = e.target.closest('.mcd'); if (!b || !card) return;
-    sndInit(); busy = true; const m = F.missions().find(q => q.id === card.dataset.id), ok = F.claim(card.dataset.id); busy = false;
+    sndInit(); const m = F.missions().find(q => q.id === card.dataset.id); let ok = false; busy = true; try { ok = F.claim(card.dataset.id); } finally { busy = false; }
     if (!ok) { restart(b, 'shake'); return; }
-    flyAcorns(b, 3 + Math.round(m.reward / 60)); render();
+    flyAcorns(b, 3 + Math.round(m.reward / 60));
+    card.classList.remove('done'); card.classList.add('got'); b.outerHTML = '<span class="tag v">Erledigt</span>'; missHead(); wallet(); badges();      // the note stays in its place: nothing jumps under the finger
   }
   function claimAll() {
     sndInit(); busy = true; let n = 0;
-    F.missions().forEach(m => { if (m.done && !m.claimed && F.claim(m.id)) n++; });
-    busy = false; if (!n) return;
+    try { F.missions().forEach(m => { if (m.done && !m.claimed && F.claim(m.id)) n++; }); } finally { busy = false; } if (!n) return;
     flyAcorns($('btnClaimAll'), 9); sfx('reward', 3); render();
   }
 
   // ---------------------------------------------------------------- collection
   function renderCodex() {
-    const T = S.stats, n = v => (v | 0).toLocaleString('de-CH'), box = (id, name, text, on) => '<div class="card' + (on ? '' : ' un') + '">' + img(id) + '<span><b class="nm">' + (on ? name : '???') + '</b><span class="tx">' + text + '</span></span></div>';
+    const T = S.stats, n = v => (v | 0).toLocaleString('de-CH'), box = (id, name, text, on) => '<div class="card' + (on ? '' : ' un') + '">' + img(id + (on ? '' : '#')) + '<span><b class="nm">' + (on ? name : '???') + '</b><span class="tx">' + text + '</span></span></div>';
     const cats = [['w', 'Hauptwaffen', 'Wähle eine vor dem Flug. Sie bleibt dir bis zum Ende.'], ['m', 'Umbauten', 'Verwandeln deine Hauptwaffe. Alle lassen sich kombinieren.'], ['p', 'Talente', 'Bleiben den ganzen Flug über aktiv.'], ['i', 'Boni', 'Wirken sofort oder für kurze Zeit.']];
     let h = '<h3 class="sec"><span>Rekorde</span></h3><div class="lexi">' + [['nut', 'Abschüsse', n(T.kills)], ['ic_power', 'Beste Kombo', 'x' + n(T.maxCombo)], ['ic_evade', 'Perfekt ausgewichen', n(T.perfect)], ['acorn', 'Eicheln gesammelt', n(T.acornsTotal)], ['star1', 'Flüge', n(T.runs)], ['it_honey', 'Bienenstöcke geöffnet', n(T.hives)]].map(q => box(q[0], q[1], q[2], true)).join('') + '</div>';
     h += '<h3 class="sec"><span>Boss-Trophäen</span></h3><div class="lexi">' + Object.keys(C.BOSSES).map(k => box(C.BOSSES[k].f + '0', C.BOSSES[k].name.replace(/^d(er|ie) /, ''), S.trophy[k] ? S.trophy[k] + '-mal besiegt' : 'Noch nicht besiegt', S.trophy[k])).join('') + '</div>';
@@ -342,7 +345,10 @@
   }
 
   // ---------------------------------------------------------------- wiring
-  $('nav').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { sndInit(); go(b.dataset.tab); } });
+  let navT = 0; const navTo = e => { const b = e.target.closest && e.target.closest('.tab'); if (!b) return; if (e.type === 'click' && b.dataset.tab === tab && Date.now() - navT < 700) return; navT = Date.now(); sndInit(); go(b.dataset.tab); };
+  $('nav').addEventListener('click', navTo);
+  // Phones swallow the click now and then (second quick tap, a button that vanished under the finger): the menu also answers to the lifted finger itself
+  { let id = -1, at = null; $('nav').addEventListener('pointerdown', e => { id = e.pointerId; at = e.target.closest('.tab'); }); $('nav').addEventListener('pointerup', e => { if (e.pointerId !== id || e.pointerType === 'mouse') return; id = -1; const r = at && at.getBoundingClientRect(); if (r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) navTo(e); }); }
   $('goal').addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
   $('btnCodex').addEventListener('click', () => go('codex'));
   $('btnCodexBack').addEventListener('click', () => go('home'));

@@ -198,8 +198,8 @@ q.r(0, 0, W, 7, '#3c2012'); q.r(0, 1, W, 4, '#8a5632'); q.r(0, 1, W, 1, '#b87c4a
 
   // ================================================================ loop: only while one of the two rooms is visible
   let raf = 0, last = 0; const tabOn = t => $('scr-' + t).classList.contains('on') && F.state() === 'menu';
-  const WALL = {}; [['map', 'mapC'], ['missions', 'misC'], ['codex', 'cdxC']].forEach(q => { WALL[q[0]] = Stage($(q[1]), () => $('scr-' + q[0])); });
-  function drawWall(t) { const s = WALL[t]; if (!s.fit() || !s.spot) return; const key = [s.W, s.H, s.spot.x, s.spot.y, s.spot.w, s.spot.h].join(); if (s.key === key) return; s.key = key; s.g.drawImage(paintWall(s.W, s.H, s.spot, t), 0, 0); }
+  let wallOf = 'map'; const wall = Stage($('wallC'), () => $('scr-' + wallOf));      // one canvas behind the menu, never inside the scrolling field
+  function drawWall(t) { wallOf = t; const s = wall; if (!s.fit() || !s.spot) return; const key = [t, s.W, s.H, s.spot.x, s.spot.y, s.spot.w, s.spot.h].join(); if (s.key === key) return; s.key = key; s.g.drawImage(paintWall(s.W, s.H, s.spot, t), 0, 0); }
   function loop(n) { const h = tabOn('hangar'), s = tabOn('shop'), wl = h || s ? '' : ['map', 'missions', 'codex'].find(tabOn); if (wl) { raf = requestAnimationFrame(loop); last = 0; drawWall(wl); return; } if (!h && !s) { raf = 0; last = 0; bits.length = 0; return; } raf = requestAnimationFrame(loop); if (document.hidden) return; const dt = Math.min(0.05, last ? (n - last) / 1000 : 0.016); last = n; if (h) drawHangar(dt, n / 1000); else drawShop(dt, n / 1000); }
   function kick() { if (!raf) raf = requestAnimationFrame(loop); }
   $('hgPrev').innerHTML = img('ic_prev'); $('hgNext').innerHTML = img('ic_next');
