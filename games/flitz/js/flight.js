@@ -64,7 +64,7 @@
             p.fpr = 0; let f = 0, near = false; for (let i = 0; i < L.shots.length; i++) { const s = L.shots[i]; if (Math.abs(s.x - p.x - 14) < 34 && Math.abs(s.y - G.pcy()) < 18) { near = true; break; } }
             if (L.glee > 0) { f = 7; L.glee -= dt; } else if (L.surprise > 0) { f = 4; L.surprise -= dt; } else if (near) f = 4; else if (L.skill || p.mom > 0.6 || p.swT > 0) f = 5; else if (p.hp <= 1 && p.maxhp > 1) f = 6; else if (p.vx > 60) f = 8; else if (time % 2.7 > 2.56) f = 1; else if (p.vy2 < -40) f = 9; else if (time % 7 > 6.2) f = 2; else f = Math.sin(time * 2.2) > 0.72 ? 9 : 0; p.face = f;
           }
-        } else p.face = p.dead ? 3 : time % 2.7 > 2.56 ? 1 : Math.sin(time * 2) > 0.7 ? 9 : 0;
+        } else p.face = p.dead ? 3 : p.faceT > 0 ? p.face : time % 2.7 > 2.56 ? 1 : Math.sin(time * 2) > 0.7 ? 9 : 0;
         // barrel roll rings
         if (ring) { const on = p.evT > 0 && p.ev === 'roll'; if (!on) { ring.forEach(s => s.kill()); ring = null; } else { const k = 1 - p.evT / p.evD; ring.forEach((s, i) => { s.sc = 0.7 + 0.5 * Math.sin(k * 3.14); s.sy = 0.5 + 0.7 * Math.abs(Math.cos(k * 6.3 + i)); s.mid(c0 + G.pcx(), G.pcy() - 3); }); } }
         // trails

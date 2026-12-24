@@ -48,10 +48,18 @@
     if (typeof s.weapon === 'string' && gunOpen(s.weapon)) save.weapon = s.weapon;      // '' = the plane's own weapon
     return true;
   }
-  try { adopt(JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')); } catch (e) {}
+  // A new RESET date starts everybody once with an empty save. The old one stays in the browser and can be fetched back in the settings.
+  const RESET = '2026-12-24', BACKUP = SAVE_KEY + '_alt', RMARK = 'flitz_reset', clearsOf = s => { try { return Object.keys(s.stages || {}).filter(k => s.stages[k] && s.stages[k].done).length; } catch (e) { return 0; } };
+  function readStore(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function backUp() { try { const cur = readStore(SAVE_KEY), old = readStore(BACKUP); if (cur && (clearsOf(cur) || cur.acorns) && !(old && clearsOf(old) > clearsOf(cur))) localStorage.setItem(BACKUP, JSON.stringify(cur)); } catch (e) {} }      // never replaces a richer backup by a poorer one
+  try { if (localStorage.getItem(RMARK) !== RESET) { backUp(); localStorage.removeItem(SAVE_KEY); localStorage.setItem(RMARK, RESET); } } catch (e) {}
+  try { adopt(readStore(SAVE_KEY)); } catch (e) { console.error(e); }
   const listeners = {};
   function on(evt, fn) { (listeners[evt] || (listeners[evt] = [])).push(fn); return function () { const a = listeners[evt], i = a.indexOf(fn); if (i >= 0) a.splice(i, 1); }; }
   function emit(evt, data) { (listeners[evt] || []).slice().forEach(fn => { try { fn(data); } catch (e) { console.error(e); } }); }
+  function hasBackup() { const b = readStore(BACKUP); return !!b && clearsOf(b) > 0; }
+  function resetSave() { backUp(); const set = Object.assign({}, save.set); adopt(Object.assign(freshSave(), { set: set })); persist(); toMenu(); return true; }
+  function restoreSave() { const b = readStore(BACKUP); if (!b) return false; adopt(b); persist(); toMenu(); return true; }
   function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} emit('save', save); }
 
   // ---------------------------------------------------------------- renderer
@@ -60,6 +68,7 @@
   renderer.setPixelRatio(1);
   const scene = new THREE.Scene();
   let VW = 320;
+  const TV = { k: 3, w: 160, h: 130, oy: 90, fx: 0.7, fy: 0.5, t: 0, trick: 0, kind: false, puff: 0 };      // title view: zoom, visible part of the field, where the plane hovers
   const cam = new THREE.OrthographicCamera(0, VW, 0, -VH, -10, 10);
   cam.position.z = 5;
   const view = { x: 0, y: 0 };
@@ -184,7 +193,7 @@
   // power-ups and main weapons open up stage by stage (C.OPENAT); a plane always brings its own weapon
   function pickOpen(id) { const k = C.OPENAT[id]; return k < 0 || !!(save.stages[k] && save.stages[k].done); }
   function planeGun(k) { return C.PLANES[k].init.weapon || 'nut'; }
-  function gunOpen(id) { return !!PU[id] && PU[id].cat === 'w' && (pickOpen(id) || planeGun(save.plane) === id); }
+  function gunOpen(id) { const q = C.POWERUPS[id]; return !!q && q.cat === 'w' && (pickOpen(id) || planeGun(save.plane) === id); }
 
   function clearWorld() {
     for (let i = world.children.length - 1; i >= 0; i--) {
@@ -1502,8 +1511,8 @@ const sw = SCENE.W / S, sh = SCENE.H / S;
   function startEndless(force) {
     if (!force && !endlessOpen()) { SND.sfx('deny'); return false; }
     if (state === 'play' || state === 'pause' || state === 'cards') endStage('quit');
-    SND.init(); SND.pause(false); resetInput(); loadStage(0, { n: 0, dist: 0, seed: Math.floor(rand() * 1e6) }); state = 'play'; hudKey = ''; show(null); passKey = buffKey = '-'; liveT = 0; save.stats.runs = (save.stats.runs || 0) + 1;
-    $('toast').classList.remove('on'); $('curtain').className = ''; nameCard(); SND.music(L.def.theme); last = 0; hud(); return true;
+    SND.init(); SND.pause(false); const fromMenu = state === 'menu'; if (fromMenu) { state = 'load'; resize(); } resetInput(); loadStage(0, { n: 0, dist: 0, seed: Math.floor(rand() * 1e6) }); state = 'play'; hudKey = ''; show(null); passKey = buffKey = '-'; liveT = 0; save.stats.runs = (save.stats.runs || 0) + 1;
+    $('toast').classList.remove('on'); if (fromMenu) swish(); else $('curtain').className = ''; nameCard(); SND.music(L.def.theme); last = 0; hud(); return true;
   }
   // next leg: behind a curtain of clouds the world is exchanged, plane and build stay exactly as they are
   const KEEP_P = ['hp', 'maxhp', 'weapon', 'wl', 'pw', 'mods', 'shield', 'charges', 'cap', 'meter', 'x', 'y', 'tInv', 'tMini', 'tWing', 'tClone', 'tBig', 'tMir', 'jackN', 'pigN', 'vampK', 'heat', 'hitless', 'bank'];
@@ -1546,6 +1555,7 @@ const sw = SCENE.W / S, sh = SCENE.H / S;
     if (win) save.stages[L.i] = { done: true, stars: Math.max(stars, prev ? prev.stars | 0 : 0), best: prev && prev.best ? Math.min(prev.best, Math.round(L.time)) : Math.round(L.time), score: Math.max(prev ? prev.score | 0 : 0, L.score) };
     const newUnlocks = [];
     if (first && L.i + 1 < STG.length) newUnlocks.push({ kind: 'stage', id: L.i + 1, name: STG[L.i + 1].code + ' ' + STG[L.i + 1].name });
+    if (first && L.i === STG.length - 1) newUnlocks.push({ kind: 'endless', id: 0, name: 'Endlos-Flug' });
     if (first && def.boss && L.i + 1 < STG.length) newUnlocks.push({ kind: 'world', id: def.world + 1, name: C.WORLDS[def.world + 1].name });
     if (first) (C.UNLOCKS[L.i] || []).slice().sort((a, b) => (PU[b].cat === 'w') - (PU[a].cat === 'w')).forEach(id => newUnlocks.push({ kind: PU[id].cat === 'w' ? 'gun' : 'power', id: id, name: PU[id].name }));
     if (win && def.boss && save.trophy[def.boss] === 1) [['hat', C.HATS], ['paint', C.PAINTS]].forEach(w => w[1].forEach(q => { if (q.boss === def.boss) newUnlocks.push({ kind: w[0], id: q.id, name: q.name }); }));      // trophies for the wardrobe
@@ -1587,19 +1597,20 @@ const sw = SCENE.W / S, sh = SCENE.H / S;
     i = typeof i === 'string' && i !== '' ? +i : i; if (!Number.isInteger(i) || !STG[i] || (!force && !stageOpen(i))) { SND.sfx('deny'); return false; }
     if (state === 'play' || state === 'pause' || state === 'cards') endStage('quit');
     SND.init(); SND.pause(false);
-    resetInput(); loadStage(i); state = 'play'; hudKey = ''; show(null); passKey = buffKey = '-'; liveT = 0;
+    const fromMenu = state === 'menu'; if (fromMenu) { state = 'load'; resize(); } resetInput(); loadStage(i); state = 'play'; if (fromMenu) swish(); hudKey = ''; show(null); passKey = buffKey = '-'; liveT = 0;
     save.stats.runs = (save.stats.runs || 0) + 1;
     nameCard();
 $('toast').classList.remove('on');
     SND.music(L.def.theme); last = 0; hud();
     return true;
   }
-  function menuScene() { loadStage(Math.floor(highestOpen() / 4) * 4); P.inv = 0; }
+  function menuScene() { loadStage(Math.floor(highestOpen() / 4) * 4); P.inv = 0; P.x = TV.w * TV.fx - P.w / 2; P.y = TV.oy + TV.h * TV.fy; }
+  function swish() { const c = $('curtain'); c.className = 'cover'; void c.offsetWidth; c.className = 'out'; SND.sfx('swoop'); }      // clouds sweep over the picture when a flight starts from the menu
   let menuT = 0;                                            // the second tap of a double tap on "Menü" must not hit the start button below it
   function toMenu() {
     menuT = Date.now(); $('curtain').className = '';
     if (state === 'play' || state === 'pause' || state === 'cards') endStage('quit');
-    state = 'menu'; SND.amb('wind', 0); SND.amb('rain', 0); SND.inten(1); SND.pause(false); SND.music('menu'); menuScene(); buildMenu(); show('title'); emit('menu', { save: save });
+    state = 'menu'; resize(); SND.amb('wind', 0); SND.amb('rain', 0); SND.inten(1); SND.pause(false); SND.music('menu'); menuScene(); buildMenu(); show('title'); emit('menu', { save: save });
   }
 
   // ---------------------------------------------------------------- menu: the hub UI lives in js/meta.js and redraws on this event
@@ -1688,16 +1699,32 @@ $('toast').classList.remove('on');
 
   // ---------------------------------------------------------------- loop
   function resize() {
-    const st = $('stage'), w = st.clientWidth || 320, h = st.clientHeight || VH;
+    document.body.classList.toggle('titleview', state === 'menu'); const st = $('stage'), w = st.clientWidth || 320, h = st.clientHeight || VH;
+    if (state === 'menu') {                                // title: a close-up of the world in whole pixel steps, the camera shows only a part of the field
+      const k = Math.max(2, Math.round(h / (w < h * 1.15 ? 152 : 128))), tw = Math.ceil(w / k), th = Math.min(VH, Math.ceil(h / k)), v = clamp(Math.max(tw, Math.round(VH * w / h)), Math.round(240 * Z), 640);
+      TV.k = k; TV.w = tw; TV.h = th; TV.oy = Math.max(0, GROUND_Y + 17 - th); VW = v; resize.done = false; renderer.setSize(tw * S, th * S, false);
+      cam.left = 0; cam.right = tw; cam.top = -TV.oy; cam.bottom = -(TV.oy + th); cam.updateProjectionMatrix(); sky.scale.set(VW, VH, 1); if (L) paintSky(L.th); return;
+    }
     const nw = Math.max(Math.round(240 * Z), Math.min(Math.round(440 * Z), Math.round(VH * w / h)));      // aspect 1.36 .. 2.5
     if (nw !== VW || !resize.done) {
       VW = nw; resize.done = true;
-      renderer.setSize(VW * S, VH * S, false); cam.right = VW; cam.updateProjectionMatrix();
+      renderer.setSize(VW * S, VH * S, false); cam.left = 0; cam.right = VW; cam.top = 0; cam.bottom = -VH; cam.updateProjectionMatrix();
       sky.scale.set(VW, VH, 1);
       if (L) paintSky(L.th);
     }
   }
   addEventListener('resize', resize);
+
+  // ---------------------------------------------------------------- the plane on the title screen
+  function titleFly(dt) {
+    const p = P, v = TV; v.t += dt; const e = clamp((v.t - 0.15) / 1.5, 0, 1), q = 1 - Math.pow(1 - e, 3), tx = v.w * v.fx - p.w / 2, ty = v.oy + v.h * v.fy, x0 = p.x, y0 = p.y;
+    p.x = -70 + (tx + 70) * q; p.y = ty + Math.sin(clock * 1.7) * 4 + Math.sin(clock * 0.63) * 3; p.ox = p.oy = 0; p.rot = 0; p.roll = 0; p.inv = 0; if (p.faceT > 0) p.faceT -= dt;
+    if (e < 1 && e > 0.32) { const a = (e - 0.32) / 0.68 * 6.283; p.ox = Math.sin(a) * 20; p.oy = (Math.cos(a) - 1) * 17; p.rot = a; }      // comes in with a looping
+    if (v.trick > 0) { v.trick -= dt; const k = 1 - v.trick / 0.7; if (v.kind) { const a = k * 6.283; p.ox = Math.sin(a) * 24; p.oy = (Math.cos(a) - 1) * 18; p.rot = a; } else p.roll = k * 12.566; if (Math.random() < dt * 40) part('tr_star', pcx() - 8, pcy() + (Math.random() - 0.5) * 14, -60, 0, 0.5, 0).shrink = 1.2; }
+    p.tilt = Math.cos(clock * 1.7) * -0.35; p.ly = p.y; v.puff -= dt; if (v.puff <= 0 && v.t > 0.2 && p.fly.ex !== '') { v.puff = 0.1; const s = part(p.fly.ex || 'puff', p.x + p.ox - 16, pcy() + p.oy - 3 + Math.random() * 3, -46, (Math.random() - 0.5) * 12, 0.6, 0); s.shrink = 1; s.spr.mesh.renderOrder = 28; }
+    void x0; void y0;
+  }
+  function titleTrick() { if (state !== 'menu' || TV.trick > 0 || TV.t < 1.7) return; TV.trick = 0.7; TV.kind = !TV.kind; P.face = 7; P.faceT = 1.3; SND.init(); SND.sfx('roll'); burst('tr_star', pcx(), pcy(), 8, 90, 0.6); }
 
   let last = 0, clock = 0;
   function frame(now) {
@@ -1728,7 +1755,7 @@ $('toast').classList.remove('on');
       const n = Math.max(1, Math.ceil(dt / (1 / 100)));
       for (let i = 0; i < n && state === 'play'; i++) updFly(dt / n);
       if (state === 'play' && L.pending > 0 && !P.dead && L.endT <= 0) openCards();
-    } else if (state === 'menu') { L.scroll += 26 * Z * dt; P.y = YM(78) + Math.sin(clock * 1.6) * 8 * Z; P.ly = P.y; }
+    } else if (state === 'menu') { L.scroll += 34 * dt; titleFly(dt); }
     if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
     if (state !== 'pause' && state !== 'cards') { syncFly(dt, clock); updCamera(dt); }
     if (state !== 'menu') { if (L.hudD) hud(); hudLive(dt); }
@@ -1746,7 +1773,7 @@ $('toast').classList.remove('on');
   }
 
   // ---------------------------------------------------------------- public API (used by the Meta/UI layer)
-  window.FLITZ = { save: save, persist: persist, CONTENT: C, totalStars: totalStars, stageOpen: stageOpen, planeOpen: planeOpen, wearOpen: wearOpen, gunOpen: gunOpen, pickOpen: pickOpen, gun: gun, startStage: i => startStage(i), toMenu: toMenu,
+  window.FLITZ = { save: save, persist: persist, CONTENT: C, totalStars: totalStars, stageOpen: stageOpen, planeOpen: planeOpen, wearOpen: wearOpen, gunOpen: gunOpen, pickOpen: pickOpen, gun: gun, titleTrick: titleTrick, titleAt: (x, y) => { TV.fx = x; TV.fy = y; }, resize: () => { resize.done = false; resize(); }, resetSave: resetSave, restoreSave: restoreSave, hasBackup: hasBackup, startStage: i => startStage(i), toMenu: toMenu,
     buy: buy, select: select, claim: claim, missions: missions, next: nextGoals, on: on, icon: icon, state: () => state, result: () => (L && L.result) || null, retry: again, startEndless: () => startEndless(), endlessOpen: endlessOpen,
     useSkill: useSkill, evade: evade, applySet: applySet, pause: setPause, refresh: buildMenu, build: buildInfo };
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>FLITZ – Kleiner Held, grosse Welt (Testbuild)</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="flitz-build" content="20261223-endlos">
+<meta name="flitz-build" content="20261224-titel">
 <meta name="theme-color" content="#2a160c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="FLITZ ist ein Pixelart-Arcade-Shooter mit einem Eichhörnchen im Flugzeug.">
@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 img{image-rendering:pixelated}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/flight-deck.css?v=20261223-endlos">
+<link rel="stylesheet" href="assets/flight-deck.css?v=20261224-titel">
 </head>
 <body>
 
@@ -73,7 +73,7 @@ img{image-rendering:pixelated}
   #flash{position:absolute;inset:0;background:#fff8e6;opacity:0;pointer-events:none}
   /* wall of clouds that hides the change of worlds in the endless flight */
   #curtain{position:absolute;inset:0 -14%;pointer-events:none;transform:translateX(130%);background:radial-gradient(circle at 0 50%,#f4faff 0 5.5vh,transparent calc(5.5vh + 1px)) 0 0/8% 11vh repeat-y,radial-gradient(circle at 100% 50%,#f4faff 0 5.5vh,transparent calc(5.5vh + 1px)) 100% 0/8% 11vh repeat-y,linear-gradient(#f4faff,#d8eafc) 50% 0/86% 100% no-repeat}
-  #curtain.in{transform:none;transition:transform .4s ease-in}#curtain.out{transform:translateX(-130%);transition:transform .65s .1s ease-out}
+  #curtain.cover{transform:none}#curtain.in{transform:none;transition:transform .4s ease-in}#curtain.out{transform:translateX(-130%);transition:transform .65s .1s ease-out}
   #flash.go{animation:fl .4s ease-out}#flash.quick{animation:fq .07s linear}
   @keyframes fq{0%{opacity:.4}100%{opacity:0}}@keyframes fl{0%{opacity:.7}100%{opacity:0}}
   /* level name: only at take-off */
@@ -226,35 +226,17 @@ body.lowfx .ov *,body.lowfx .ov *::before{animation:none!important;transition:no
   .scr{padding-left:max(12px,env(safe-area-inset-left));padding-bottom:14px}
 }
 
-/* home */
-.home{display:grid;grid-template-columns:minmax(210px,34%) 1fr;grid-template-areas:"hero logo" "hero play" "hero gun" "hero goals" "foot foot";gap:8px 18px;align-items:center}
-#scr-home .wrap{min-height:100%;align-content:center}
-.hLogo{grid-area:logo;text-align:center}
-.hLogo .logo{font-size:clamp(26px,10vmin,56px)}
-.hLogo .sub{font-size:1em;margin-top:5px}
-.hero{grid-area:hero;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;background:radial-gradient(closest-side,rgba(246,205,60,.26),rgba(246,205,60,0) 72%);border:0;color:var(--cream);padding:4px 0;min-width:0}
-.hero .pl{width:192px;height:144px;animation:bob 1.6s ease-in-out infinite alternate}
-.hero b{font-size:1.25em;color:#fff;font-weight:normal;line-height:1.4}
-.hero .tx{display:block}
+/* title screen: assets/flight-deck.css */
 .skc{display:inline-flex;align-items:center;gap:6px;background:rgba(28,14,8,.8);border:2px solid var(--ink);padding:3px 8px 3px 4px;color:var(--gold);text-align:left}
 .skc img{width:22px;height:22px;flex:none}
-#homeRow{grid-area:gun;display:flex;gap:9px;align-items:stretch;justify-self:center;width:min(100%,460px)}#homeGun{flex:1;min-width:0}#btnEndless{flex:none;font-size:1em;padding:.4em .8em}
-#btnPlay{grid-area:play;justify-self:center;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:1.7em;padding:.6em 1.6em;min-width:min(100%,280px);animation:glow 1.1s ease-out infinite}
-#btnPlay small{font-size:.5em;opacity:.85}
-.goals{grid-area:goals;display:flex;flex-direction:column;gap:6px;min-width:0}
+.goals{display:flex;flex-direction:column;gap:6px;min-width:0}
 .goal{display:grid;grid-template-columns:30px 1fr;gap:3px 9px;align-items:center;min-height:44px;width:100%;background:rgba(28,14,8,.72);border:2px solid var(--ink);box-shadow:inset 0 0 0 2px rgba(90,74,154,.7);padding:5px 9px;color:var(--cream);text-align:left;font-size:1em;line-height:1.5}
 .goal>img{width:30px;height:30px;object-fit:contain;grid-row:span 2}
 .goal .bar{height:8px}
 .goal.rdy{box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold)}
 .goal.rdy>img{grid-row:auto}
-.hFoot{grid-area:foot;display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:4px}
-.hFoot .btn{font-size:1em;padding:.5em .9em}
-.help{font-size:.9em;line-height:1.9;color:var(--dim);text-align:center;max-width:640px}
 @media (orientation:portrait){
-  .home{grid-template-columns:1fr;grid-template-areas:"logo" "hero" "play" "gun" "goals" "foot";gap:12px}
-  .hero .pl{width:240px;height:180px}
 }
-@media (min-width:1000px) and (min-height:600px){.hero .pl{width:288px;height:216px}.home{gap:16px 30px;padding-top:2vh}}
 
 /* world map */
 .wc{--c:#58b84a;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px;align-items:center;margin-bottom:9px;padding:7px 9px;background:linear-gradient(90deg,var(--c) -30%,rgba(34,26,68,.96) 46%)}
@@ -456,17 +438,18 @@ body.lowfx .rv{opacity:1}
       </div>
     </header>
 
-    <div class="scr on" id="scr-home"><div class="wrap home">
-      <div class="hLogo"><p class="dispatch">FLUGPOST · ARCADE</p><h1 class="logo">FLITZ</h1><p class="sub">Kleiner Held, grosse Welt</p></div>
-      <button class="hero" type="button" id="hero" aria-label="Zum Hangar"></button>
-      <button class="btn" id="btnPlay" type="button"><span id="playTxt">Losfliegen</span><small id="playSub"></small></button>
-      <div id="homeRow"><div id="homeGun"></div><button class="btn green" id="btnEndless" type="button" hidden>Endlos-Flug</button></div>
-      <div class="goals" id="goal"></div>
-      <div class="hFoot">
-        <div class="row"><button class="btn ghost" id="btnCodex" type="button">Sammlung</button><button class="btn ghost" id="btnMute" type="button" hidden>Ton: an</button><button class="btn ghost" id="btnMusic" type="button" hidden>Musik: an</button><button class="btn ghost" id="btnFx" type="button" hidden>Effekte: voll</button><button class="btn ghost" id="btnFull" type="button">Vollbild</button></div>
-        <p class="help">Ziehen oder Pfeiltasten: Fliegen · Flitz schiesst automatisch<br>Spezial: X oder grosser Knopf · Ausweichen: C, Shift oder zweiter Finger</p>
+    <div class="scr on" id="scr-home">
+      <button class="hero" type="button" id="hero" aria-label="Flitz macht ein Kunststück"></button>
+      <div class="home">
+        <div class="hLogo"><h1 class="vh">FLITZ</h1><div id="logoArt" aria-hidden="true"></div><p class="sub"><span>Kleiner Held, grosse Welt</span></p></div>
+        <div class="deck">
+          <button class="btn" id="btnPlay" type="button"><img id="playIcon" alt=""><span><b id="playTxt">Losfliegen</b><small id="playSub"></small></span></button>
+          <div id="homeRow"><div id="homeGun"></div><button class="btn green" id="btnEndless" type="button" hidden>Endlos-Flug</button></div>
+          <div class="goals" id="goal"></div>
+        </div>
+        <div class="hFoot"><button class="btn ghost" id="btnCodex" type="button">Sammlung</button><button class="btn ghost" id="btnFull" type="button">Vollbild</button><button class="btn ghost" id="btnMute" type="button" hidden>Ton: an</button><button class="btn ghost" id="btnMusic" type="button" hidden>Musik: an</button><button class="btn ghost" id="btnFx" type="button" hidden>Effekte: voll</button></div>
       </div>
-    </div></div>
+    </div>
 
     <div class="scr" id="scr-map"><div class="wrap" id="stages"></div></div>
 
@@ -553,6 +536,13 @@ body.lowfx .rv{opacity:1}
   </div>
 </section>
 
+<section id="unl" role="dialog" aria-modal="true" aria-live="polite" aria-label="Neu freigeschaltet">
+  <canvas id="unlC" aria-hidden="true"></canvas>
+  <div class="ub"><p class="uk" id="unlK"></p><h2 id="unlN"></h2><p class="ud" id="unlD"></p>
+    <div class="uf"><button class="btn green" id="unlUse" type="button"></button><button class="btn" id="unlGo" type="button">Weiter</button></div></div>
+  <span id="unlI"></span>
+</section>
+
 <section class="ov" id="fail">
   <div class="panel res">
     <h2 id="failTitle">Abgestürzt!</h2>
@@ -566,29 +556,31 @@ body.lowfx .rv{opacity:1}
 </div>
 
 <script src="../vendor/three-r128.min.js"></script>
-<script src="js/sprites.js?v=20261223-endlos"></script>
-<script src="js/planes.js?v=20261223-endlos"></script>
-<script src="js/art2.js?v=20261223-endlos"></script>
-<script src="js/art3.js?v=20261223-endlos"></script>
-<script src="js/art4.js?v=20261223-endlos"></script>
-<script src="js/art5.js?v=20261223-endlos"></script>
-<script src="js/hud.js?v=20261223-endlos"></script>
-<script src="js/scenery.js?v=20261223-endlos"></script>
-<script src="js/content.js?v=20261223-endlos"></script>
-<script src="js/audio.js?v=20261223-endlos"></script>
-<script src="js/world.js?v=20261223-endlos"></script>
-<script src="js/lands.js?v=20261223-endlos"></script>
-<script src="js/lands2.js?v=20261223-endlos"></script>
-<script src="js/lands3.js?v=20261223-endlos"></script>
-<script src="js/flight.js?v=20261223-endlos"></script>
-<script src="js/objects.js?v=20261223-endlos"></script>
-<script src="js/arsenal.js?v=20261223-endlos"></script>
-<script src="js/foes.js?v=20261223-endlos"></script>
-<script src="js/foes2.js?v=20261223-endlos"></script>
-<script src="js/bosses.js?v=20261223-endlos"></script>
-<script src="js/bosses2.js?v=20261223-endlos"></script>
-<script src="js/game.js?v=20261223-endlos"></script>
-<script src="js/meta.js?v=20261223-endlos"></script>
+<script src="js/sprites.js?v=20261224-titel"></script>
+<script src="js/planes.js?v=20261224-titel"></script>
+<script src="js/art2.js?v=20261224-titel"></script>
+<script src="js/art3.js?v=20261224-titel"></script>
+<script src="js/art4.js?v=20261224-titel"></script>
+<script src="js/art5.js?v=20261224-titel"></script>
+<script src="js/hud.js?v=20261224-titel"></script>
+<script src="js/scenery.js?v=20261224-titel"></script>
+<script src="js/content.js?v=20261224-titel"></script>
+<script src="js/audio.js?v=20261224-titel"></script>
+<script src="js/world.js?v=20261224-titel"></script>
+<script src="js/lands.js?v=20261224-titel"></script>
+<script src="js/lands2.js?v=20261224-titel"></script>
+<script src="js/lands3.js?v=20261224-titel"></script>
+<script src="js/flight.js?v=20261224-titel"></script>
+<script src="js/objects.js?v=20261224-titel"></script>
+<script src="js/arsenal.js?v=20261224-titel"></script>
+<script src="js/foes.js?v=20261224-titel"></script>
+<script src="js/foes2.js?v=20261224-titel"></script>
+<script src="js/bosses.js?v=20261224-titel"></script>
+<script src="js/bosses2.js?v=20261224-titel"></script>
+<script src="js/game.js?v=20261224-titel"></script>
+<script src="js/meta.js?v=20261224-titel"></script>
+<script src="js/unlock.js?v=20261224-titel"></script>
+<script src="js/title.js?v=20261224-titel"></script>
 <script>
 if (!window.FLITZ || !window.META) {
   document.getElementById('title').classList.remove('on');

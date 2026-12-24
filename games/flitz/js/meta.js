@@ -99,7 +99,7 @@
     const changed = t !== tab; tab = t;
     Object.keys(TABS).forEach(k => $('scr-' + k).classList.toggle('on', k === t));
     document.querySelectorAll('#nav .tab').forEach(b => { const on = b.dataset.tab === t || (t === 'codex' && b.dataset.tab === 'home'); b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    $('hubTitle').textContent = TABS[t];
+    $('hubTitle').textContent = TABS[t]; $('title').classList.toggle('ttl', t === 'home');
     if (changed) $('scr-' + t).scrollTop = 0;
     if (!silent && changed) sfx('ui');
     render(); if (t === 'map' && changed) { const n = document.querySelector('#stages .node.cur'); if (n) { const c = n.closest('.wc'), sc = $('scr-map'); sc.scrollTop = Math.max(0, c.offsetTop - 60); } }      // ten worlds: jump to the current one
@@ -131,11 +131,10 @@
   }, 65);
   function renderHome() {
     const k = curPlane(), p = curPilot(), PL = C.PLANES[k], PI = C.PILOTS[p], i = nextStage(), st = C.STAGES[i], all = clears() >= C.STAGES.length;
-    $('hero').innerHTML = crewDisplay(k, p) + '<b>' + PI.name + ' · ' + PL.name + '</b><span class="skc">' + img(PL.skill.icon) + '<span>Spezial: ' + PL.skill.name + '</span></span><span class="tx">Antippen: Pilot und Flugzeug wechseln</span>';
-    $('playTxt').textContent = all ? 'Nochmal fliegen' : clears() || (S.stats.runs | 0) ? 'Weiterfliegen' : 'Losfliegen';
-    $('playSub').textContent = st.code + ' ' + st.name;
-    $('homeGun').innerHTML = gunRow(); $('btnEndless').hidden = !F.endlessOpen();
-    $('goal').innerHTML = goalHtml(goalData(F.next()), 0, '');
+    const guns = Object.keys(C.POWERUPS).filter(q => C.POWERUPS[q].cat === 'w' && F.gunOpen(q)).length; void PL; void PI;
+    $('playTxt').textContent = all ? 'Nochmal fliegen' : clears() || (S.stats.runs | 0) ? 'Weiterfliegen' : 'Losfliegen'; $('playSub').textContent = st.code + ' ' + st.name; $('playIcon').src = ic('pilot' + p);
+    $('homeGun').innerHTML = guns > 1 ? gunRow() : ''; $('btnEndless').hidden = !F.endlessOpen(); $('homeRow').hidden = guns < 2 && !F.endlessOpen();
+    $('goal').innerHTML = goalHtml(goalData(F.next()).slice(0, 1), 0, '');       // only the nearest goal: the title stays calm
   }
 
   // ---------------------------------------------------------------- world map
@@ -158,6 +157,7 @@
       h += '</div></div>';
     });
     $('stages').innerHTML = h;
+    if (fresh >= 0) { const n = document.querySelector('#stages .node[data-i="' + fresh + '"]'); if (n && !lowFx()) { n.classList.add('fresh'); n.insertAdjacentHTML('beforeend', '<span class="fl">' + img('lock') + '</span>'); setTimeout(() => sfx('unlock'), 620); } fresh = -1; }      // the lock springs off the newly opened stage
   }
   // ---------------------------------------------------------------- main weapon: chosen before the flight
   const unlockText = id => { const k = C.OPENAT[id]; return k < 0 ? '' : 'Stufe ' + C.STAGES[k].code + ' schaffen'; };
@@ -238,7 +238,7 @@
   function wearClick(e) {
     const t = e.target.closest('.wtile'); if (!t) return; const kind = t.dataset.kind, k = +t.dataset.k; sndInit(); busy = true; let ok = true, bought = false;
     if (!F.wearOpen(kind, k)) ok = bought = F.buy(kind, k); if (ok) ok = F.select(kind, k); busy = false; if (!ok) { restart(t, 'shake'); return; }
-    if (kind === 'paint') sfx('reward', 1); render(); restart($('hprev').querySelector('.pl'), 'pop'); if (bought) restart(document.querySelector('.wtile.' + kind + '[data-k="' + k + '"]'), 'pop');
+    if (kind === 'paint') sfx('reward', 1); render(); restart($('hprev').querySelector('.pl'), 'pop'); if (bought) restart(document.querySelector('.wtile.' + kind + '[data-k="' + k + '"]'), 'pop'); if (bought && window.UNLOCK) window.UNLOCK.show([{ kind: kind, id: k }]);
   }
   function hangarClick(e) {
     const card = e.target.closest('.pcd'); if (!card) return;
@@ -246,7 +246,7 @@
     let ok = false, bought = false;
     if (isPlane) ok = k === curPlane() ? null : F.select('plane', k);
     else if (S.pilots[k]) ok = k === curPilot() ? null : F.select('pilot', k);
-    else if (e.target.closest('.act')) { const r = e.target.closest('.act'); ok = F.buy('pilot', k); if (ok) { bought = true; F.select('pilot', k); } else restart(r, 'shake'); }
+    else if (e.target.closest('.act')) { const r = e.target.closest('.act'); ok = F.buy('pilot', k); if (ok) { bought = true; F.select('pilot', k); window.UNLOCK && window.UNLOCK.show([{ kind: 'pilot', id: k }]); } else restart(r, 'shake'); }
     else ok = null;
     busy = false;
     if (ok === false) { restart(card, 'shake'); return; }
@@ -331,10 +331,15 @@
     return 'Deine Eicheln bleiben dir. In der Werkstatt verbessern Rumpf und Wumms deinen nächsten Flug.';
   }
   const FAILT = $('failTitle').textContent;
+  // new things are revealed after the counting - or right away when a button is pressed earlier, so nobody misses them
+  let pending = [], fresh = -1; const ORDER = { gun: 0, power: 1, plane: 2, hat: 3, paint: 4, world: 5, endless: 6 };
+  function reveal(then) { const l = pending; pending = []; clearRes(); document.querySelectorAll('#doneBody .rv').forEach(e => { e.classList.add('in'); const n = e.querySelector('b[data-n]'); if (n) { if (n._ct) clearInterval(n._ct); n.textContent = '+' + n.dataset.n; } }); if (window.UNLOCK) window.UNLOCK.show(l, then); else if (then) then(); }
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#done .pfoot button, #done [data-go]'); if (!b || !pending.length || !window.UNLOCK || window.UNLOCK.off) return; e.stopImmediatePropagation(); e.preventDefault(); reveal(() => b.click()); }, true);
+  addEventListener('keydown', e => { if (e.code === 'Enter' && pending.length && F.state() === 'done' && window.UNLOCK && !window.UNLOCK.off) { e.stopImmediatePropagation(); e.preventDefault(); reveal(); } }, true);
   let resTimers = [], resSkip = null;
   function clearRes() { resTimers.forEach(clearTimeout); resTimers = []; resSkip = null; }
   function renderResult(res) {
-    clearRes();
+    clearRes(); pending = res.newUnlocks.filter(u => ORDER[u.kind] !== undefined).sort((a, b) => ORDER[a.kind] - ORDER[b.kind]); const ns = res.newUnlocks.find(u => u.kind === 'stage'); if (ns) fresh = ns.id;
     const win = res.win, st = C.STAGES[res.stage], body = $(win ? 'doneBody' : 'failBody'), next = res.next || F.next();
     if (win) {
       $('doneTitle').textContent = res.stage === C.STAGES.length - 1 ? 'Alle Stufen geschafft!' : st.boss ? 'Endgegner besiegt!' : 'Stufe geschafft!';
@@ -358,7 +363,7 @@
     }
     res.newUnlocks.forEach(u => {
       const icn = u.kind === 'plane' ? planeFrame(u.id, curPilot()) : u.kind === 'world' ? C.BOSSES[C.WORLDS[u.id].boss].f + '0' : u.kind === 'gun' || u.kind === 'power' ? 'cap_' + u.id : u.kind === 'hat' ? 'hat' + u.id : u.kind === 'paint' ? 'pl_' + curPlane() + '_' + curPilot() + '_0@' + S.hat + '.' + u.id : 'star1';
-      h += '<div class="rNew rv" data-s="unlock">' + img(icn) + '<span><span class="tag">Neu</span> ' + (u.kind === 'plane' ? 'Flugzeug ' : u.kind === 'world' ? 'Welt ' : u.kind === 'gun' ? 'Waffe ' : u.kind === 'power' ? (C.POWERUPS[u.id].cat === 'm' ? '' : 'Power-up ') : u.kind === 'hat' ? 'Hut ' : u.kind === 'paint' ? 'Lackierung ' : 'Stufe ') + u.name + '</span>' + (u.kind === 'gun' ? '<button type="button" class="btn ghost eq" data-gun="' + u.id + '">Ausrüsten</button>' : '') + '</div>';
+      h += '<div class="rNew rv" data-s="unlock">' + img(icn) + '<span><span class="tag">Neu</span> ' + (u.kind === 'plane' ? 'Flugzeug ' : u.kind === 'world' ? 'Welt ' : u.kind === 'endless' ? '' : u.kind === 'gun' ? 'Waffe ' : u.kind === 'power' ? (C.POWERUPS[u.id].cat === 'm' ? '' : 'Power-up ') : u.kind === 'hat' ? 'Hut ' : u.kind === 'paint' ? 'Lackierung ' : 'Stufe ') + u.name + '</span>' + (u.kind === 'gun' ? '<button type="button" class="btn ghost eq" data-gun="' + u.id + '">Ausrüsten</button>' : '') + '</div>';
     });
     res.missions.forEach(m => { h += '<button type="button" class="goal rdy rNew m rv" data-go="missions" data-s="mission">' + img('acorn') + '<span><span class="tag g">Auftrag</span> ' + m.name + ': +' + m.reward + ' abholen</span></button>'; });
     h += goalHtml(goalData(next).filter(r => r.go !== 'missions' || !res.missions.length), res.acorns, 'rv');
@@ -372,7 +377,7 @@
 
     const bars = () => body.querySelectorAll('.bar i[data-w]').forEach(i => { i.style.width = i.dataset.w + '%'; });
     const els = Array.prototype.slice.call(body.querySelectorAll('.rv'));
-    if (lowFx()) { els.forEach(e => e.classList.add('in')); bars(); return; }
+    if (lowFx()) { els.forEach(e => e.classList.add('in')); bars(); if (pending.length) at(900, () => { if (F.state() === 'done') reveal(); }); return; }
     let t = win ? 250 : 450, k = 0;
     const at = (ms, fn) => { resTimers.push(setTimeout(fn, ms)); };
     els.forEach(e => {
@@ -388,7 +393,7 @@
       });
       t += step;
     });
-    at(t, () => { bars(); resSkip = null; });
+    at(t, () => { bars(); resSkip = null; at(550, () => { if (pending.length && F.state() === 'done') reveal(); }); });
     resSkip = () => { clearRes(); els.forEach(e => { e.classList.add('in'); const n = e.querySelector('b[data-n]'); if (n) { if (n._ct) clearInterval(n._ct); n.textContent = '+' + n.dataset.n; } }); bars(); };
   }
   function resClick(e) {
@@ -413,7 +418,6 @@
 
   // ---------------------------------------------------------------- wiring
   $('nav').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { sndInit(); go(b.dataset.tab); } });
-  $('hero').addEventListener('click', () => go('hangar'));
   $('goal').addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
   $('btnCodex').addEventListener('click', () => go('codex'));
   $('btnCodexBack').addEventListener('click', () => go('home'));
@@ -469,7 +473,7 @@
   F.on('refresh', render);
   F.on('save', () => { document.body.classList.toggle('lowfx', S.fx === false); if (!busy && F.state() === 'menu') render(); });
   F.on('menu', () => { clearRes(); go('home', true); });
-  F.on('stageEnd', res => { if (res && !res.quit) renderResult(res); else balShown = S.acorns; });
+  F.on('stageEnd', res => { pending = []; if (res && !res.quit) renderResult(res); else balShown = S.acorns; });
   F.on('pause', renderPause);
 
   balShown = S.acorns; $('balN').textContent = S.acorns;
