@@ -69,7 +69,7 @@ button{font:700 calc(var(--u)*12)/calc(var(--u)*14) Murmel,monospace;color:var(-
 .nd .no{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:calc(var(--u)*24);line-height:1;color:#7a4a30;font-weight:700}
 .nd.off .no{color:#8a7a98}
 .nd .stars{position:absolute;left:50%;bottom:calc(var(--u)*-12);transform:translateX(-50%)}
-.nd .nl{position:absolute;left:50%;bottom:calc(var(--u)*-19);transform:translateX(-50%);white-space:nowrap;padding:0 calc(var(--u)*2)}
+.nd .nl{position:absolute;left:50%;bottom:calc(var(--u)*-14);transform:translateX(-50%);white-space:nowrap;padding:0 calc(var(--u)*2)}
 .nd.go{animation:go 1s infinite}
 @keyframes go{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,-58%) scale(1.06)}}
 .me{position:absolute;transform:translate(-50%,-86%);pointer-events:none;z-index:3;transition:left .6s cubic-bezier(.4,1.4,.6,1),top .6s;animation:mehop .7s infinite alternate}

@@ -1,5 +1,5 @@
 // BOUNCEYARD – Seite und Code zuerst aus dem Netz (neue Version sofort da), Bilder/Musik zuerst aus dem Speicher
-const C = 'bounceyard-v50';
+const C = 'bounceyard-v51';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.indexOf('bounceyard') === 0 && k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
