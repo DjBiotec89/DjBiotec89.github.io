@@ -1730,10 +1730,12 @@ $('toast').classList.remove('on');
   // Full screen. iPhones cannot do it from a page: there the button explains the way over the home screen (and is hidden once started from there)
   const fullEl = document.documentElement, fullReq = fullEl.requestFullscreen || fullEl.webkitRequestFullscreen, standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
   if (standalone && !fullReq) $('btnFull').hidden = true;
+  if (location.hash === '#vollbild' && !standalone) addEventListener('flitz:ready', () => setTimeout(fullTip, 900));
   click('btnFull', () => {
     try { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else if (fullReq) { const r = fullReq.call(fullEl); if (r && r.catch) r.catch(() => {}); } else fullTip(); } catch (e) { fullTip(); }
   });
   function fullTip() {
+    if (window.self !== window.top) { const w = window.open(location.href.split('#')[0] + '#vollbild', '_blank'); if (w) return; }      // inside the arcade page: the home screen needs the game in its own tab, the hint waits there
     let t = $('fullTip'); if (!t) { t = document.createElement('p'); t.id = 'fullTip'; t.setAttribute('role', 'status'); t.textContent = 'Auf dem iPhone geht Vollbild so: auf «Teilen» tippen, dann «Zum Home-Bildschirm». Von dort startet WildNutz ohne Leisten.'; $('title').appendChild(t); t.addEventListener('click', () => t.classList.remove('on')); }
     t.classList.add('on'); clearTimeout(fullTip.t); fullTip.t = setTimeout(() => t.classList.remove('on'), 9000);
   }
