@@ -1,0 +1,91 @@
+import{a as e,c as t,d as n,f as r,i,o as a,p as o,r as s,s as c,t as l}from"./Chrome-Bp5_QxcA.js";var u=o(),d=r(),f=`#version 300 es
+in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`,p=`#version 300 es
+precision highp float;
+uniform vec2 uGross;    // Bildschirm in CSS-Pixeln
+uniform float uDichte;  // Gerätepixel pro CSS-Pixel
+uniform float uNacht;   // 0 Tag, 1 Nacht
+uniform float uZeit;
+uniform float uZelle;   // Breite einer Wabe in CSS-Pixeln
+uniform vec2 uKern;     // hier keimt der Stock (Anteil am Bildschirm)
+uniform vec2 uBildGross;
+uniform vec2 uBildLage; // wie object-position
+uniform float uFuss;    // wie stark der untere Rand für den Text abdunkelt
+uniform sampler2D uBild;
+out vec4 aus;
+
+const vec3 NACHT = vec3(.0706, .0431, .1255);
+const vec3 HONIG = vec3(.975, .80, .36);
+const vec3 BERNSTEIN = vec3(.86, .52, .13);
+const vec2 S = vec2(1., 1.7320508);
+
+float zufall(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float rauschen(vec2 p){
+  vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(zufall(i), zufall(i + vec2(1, 0)), f.x), mix(zufall(i + vec2(0, 1)), zufall(i + 1.), f.x), f.y);
+}
+float rand6(vec2 p){ p = abs(p); return max(dot(p, S * .5), p.x); } // .5 = Zellwand
+vec4 wabe(vec2 p){ // xy = Ort in der Zelle, zw = Nummer der Zelle
+  vec4 c = floor(vec4(p, p - vec2(.5, 1.)) / S.xyxy) + .5;
+  vec4 h = vec4(p - c.xy * S, p - (c.zw + .5) * S);
+  return dot(h.xy, h.xy) < dot(h.zw, h.zw) ? vec4(h.xy, c.xy) : vec4(h.zw, c.zw + .5);
+}
+vec2 imBild(vec2 px){
+  float m = max(uGross.x / uBildGross.x, uGross.y / uBildGross.y) * (1.14 - .14 * uNacht);
+  vec2 g = uBildGross * m;
+  return (px - (uGross - g) * uBildLage) / g;
+}
+
+void main(){
+  vec2 px = vec2(gl_FragCoord.x, uGross.y * uDichte - gl_FragCoord.y) / uDichte;
+  vec4 w = wabe(px / uZelle);
+  vec2 mitte = px - w.xy * uZelle;
+  float z = zufall(w.zw + 7.);
+
+  // Wann ist diese Zelle dran? Vom Keim nach aussen, mit Ausläufern und zwei kleinen Ablegern
+  float kurz = min(uGross.x, uGross.y);
+  vec2 q = mitte / kurz, k = uKern * uGross / kurz, ganz = uGross / kurz;
+  float weit = max(max(distance(k, vec2(0)), distance(k, ganz)), max(distance(k, vec2(ganz.x, 0)), distance(k, vec2(0, ganz.y))));
+  float d = distance(q, k) / weit;
+  d = min(d, .26 + distance(q, ganz * vec2(.16, .82)) / weit);
+  d = min(d, .34 + distance(q, ganz * vec2(.88, .2)) / weit);
+  float dran = clamp(d * .78 + (rauschen(q * 4.2) - .5) * .3 + (z - .5) * .1 + .06, 0., 1.);
+  const float DAUER = .34;
+  float l = clamp((uNacht * .88 - dran * (1. - DAUER)) / DAUER, 0., 1.);
+  l = max(l, smoothstep(.93, 1., uNacht)); // am Schluss ist sicher alles zu
+  if (l <= 0.) { aus = vec4(0); return; }
+
+  // Wachsen: springt auf, lässt erst eine Fuge zur Nachbarzelle, dann schliesst sie sich
+  float auf = l < .22 ? 1.12 * smoothstep(0., .22, l) : mix(1.12, 1., smoothstep(.22, .34, l));
+  float fuge = .055 * (1. - smoothstep(.5, .8, l));
+  float r = rand6(w.xy), kante = (.5 - fuge) * min(auf, 1.);
+  float weich = .75 / (uZelle * uDichte);
+  float drin = l > .82 ? 1. : 1. - smoothstep(kante - weich, kante + weich, r);
+
+  // Bild: ein Pixel pro Zelle, dann Pixelblöcke, dann scharf
+  float stufe = log2(max(1., uZelle * uBildGross.x / (uGross.x * 1.4)));
+  vec3 grob = textureLod(uBild, imBild(mitte), stufe - .6).rgb;
+  float block = uZelle / 6.;
+  vec3 pixel = textureLod(uBild, imBild((floor(px / block) + .5) * block), max(0., stufe - 2.6)).rgb;
+  vec3 scharf = texture(uBild, imBild(px)).rgb;
+  vec3 f = max(grob * 1.35, NACHT * (1.15 + z * .9));
+  f = mix(f, pixel, smoothstep(.52, .6, l + (z - .5) * .08));
+  f = mix(f, scharf, smoothstep(.8, .98, l));
+
+  // Honig in klaren Stufen wie in Pixelart: hell, Bernstein, dann das Nachtbild. Die Wände bleiben kurz golden
+  float alter = l + (z - .5) * .1;
+  if (alter < .3) f = alter < .17 ? HONIG : mix(BERNSTEIN, HONIG, step(.5, fract(z * 7.)) * .55);
+  // Lichtkante oben links, damit jede Zelle wie ein kleiner Stein sitzt
+  float hell = step(.36, r) * step(0., dot(w.xy, vec2(-.6, -.8))) * (1. - step(.62, l));
+  f = mix(f, f * 1.25 + .06, hell * .8);
+  float wand = smoothstep(kante - .075, kante - .03, r) * (1. - smoothstep(.4, .74, l)) * step(.3, alter);
+  f = mix(f, mix(HONIG, vec3(.55, .36, .95), smoothstep(.34, .62, l)), wand * .75);
+
+  // Der fertige Stock lebt: hie und da leuchtet der Umriss einer Zelle auf
+  float glimm = smoothstep(.984, 1., sin(uZeit * (.3 + z * .4) + z * 90.)) * smoothstep(.97, 1., l);
+  glimm *= 1. - step(.54, mitte.y / uGross.y) * step(mitte.x / uGross.x, mix(.56, 1., uFuss)); // nicht hinter dem Text
+  f += glimm * smoothstep(.43, .455, r) * mix(vec3(.42, .27, .72), HONIG * .6, step(.72, fract(z * 13.)));
+
+  f = mix(f, NACHT, uFuss * smoothstep(.46, .72, px.y / uGross.y) * smoothstep(.45, .9, l));
+  aus = vec4(f * drin, drin);
+}`,m;function h(){if(m===void 0)try{let e=document.createElement(`canvas`).getContext(`webgl2`);m=!!e,e?.getExtension(`WEBGL_lose_context`)?.loseContext()}catch{m=!1}return m}function g(e,t,n){let r=e.getContext(`webgl2`,{alpha:!0,premultipliedAlpha:!0,antialias:!1,powerPreference:`low-power`});if(!r)return n(),null;let i=(e,t)=>{let n=r.createShader(e);if(r.shaderSource(n,t),r.compileShader(n),!r.getShaderParameter(n,r.COMPILE_STATUS))throw Error(r.getShaderInfoLog(n));return n},a=r.createProgram();try{if(r.attachShader(a,i(r.VERTEX_SHADER,f)),r.attachShader(a,i(r.FRAGMENT_SHADER,p)),r.linkProgram(a),!r.getProgramParameter(a,r.LINK_STATUS))throw Error(r.getProgramInfoLog(a))}catch(e){return console.warn(`Waben nicht möglich`,e),n(),null}r.useProgram(a),r.bindBuffer(r.ARRAY_BUFFER,r.createBuffer()),r.bufferData(r.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),r.STATIC_DRAW),r.enableVertexAttribArray(0),r.bindAttribLocation(a,0,`a`),r.vertexAttribPointer(r.getAttribLocation(a,`a`),2,r.FLOAT,!1,0,0);let o=e=>r.getUniformLocation(a,e),s=Object.fromEntries([`uGross`,`uDichte`,`uNacht`,`uZeit`,`uZelle`,`uKern`,`uBildGross`,`uBildLage`,`uFuss`].map(e=>[e,o(e)])),c=!1,l=0,u=0,d=0,m=!1,h=new Image;h.decoding=`async`,h.onload=()=>{m||(r.bindTexture(r.TEXTURE_2D,r.createTexture()),r.texImage2D(r.TEXTURE_2D,0,r.RGBA,r.RGBA,r.UNSIGNED_BYTE,h),r.generateMipmap(r.TEXTURE_2D),r.texParameteri(r.TEXTURE_2D,r.TEXTURE_MIN_FILTER,r.LINEAR_MIPMAP_LINEAR),r.texParameteri(r.TEXTURE_2D,r.TEXTURE_WRAP_S,r.CLAMP_TO_EDGE),r.texParameteri(r.TEXTURE_2D,r.TEXTURE_WRAP_T,r.CLAMP_TO_EDGE),r.uniform2f(s.uBildGross,h.naturalWidth,h.naturalHeight),c=!0,e.dataset.bereit=``,l>0&&b())},h.src=t.bild;let g=()=>{let n=e.clientWidth,i=e.clientHeight,a=Math.min(2,window.devicePixelRatio||1);e.width=Math.round(n*a),e.height=Math.round(i*a),r.viewport(0,0,e.width,e.height),r.uniform2f(s.uGross,n,i),r.uniform1f(s.uDichte,a),r.uniform1f(s.uZelle,Math.max(30,Math.min(62,Math.min(n,i)/11.5))),r.uniform2f(s.uKern,...t.kern),r.uniform2f(s.uBildLage,...t.lage),r.uniform1f(s.uFuss,t.fuss),l>0&&b()},_=e=>{u=0,c&&!m&&(d&&e-d<30&&!v?b():(d=e,v=!1,r.uniform1f(s.uNacht,l),r.uniform1f(s.uZeit,e/1e3),r.drawArrays(r.TRIANGLES,0,3),l>0&&y&&!t.ruhig&&b()))},v=!1,y=!0,b=()=>{u||=requestAnimationFrame(_)},x=new IntersectionObserver(([e])=>{y=e.isIntersecting,y&&l>0&&b()});x.observe(e);let S=new ResizeObserver(g);S.observe(e);let C=e=>{e.preventDefault(),n()};return e.addEventListener(`webglcontextlost`,C),{setze(e){e!==l&&(l=e,v=!0,b())},ende(){m=!0,cancelAnimationFrame(u),x.disconnect(),S.disconnect(),e.removeEventListener(`webglcontextlost`,C),h.onload=null}}}var _=e(),v=`./`,y={desktop:{src:`media/ony-labs-living-system-scroll.mp4`,poster:`media/ony-labs-living-system-scroll-poster.jpg`},compact:{src:`media/ony-labs-living-system-scroll-mobile.mp4`,poster:`media/ony-labs-living-system-scroll-poster.jpg`},portrait:{src:`media/ony-labs-living-system-scroll-portrait.mp4`,poster:`media/ony-labs-living-system-scroll-portrait-poster.jpg`}},b=`(max-aspect-ratio: 4/5)`,x=`(max-width: 900px) and (max-height: 480px) and (orientation: landscape)`,S=[{id:`top`,range:[-1,-1,.14,.2],stop:0},{id:`lab`,range:[.205,.265,.56,.62],stop:.42},{id:`system`,range:[.625,.685,2,2],stop:.9}],C=e=>Math.min(1,Math.max(0,e));function w(e,[t,n,r,i]){return e<=t||e>=i?0:e<n?(e-t)/(n-t):e>r?1-(e-r)/(i-r):1}function T(e){let[t,n]=(0,u.useState)(()=>window.matchMedia(e).matches);return(0,u.useEffect)(()=>{let t=window.matchMedia(e),r=()=>n(t.matches);return r(),t.addEventListener(`change`,r),()=>t.removeEventListener(`change`,r)},[e]),t}function E(e){let[t,n]=(0,u.useState)(e);return(0,u.useEffect)(()=>{n(e)},[e,!1]),t}var D={hoch:{film:1.5,waben:.95,halt:.25},quer:{film:2.7,waben:1.1,halt:.25}};function O({t:e,still:t,waben:r,ohneWaben:a}){let o=T(b),s=T(`(max-width: 900px)`),c=y[o?`portrait`:s?`compact`:`desktop`],d=E(v+c.src),f=(0,u.useRef)(null),p=(0,u.useRef)(null),m=(0,u.useRef)(null),h=(0,u.useRef)([]),x=(0,u.useRef)(null),[O,A]=(0,u.useState)(0),[j,M]=(0,u.useState)(!1),N=D[o?`hoch`:`quer`],P=r&&!t;(0,u.useEffect)(()=>{if(t){h.current.forEach(e=>e?.removeAttribute(`style`));return}let e=f.current,n=p.current,r=m.current,i=0,s=0,c=-1,l=[],u=()=>{l=h.current.map(e=>e?.firstElementChild.offsetHeight??0)},d=P?g(x.current,{bild:`${v}media/start/nacht-${o?`hoch`:`quer`}.webp`,lage:o?[1,0]:[.38,.4],kern:o?[.5,.3]:[.68,.52],fuss:+!!o},a):null,_=()=>{s=Math.max(0,Math.min(N.film+(P?N.waben:0),-e.getBoundingClientRect().top/n.offsetHeight))},y=()=>{i=0,c=c<0?s:c+(s-c)*.16,Math.abs(s-c)<.001&&(c=s);let e=C(c/N.film),t=C((c-N.film)/N.waben),a=0,u=-1;if(h.current.forEach((t,n)=>{if(!t)return;let r=w(e,S[n].range);if(o){let e=r*r*(3-2*r);t.style.opacity=1,t.style.transform=`translate3d(0, ${((1-e)*(l[n]+80)).toFixed(1)}px, 0)`}else t.style.opacity=r.toFixed(3),t.style.transform=`translate3d(0, ${((1-r)*(e>S[n].stop?-22:22)).toFixed(1)}px, 0)`;t.style.visibility=r<.02?`hidden`:`visible`,r>u&&(u=r,a=n)}),A(a),n.style.setProperty(`--offen`,C((e-.1)/.3).toFixed(3)),r&&r.readyState>=1&&Number.isFinite(r.duration)&&!r.seeking){let t=1/24,n=Math.round(e*Math.max(0,r.duration-t)/t)*t;Math.abs(r.currentTime-n)>=t/2&&(r.currentTime=n)}P&&(d?.setze(t),n.style.setProperty(`--nacht`,t.toFixed(3)),M(t>.82)),(c!==s||r&&r.seeking)&&(i=requestAnimationFrame(y))},b=()=>{_(),i||=requestAnimationFrame(y)},T=!1,E=()=>{if(T||!r)return;T=!0,r.muted=!0;let e=r.play();e&&e.then(()=>{r.pause(),b()}).catch(()=>{T=!1})},D=new ResizeObserver(()=>{u(),b()});return h.current.forEach(e=>e&&D.observe(e.firstElementChild)),u(),b(),window.addEventListener(`scroll`,b,{passive:!0}),window.addEventListener(`resize`,b),window.addEventListener(`touchstart`,E,{passive:!0}),r?.addEventListener(`loadedmetadata`,b),r?.addEventListener(`seeked`,b),()=>{cancelAnimationFrame(i),D.disconnect(),d?.ende(),window.removeEventListener(`scroll`,b),window.removeEventListener(`resize`,b),window.removeEventListener(`touchstart`,E),r?.removeEventListener(`loadedmetadata`,b),r?.removeEventListener(`seeked`,b)}},[t,d,o,P,N,a]);let F=e=>t=>{h.current[e]=t};return(0,_.jsxs)(`section`,{ref:f,className:`signal${t?` signal--still`:``}`,id:`top`,"data-ton":`hell`,style:t?void 0:{"--film":N.film,"--waben":P?N.waben:0,"--halt":P?N.halt:0},children:[!t&&S.slice(1).map(e=>(0,_.jsx)(`span`,{id:e.id,className:`signal-anchor`,style:{"--ort":e.stop*N.film}},e.id)),P&&(0,_.jsxs)(_.Fragment,{children:[(0,_.jsx)(`span`,{className:`signal-anchor`,style:{"--ort":N.film+N.waben*.56},"data-ton":`dunkel`}),(0,_.jsx)(`span`,{id:`projekte`,className:`signal-anchor`,style:{"--ort":N.film+N.waben+N.halt*.5}})]}),(0,_.jsxs)(`div`,{className:`signal-stage`,ref:p,children:[(0,_.jsx)(`div`,{className:`signal-media`,"aria-hidden":`true`,children:t?(0,_.jsx)(`img`,{src:v+c.poster,alt:``}):(0,_.jsx)(`video`,{ref:m,src:d,poster:v+c.poster,muted:!0,playsInline:!0,preload:`auto`,tabIndex:-1},d)}),(0,_.jsxs)(`div`,{className:`signal-copy`,children:[(0,_.jsx)(`div`,{className:`chapter chapter--hero`,ref:F(0),children:(0,_.jsxs)(`div`,{className:`chapter-text`,children:[(0,_.jsx)(i,{as:`h1`,className:`title--hero`,first:e.hero.first,em:e.hero.em}),(0,_.jsx)(`p`,{className:`lede`,children:e.hero.body}),(0,_.jsxs)(`div`,{className:`actions`,children:[(0,_.jsxs)(`a`,{className:`link-cta`,href:`#lab`,children:[e.hero.primary,` `,(0,_.jsx)(l,{dir:`down`})]}),(0,_.jsxs)(`a`,{className:`link-cta`,href:n(v),children:[e.hero.secondary,` `,(0,_.jsx)(l,{dir:`right`})]})]})]})}),(0,_.jsx)(`div`,{className:`chapter`,id:t?`lab`:void 0,ref:F(1),children:(0,_.jsxs)(`div`,{className:`chapter-text`,children:[(0,_.jsx)(i,{first:e.lab.first,em:e.lab.em}),(0,_.jsx)(`p`,{className:`lede`,children:e.lab.intro}),(0,_.jsx)(`dl`,{className:`focus`,children:e.lab.items.map(e=>(0,_.jsxs)(`div`,{children:[(0,_.jsx)(`dt`,{children:e.title}),(0,_.jsx)(`dd`,{children:e.text})]},e.title))})]})}),(0,_.jsx)(`div`,{className:`chapter`,id:t?`system`:void 0,ref:F(2),children:(0,_.jsxs)(`div`,{className:`chapter-text`,children:[(0,_.jsx)(i,{first:e.system.first,em:e.system.em}),(0,_.jsx)(`p`,{className:`lede`,children:e.system.body}),(0,_.jsx)(`ol`,{className:`flow`,"aria-label":e.system.flowLabel,children:e.system.flow.map(e=>(0,_.jsxs)(`li`,{children:[(0,_.jsx)(`b`,{children:e.who}),` `,e.does]},e.who))}),(0,_.jsx)(`p`,{className:`principle`,children:e.system.principle})]})})]}),!t&&(0,_.jsx)(`nav`,{className:`rail`,"aria-label":e.chaptersLabel,children:S.map((t,n)=>(0,_.jsx)(`a`,{href:`#${t.id}`,"aria-current":O===n?`step`:void 0,children:e.chapters[n]},t.id))}),P&&(0,_.jsxs)(_.Fragment,{children:[(0,_.jsx)(`canvas`,{ref:x,className:`waben`,"aria-hidden":`true`}),(0,_.jsx)(`div`,{className:`projekte-text${j?` ist-nacht`:``}`,inert:!j,children:(0,_.jsx)(k,{t:e},j)})]})]})]})}function k({t:e}){return(0,_.jsxs)(_.Fragment,{children:[(0,_.jsx)(i,{className:`title--gross`,first:e.projects.first,em:e.projects.em}),(0,_.jsxs)(`div`,{className:`projekte-spiel`,children:[(0,_.jsx)(`p`,{className:`lede`,children:e.projects.body}),(0,_.jsxs)(`a`,{className:`link-cta link-cta--light`,href:n(v),children:[e.projects.games,` `,(0,_.jsx)(l,{dir:`right`})]})]})]})}function A({t:e}){return(0,_.jsxs)(`section`,{className:`projekte`,id:`projekte`,"data-ton":`dunkel`,children:[(0,_.jsxs)(`picture`,{"aria-hidden":`true`,children:[(0,_.jsx)(`source`,{media:`(max-aspect-ratio: 4/5)`,srcSet:`${v}media/start/nacht-hoch.webp`,width:`1080`,height:`1920`}),(0,_.jsx)(`img`,{src:`${v}media/start/nacht-quer.webp`,alt:``,loading:`lazy`,decoding:`async`,width:`2400`,height:`1367`})]}),(0,_.jsx)(`div`,{className:`projekte-text ist-nacht`,children:(0,_.jsx)(k,{t:e})})]})}function j({t:e}){return(0,_.jsxs)(`section`,{className:`ony`,id:`ueber-mich`,"data-ton":`hell`,children:[(0,_.jsx)(`img`,{className:`ony-zeichen`,src:`${v}brand/ony-labs-founder-mark-transparent.png`,alt:``,loading:`lazy`,decoding:`async`,width:`473`,height:`1326`}),(0,_.jsx)(i,{className:`title--gross`,first:e.about.first,em:e.about.em}),(0,_.jsxs)(`div`,{className:`ony-text`,children:[(0,_.jsx)(`p`,{className:`lede`,children:e.about.body}),(0,_.jsx)(`p`,{className:`principle`,children:e.about.principle}),(0,_.jsxs)(`a`,{className:`link-cta`,href:`https://soundcloud.com/biotec`,target:`_blank`,rel:`noreferrer`,children:[e.about.music,` `,(0,_.jsx)(l,{})]})]})]})}function M({t:e}){let[t,n]=(0,u.useState)(0),r=e.contact.options[t],o=`${e.contact.sentence} ${r}.`,s=[e.contact.greeting,``,o,``,`${e.contact.idea} `].join(`
+`),d=`mailto:${a}?subject=${encodeURIComponent(e.contact.subject)}&body=${encodeURIComponent(s)}`;return(0,_.jsxs)(`section`,{className:`kontakt`,id:`kontakt`,"data-ton":`dunkel`,children:[(0,_.jsx)(i,{className:`title--gross`,first:e.contact.first,em:e.contact.em}),(0,_.jsxs)(`div`,{className:`kontakt-satz`,children:[(0,_.jsxs)(`p`,{className:`satz`,"aria-live":`polite`,children:[e.contact.greeting,` `,e.contact.sentence,` `,(0,_.jsxs)(`em`,{children:[r,`.`]},r)]}),(0,_.jsxs)(`fieldset`,{children:[(0,_.jsx)(`legend`,{className:`nur-hoeren`,children:e.contact.choice}),e.contact.options.map((e,r)=>(0,_.jsxs)(`label`,{children:[(0,_.jsx)(`input`,{type:`radio`,name:`wunsch`,checked:r===t,onChange:()=>n(r)}),(0,_.jsx)(`span`,{children:e})]},e))]}),(0,_.jsxs)(`div`,{className:`kontakt-senden`,children:[(0,_.jsxs)(`a`,{className:`button`,href:d,children:[e.contact.send,` `,(0,_.jsx)(l,{})]}),(0,_.jsxs)(`p`,{children:[e.contact.or,` `,(0,_.jsx)(`a`,{href:`mailto:${a}`,children:a})]})]})]}),(0,_.jsxs)(`footer`,{children:[(0,_.jsx)(`ul`,{children:c.map(t=>(0,_.jsx)(`li`,{children:(0,_.jsx)(`a`,{href:t.href,target:`_blank`,rel:`noreferrer`,"aria-label":`${t.label} – ${e.footer.newTab}`,children:t.name})},t.id))}),(0,_.jsxs)(`p`,{children:[`© `,new Date().getFullYear(),` Ony-Labs, `,e.footer.place]}),(0,_.jsx)(`a`,{href:`#top`,children:e.footer.top})]})]})}function N(){let[e,t]=(0,u.useState)(!1);return(0,u.useEffect)(()=>{let e=()=>{let e=`hell`;document.querySelectorAll(`[data-ton]`).forEach(t=>{t.getBoundingClientRect().top<=40&&(e=t.dataset.ton)}),t(e===`dunkel`)};return e(),window.addEventListener(`scroll`,e,{passive:!0}),()=>window.removeEventListener(`scroll`,e)},[]),e}var P=[`lab`,`system`,`projekte`,`ueber-mich`,`kontakt`];function F(){let{locale:e,setLocale:n,t:r}=t(`titleHome`),i=N(),a=T(`(prefers-reduced-motion: reduce)`),o=T(x),c=a||o,[l,d]=(0,u.useState)(h),f=(0,u.useCallback)(()=>d(!1),[]);return(0,u.useEffect)(()=>{let e=window.location.hash.slice(1).replace(`spielhalle`,`projekte`);if(!P.includes(e))return;let t=requestAnimationFrame(()=>document.getElementById(e)?.scrollIntoView({behavior:`instant`,block:`start`}));return()=>cancelAnimationFrame(t)},[]),(0,_.jsxs)(_.Fragment,{children:[(0,_.jsx)(`a`,{className:`skip-link`,href:`#projekte`,children:r.skip}),(0,_.jsx)(s,{root:v,page:`home`,t:r,locale:e,setLocale:n,dark:i}),(0,_.jsxs)(`main`,{children:[(0,_.jsx)(O,{t:r,still:c,waben:l,ohneWaben:f}),(c||!l)&&(0,_.jsx)(A,{t:r}),(0,_.jsx)(j,{t:r}),(0,_.jsx)(M,{t:r})]})]})}(0,d.createRoot)(document.getElementById(`root`)).render((0,_.jsx)(u.StrictMode,{children:(0,_.jsx)(F,{})}));
