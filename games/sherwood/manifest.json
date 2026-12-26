@@ -1,0 +1,24 @@
+{
+ "id": "/games/sherwood/",
+ "name": "Sherwood Survival",
+ "short_name": "Sherwood",
+ "lang": "de",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "any",
+ "background_color": "#1b2a1c",
+ "theme_color": "#1b2a1c",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

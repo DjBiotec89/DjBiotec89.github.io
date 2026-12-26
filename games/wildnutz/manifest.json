@@ -1,0 +1,24 @@
+{
+ "id": "/games/wildnutz/",
+ "name": "WildNutz",
+ "short_name": "WildNutz",
+ "lang": "de",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "any",
+ "background_color": "#2a160c",
+ "theme_color": "#2a160c",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

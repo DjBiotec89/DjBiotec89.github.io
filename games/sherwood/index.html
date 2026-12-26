@@ -15,11 +15,19 @@
 <meta property="og:image:alt" content="Titelbild von Sherwood Survival">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /teilen -->
+<!-- app -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sherwood">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="../vendor/app.js?v=27b75e" data-voll></script>
+<!-- /app -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#1b2a1c" />
   <meta http-equiv="Cache-Control" content="no-cache" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-    <script>
+  <script>
       (function () { // real screen height for the iOS home-screen app (its viewport is short by the status bar)
         var st = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
         function fit() { if (!st) return; var a = screen.width, b = screen.height, land = innerWidth > innerHeight, h = land ? Math.min(a, b) : Math.max(a, b); document.documentElement.style.setProperty('--fullh', Math.max(h, innerHeight) + 'px'); }
