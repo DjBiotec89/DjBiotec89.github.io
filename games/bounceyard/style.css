@@ -213,3 +213,23 @@ html.nogap .tags>*{margin:calc(var(--u)*1.5)}
 .sheet .stage{flex:none;height:calc(var(--u)*123)}
 .sheet .stage .nm{font-size:calc(var(--u)*21)}
 @media(max-height:640px){.sheet .stage{height:calc(var(--u)*106);padding-bottom:calc(var(--u)*3)}}
+
+/* Fähigkeiten in Team, Buch, Rucksack und Fusionsvorschau */
+.ability{margin:calc(var(--u)*2) 0;line-height:calc(var(--u)*15)}
+.talent,.titleline,.activation,.forge-result{display:flex;align-items:center;gap:calc(var(--u)*5)}
+.talent{align-items:flex-start;text-align:left}
+.talent>div{flex:1;min-width:0}
+.talent .emblem{width:calc(var(--u)*40);min-height:calc(var(--u)*36);display:flex;align-items:center;justify-content:center;background:#f4e7ff;border-radius:calc(var(--u)*8);box-shadow:inset 0 calc(var(--u)*2) #decaeb}
+.talent .titleline{color:#653193;flex-wrap:wrap;gap:calc(var(--u)*3)}
+.talent em{margin-left:auto;border-radius:calc(var(--u)*3);padding:0 calc(var(--u)*4);background:#7646ae;color:#fff}
+.talent.passive{padding-top:calc(var(--u)*6);margin-top:calc(var(--u)*6);border-top:calc(var(--u)*1) solid #dfcbbc}
+.passive .titleline{color:#116c55}
+.passive .emblem{background:#d7f6da;box-shadow:inset 0 calc(var(--u)*2) #b8e1be}
+.passive em{background:#177863}
+.talent .activation{color:#82431b;margin:calc(var(--u)*2) 0}
+.talent .extra{margin-top:calc(var(--u)*3);color:#5b4183}
+.forge-cost{margin:calc(var(--u)*7) 0 calc(var(--u)*3)}
+.forge-result{justify-content:center;color:white;text-align:center;gap:calc(var(--u)*12)}
+.forge-result .tags{margin-top:calc(var(--u)*5)}
+.forge-confirm{flex:1;text-align:center;color:#ac284c}
+.forge-confirm .btn{margin-top:calc(var(--u)*4);width:100%}
