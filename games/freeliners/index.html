@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#17b3c8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>FreeLiners</title>
+<meta name="description" content="Zeichne deine Strecke, fahr sie mit Katze, Toast oder Oma und teile sie mit der ganzen Welt.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=77610fad">
+</head>
+<body>
+<canvas id="c" aria-label="FreeLiners Spielfeld"></canvas>
+<div id="zones" hidden><div id="zl"></div><div id="zr"></div></div>
+<div id="hud" hidden>
+  <div id="hs"><b id="h-score">0</b><span id="h-stars"></span><span id="h-time"></span></div>
+  <div id="prog"><i id="h-me"></i></div>
+  <div id="h-btn"><button class="r" id="h-retry" aria-label="Neustart"></button><button class="r" id="h-pause" aria-label="Pause"></button></div>
+  <div id="combo"><div id="h-list"></div><div id="h-sum"><b id="h-bank"></b><em id="h-mult"></em></div><i><s id="h-bar"></s></i></div>
+  <div id="tip" role="status"></div>
+  <div id="padl"><span data-k="1"></span><span data-k="2"></span></div>
+  <button id="spec" aria-label="Spezial-Trick"></button>
+  <div id="padr"><u data-d="U"></u><u data-d="R"></u><u data-d="D"></u><u data-d="L"></u><i id="nub"></i></div>
+</div>
+<div id="ed" hidden></div>
+<main id="ui"></main>
+<div id="modal" hidden></div>
+<div id="toast" role="status"></div>
+<input id="file" type="file" accept=".json,.freeliners,application/json" hidden>
+<script type="module" src="spiel.js?v=77610fad"></script>
+</body>
+</html>
