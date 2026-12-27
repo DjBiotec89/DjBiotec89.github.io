@@ -27,19 +27,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#1b2a1c" />
   <meta http-equiv="Cache-Control" content="no-cache" />
-  <script>
-      (function () { // real screen height for the iOS home-screen app (its viewport is short by the status bar)
-        var st = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-        function fit() { if (!st) return; var a = screen.width, b = screen.height, land = innerWidth > innerHeight, h = land ? Math.min(a, b) : Math.max(a, b); document.documentElement.style.setProperty('--fullh', Math.max(h, innerHeight) + 'px'); }
-        fit(); addEventListener('resize', fit); addEventListener('orientationchange', function () { setTimeout(fit, 300); });
+<script>
+      (function () { // home-screen app: true height of the page and a beam under the phone's status bar
+        var H = document.documentElement, app = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
+        if (!app) return;
+        var ios = navigator.standalone === true, last = 0;
+        function fit() {
+          var land = innerWidth > innerHeight, S = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height), gap = S - innerHeight;
+          var p = document.createElement('div'); p.style.cssText = 'position:fixed;visibility:hidden;height:env(safe-area-inset-top,0px)'; H.appendChild(p); var top = p.offsetHeight; H.removeChild(p);
+          // Page lies under the status bar, but iOS reports it one status bar too short: take the whole screen.
+          // Page starts below the status bar (no inset): the reported height is right, anything more is cut off at the bottom.
+          var h = ios && top > 20 && Math.abs(gap - top) < 6 ? S : innerHeight;
+          var bar = ios && (top > 20 || gap > 15); if (h === last && bar === H.classList.contains('statusbar')) return;
+          last = h; H.style.setProperty('--fullh', h + 'px'); H.classList.toggle('statusbar', bar); dispatchEvent(new Event('resize')); // the picture follows
+        }
+        var t = [], again = function () { fit(); t.forEach(clearTimeout); t = [60, 350, 1200].map(function (d) { return setTimeout(fit, d); }); }; // iOS reports sizes late after start and rotation
+        again(); addEventListener('load', again); addEventListener('resize', fit); addEventListener('orientationchange', again); addEventListener('pageshow', again);
       })();
     </script>
   <title>Sherwood Survival</title>
   <script>document.write("<style>@font-face{font-family:'Lilita One';font-weight:400;font-display:swap;src:url('../vendor/fonts/lilita-one-latin-400-normal.woff2') format('woff2')}@font-face{font-family:'Nunito';font-weight:400 700;font-display:swap;src:url('../vendor/fonts/nunito-latin-700-normal.woff2') format('woff2')}@font-face{font-family:'Nunito';font-weight:800;font-display:swap;src:url('../vendor/fonts/nunito-latin-800-normal.woff2') format('woff2')}@font-face{font-family:'Nunito';font-weight:900;font-display:swap;src:url('../vendor/fonts/nunito-latin-900-normal.woff2') format('woff2')}</style>")</script>
-  <script type="module" crossorigin src="./build/index-D4A4GSdU.js"></script>
-  <link rel="stylesheet" crossorigin href="./build/index-Cr-owtWm.css">
+  <script type="module" crossorigin src="./build/index-DFLPqqwi.js"></script>
+  <link rel="stylesheet" crossorigin href="./build/index-DdmNMyym.css">
 </head>
 <body>
+  <div id="topbeam"></div>
   <canvas id="c"></canvas>
   <div id="sticks"></div>
   <div id="labels"></div>
