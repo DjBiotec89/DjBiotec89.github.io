@@ -28,8 +28,8 @@
 <title>LAST BITE</title><meta name="theme-color" content="#081115">
 <meta name="description" content="LAST BITE: Das letzte Gemüse der Welt schiesst zurück. 3D-Shooter mit fünf Missionen und fünf Bossen, direkt im Browser.">
 <link rel="preload" href="./anton400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css?v=202612280203"></head>
-<body data-modus="laden" data-stand="202612280203">
+<link rel="stylesheet" href="./style.css?v=202612281201"></head>
+<body data-modus="laden" data-stand="202612281201">
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
 <symbol id="ton" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
 <symbol id="stumm" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 10l5 5m0-5-5 5"/></symbol>
@@ -68,10 +68,11 @@
   <h1 aria-label="LAST BITE"><span>LAST</span><span>BITE</span><b></b></h1>
   <p id="spruch">Füttere sie, bis sie platzen.<br>Aus jedem Platzer springt ein Soldat.</p>
   <section id="wahl" aria-label="Figur wählen"></section>
-  <div class="reihe"><button class="haupt" id="spielen"><svg><use href="#los"/></svg><span id="spielentext">Spielen</span></button><button class="neben" id="mmiss"><svg><use href="#karte"/></svg>Missionen</button><button class="neben" id="mgarten"><svg><use href="#blatt"/></svg>Garten</button><button class="neben" id="mhilfe"><svg><use href="#hilfe"/></svg>Hilfe</button></div>
+  <div class="reihe"><button class="haupt" id="spielen"><svg><use href="#los"/></svg><span id="spielentext">Spielen</span></button><button class="neben" id="mmiss"><svg><use href="#karte"/></svg>Missionen</button><button class="neben" id="mwerk"><svg><use href="#k-helm"/></svg>Werkstatt</button><button class="neben" id="mgarten"><svg><use href="#blatt"/></svg>Garten</button><button class="neben" id="mhilfe"><svg><use href="#hilfe"/></svg>Hilfe</button></div>
  </main>
 </div>
 <div id="hud" hidden>
+ <div id="freigabe" role="status"></div>
  <div id="oben">
   <div id="leben"><span id="kopfr"><img id="kopf" alt=""></span><div><div id="bisse"><i><u></u></i><i><u></u></i><i><u></u></i><i><u></u></i></div><div id="spez"><u></u></div></div></div>
   <div id="armee" hidden><svg><use href="#k-armee"/></svg><b id="armee2">0</b></div>
@@ -100,5 +101,5 @@
 <div id="texte"></div>
 <div id="film" hidden><p></p><button class="neben" id="weiter">Überspringen</button></div>
 <div id="fenster" hidden><section id="tafel" role="dialog" aria-modal="true"><button class="rund" id="tzu" aria-label="Schliessen"><svg><use href="#zu"/></svg></button><div id="tmarke"></div><h2 id="ttitel"></h2><div id="tinhalt"></div><div id="tknoepfe"></div></section></div>
-<script defer src="./game.js?v=202612280203"></script>
+<script defer src="./game.js?v=202612281201"></script>
 </body></html>
