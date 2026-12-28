@@ -11,11 +11,7 @@
     var d = Object.getOwnPropertyDescriptor(W, 'innerHeight'), full = 0
     var echt = function () { return d && d.get ? d.get.call(W) : H.clientHeight }
     if (d && d.get) Object.defineProperty(W, 'innerHeight', { configurable: true, get: function () { return full && W.innerWidth < echt() ? full : echt() }, set: function () {} })
-    var pruefen = function () {
-      var p = document.createElement('div'); p.style.cssText = 'position:fixed;visibility:hidden;height:env(safe-area-inset-top,0px)'
-      H.appendChild(p); var oben = p.offsetHeight; H.removeChild(p)
-      var ganz = Math.max(screen.width, screen.height), fehlt = ganz - echt()
-      var neu = W.innerWidth < echt() && oben > 20 && Math.abs(fehlt - oben) < 4 ? ganz : 0
+    var setzen = function (neu) {
       if (neu === full) return
       full = neu
       var s = document.getElementById('app-hoehe')
@@ -24,12 +20,23 @@
       s.textContent = full ? 'html,body{height:' + full + 'px!important}body{position:relative!important;inset:auto!important;transform:translate(0,0)}' : ''
       W.dispatchEvent(new Event('resize'))
     }
+    var pruefen = function () {
+      var hoch = W.innerWidth < echt()
+      // Steht die Korrektur, wird hochkant nicht mehr nachgemessen: Sie ändert selbst, was iOS meldet. Würde sie deswegen
+      // wieder zurückgenommen, spränge das Bild endlos hin und her (Flackern vom 26. bis 28.12.2026).
+      if (full && hoch) return
+      if (!hoch) return setzen(0)
+      var p = document.createElement('div'); p.style.cssText = 'position:fixed;visibility:hidden;height:env(safe-area-inset-top,0px)'
+      H.appendChild(p); var oben = p.offsetHeight; H.removeChild(p)
+      var ganz = Math.max(screen.width, screen.height)
+      if (oben > 20 && Math.abs(ganz - echt() - oben) < 4) setzen(ganz)
+    }
     pruefen()
     addEventListener('load', pruefen)
-    // nach dem Drehen meldet iOS Grösse und Ränder verzögert, darum zweimal nachsehen
+    // nach dem Drehen meldet iOS Grösse und Ränder verzögert, darum zweimal nachsehen; das eigene resize von oben zählt nicht
     var a = 0, b = 0, spaeter = function () { clearTimeout(a); clearTimeout(b); a = setTimeout(pruefen, 60); b = setTimeout(pruefen, 500) }
     addEventListener('orientationchange', spaeter)
-    addEventListener('resize', spaeter)
+    addEventListener('resize', function (e) { if (e.isTrusted) spaeter() })
   }
 
   if (me.hasAttribute('data-voll') && !app && /Android/.test(navigator.userAgent) && H.requestFullscreen) {
