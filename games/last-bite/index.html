@@ -28,8 +28,8 @@
 <title>LAST BITE</title><meta name="theme-color" content="#081115">
 <meta name="description" content="LAST BITE: Das letzte Gemüse der Welt schiesst zurück. 3D-Shooter mit fünf Missionen und fünf Bossen, direkt im Browser.">
 <link rel="preload" href="./anton400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css?v=202612280104"></head>
-<body data-modus="laden" data-stand="202612280104">
+<link rel="stylesheet" href="./style.css?v=202612280203"></head>
+<body data-modus="laden" data-stand="202612280203">
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
 <symbol id="ton" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
 <symbol id="stumm" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 10l5 5m0-5-5 5"/></symbol>
@@ -76,22 +76,29 @@
   <div id="leben"><span id="kopfr"><img id="kopf" alt=""></span><div><div id="bisse"><i><u></u></i><i><u></u></i><i><u></u></i><i><u></u></i></div><div id="spez"><u></u></div></div></div>
   <div id="armee" hidden><svg><use href="#k-armee"/></svg><b id="armee2">0</b></div>
   <div id="kumpel"></div>
+  <div id="bonus" hidden><svg><use href="#stern"/></svg><b></b><span></span><u></u></div>
   <div id="auftrag"><span id="azone"></span><b id="atext"></b><em id="astand"></em></div>
  </div>
  <div id="rechts"><span class="geld"><svg><use href="#samen"/></svg><b id="geld2">0</b></span><button class="rund" id="pause" aria-label="Pause"><svg><use href="#pausez"/></svg></button></div>
  <div id="boss" hidden><p><b id="bname"></b><span id="bmaul">Maul offen!</span></p><div><u></u><i style="left:33%"></i><i style="left:66%"></i></div></div>
- <div id="kette" hidden><b></b><span>am Stück geplatzt</span></div>
+ <div id="kette" hidden><b></b><span></span><u></u></div>
+ <div id="fokus" hidden><svg><use href="#k-horn"/></svg></div>
+ <div id="kampf">
+  <div id="fuellung" hidden><u></u></div>
+  <div id="konter" hidden>Konter +50 %<u></u></div>
+  <div id="gefahr" hidden></div>
+ </div>
  <div id="kreuz"><i></i><i></i><i></i><i></i><s></s><em></em></div>
  <div id="wo"><span></span><b></b></div>
  <div id="von"></div>
  <div id="ansage"><b></b><span></span></div>
  <div id="tipp"></div>
  <div id="waffen"></div>
- <div id="touch"><div id="stick"><i></i></div><button class="takt" id="bfeuer" aria-label="Schiessen"><svg><use href="#ziel"/></svg></button><button class="takt" id="barmee" aria-label="Attacke" hidden><svg class="uhr" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/></svg><svg><use href="#k-horn"/></svg></button><button class="takt" id="brolle" aria-label="Rolle"><svg><use href="#rolle"/></svg></button><button class="takt" id="bspez" aria-label="Spezial"><svg class="uhr" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/></svg><img alt=""></button></div>
- <div id="tasten"><span><kbd>WASD</kbd> Laufen</span><span><kbd>Maus</kbd> Zielen und schiessen</span><span><kbd>Leer</kbd> Rolle</span><span><kbd>E</kbd> Spezial</span><span><kbd>F</kbd> Attacke</span><span><kbd>1–5</kbd> Waffe</span></div>
+ <div id="touch"><div id="stick"><i></i></div><button class="takt" id="bfeuer" aria-label="Schiessen"><svg><use href="#ziel"/></svg></button><button class="takt" id="barmee" aria-label="Attacke" hidden><svg class="uhr" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/></svg><svg><use href="#k-horn"/></svg></button><button class="takt" id="brolle" aria-label="Rolle"><svg class="uhr" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/></svg><svg><use href="#rolle"/></svg></button><button class="takt" id="bspez" aria-label="Spezial"><svg class="uhr" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/></svg><img alt=""></button></div>
+ <div id="tasten"><span><kbd>WASD</kbd> Laufen</span><span><kbd>Maus</kbd> Zielen und schiessen</span><span><kbd>Leer</kbd> Rolle</span><span><kbd>E</kbd> Spezial</span><span><kbd>F</kbd> Horn / Fokus</span><span><kbd>1–5</kbd> Waffe</span></div>
 </div>
 <div id="texte"></div>
 <div id="film" hidden><p></p><button class="neben" id="weiter">Überspringen</button></div>
 <div id="fenster" hidden><section id="tafel" role="dialog" aria-modal="true"><button class="rund" id="tzu" aria-label="Schliessen"><svg><use href="#zu"/></svg></button><div id="tmarke"></div><h2 id="ttitel"></h2><div id="tinhalt"></div><div id="tknoepfe"></div></section></div>
-<script defer src="./game.js?v=202612280104"></script>
+<script defer src="./game.js?v=202612280203"></script>
 </body></html>
