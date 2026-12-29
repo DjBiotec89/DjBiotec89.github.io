@@ -25,81 +25,89 @@
 <!-- /app -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
-<title>LAST BITE</title><meta name="theme-color" content="#081115">
+<title>LAST BITE</title><meta name="theme-color" content="#2a1631">
 <meta name="description" content="LAST BITE: Das letzte Gemüse der Welt schiesst zurück. 3D-Shooter mit fünf Missionen und fünf Bossen, direkt im Browser.">
 <link rel="preload" href="./anton400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css?v=202612281201"></head>
-<body data-modus="laden" data-stand="202612281201">
-<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
-<symbol id="ton" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
-<symbol id="stumm" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 10l5 5m0-5-5 5"/></symbol>
-<symbol id="voll" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
-<symbol id="regler" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
-<symbol id="los" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 3.6a1 1 0 011.6-.9l14 8.45a1 1 0 010 1.7l-14 8.45A1 1 0 015 20.4z"/></symbol>
-<symbol id="zu" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
-<symbol id="pausez" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
-<symbol id="blatt" viewBox="0 0 24 24"><path d="M5 19C1 7 14 8 20 3c1 17-10 18-15 16Zm-2 3 12-11"/></symbol>
-<symbol id="karte" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14m6-12v14"/></symbol>
-<symbol id="hilfe" viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 117 0c0 2.5-3.5 2.6-3.5 5.2M12 18.6v.2"/></symbol>
-<symbol id="rolle" viewBox="0 0 24 24"><path d="M19.5 9A8 8 0 104 13.5M20 4v5.4h-5.4"/><circle cx="12" cy="12" r="2.6"/></symbol>
-<symbol id="ziel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></symbol>
-<symbol id="stern" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6.2 6.7.8-5 4.6 1.4 6.7L12 17.5 6 20.9l1.4-6.7-5-4.6 6.7-.8z"/></symbol>
-<symbol id="samen" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2c5 5 7 9 7 13a7 7 0 01-14 0c0-4 2-8 7-13z"/></symbol>
-<symbol id="schloss" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
-<symbol id="pfeil" viewBox="0 0 24 24"><path d="M12 3l8 18-8-4-8 4z" fill="currentColor"/></symbol>
-<symbol id="w-regen" viewBox="0 0 24 24"><path d="M6 14C0 14 1 6 7 7 9 0 18 2 18 8c5 0 5 6 0 6ZM8 17l-2 4m7-4-2 4m7-4-2 4"/></symbol>
-<symbol id="w-sonne" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></symbol>
-<symbol id="w-laub" viewBox="0 0 24 24"><path d="M5 19C1 7 14 8 20 3c1 17-10 18-15 16Zm-2 3 12-11"/></symbol>
-<symbol id="w-schnee" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M12 6l-2.4-2M12 6l2.4-2M12 18l-2.4 2m2.4-2 2.4 2"/></symbol>
-<symbol id="w-blitz" viewBox="0 0 24 24"><path fill="currentColor" d="M14 2 5 14h6l-1 8 9-12h-7z"/></symbol>
-<symbol id="w-mond" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/></symbol>
-<symbol id="w-nebel" viewBox="0 0 24 24"><path d="M3 8h13m3 0h2M3 13h4m3 0h11M3 18h11m3 0h4"/></symbol>
-<symbol id="k-armee" viewBox="0 0 24 24"><path d="M4 12.500a7 6.500 0 0114 0M2 12.500h18M5 12.500v3a6 6 0 0012 0v-3M8.700 15.300v.1M13.300 15.300v.1M11 6c-.3-2.500 1-4 3.500-4 .2 2.300-1 4-3.500 4zM22 3v18"/></symbol>
-<symbol id="k-horn" viewBox="0 0 24 24"><path d="M3 10v4h3l11 5V5L6 10zM17 9.500a3 3 0 010 5M7 14.500l1.500 5h3l-1.200-3.600M21.500 5.500l1-1M21.500 18.500l1 1"/></symbol>
-<symbol id="k-helm" viewBox="0 0 24 24"><path d="M3.500 16a8.500 8.500 0 0117 0M1.500 16h21v2.500h-21zM12 7.500V4M8 9.500 7.500 13M16 9.500l.5 3.500"/></symbol>
-<symbol id="k-knall" viewBox="0 0 24 24"><path d="M12 2l2.200 5.500L20 5l-2.500 5.500L22.500 13l-5.500 1.500.8 6-4.800-3.600L9 21.500l-.8-6L2 14l5-3L4.500 5.500 9.800 7.600z"/></symbol>
-</svg>
+<link rel="stylesheet" href="./style.css?v=202612291734"></head>
+<body data-modus="laden" data-stand="202612291734">
 <canvas id="bild" aria-label="LAST BITE Spielwelt"></canvas>
 <div id="blende"></div>
-<div id="cover"><div id="cbild"></div><div class="marke"><svg viewBox="0 0 34 32"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M17 0 33 9v14l-16 9L1 23V9zM6 12v8l8 4.5v-9zM17 6l-7 4 7 4 7-4zm3 9.5v9l8-4.5v-8z"/></svg>ONY-LABS</div><div id="cmitte"><h1 aria-label="LAST BITE"><span>LAST</span><span>BITE</span><b></b></h1><div class="balken"><i id="ladebalken"></i></div><small id="ladetext">Die Stadt bekommt Hunger …</small></div></div>
+<div id="cover"><div id="cbild"></div><div class="marke"><svg viewBox="0 0 34 32"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M17 0 33 9v14l-16 9L1 23V9zM6 12v8l8 4.5v-9zM17 6l-7 4 7 4 7-4zm3 9.500v9l8-4.500v-8z"/></svg>ONY-LABS</div>
+ <div id="cmitte"><h1 aria-label="LAST BITE"><span>LAST</span><span>BITE</span><b></b></h1><div class="balken"><i id="ladebalken"></i></div><small id="ladetext">Die Stadt bekommt Hunger …</small></div>
+</div>
+
 <div id="menue" hidden>
- <header><div class="marke"><svg viewBox="0 0 34 32"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M17 0 33 9v14l-16 9L1 23V9zM6 12v8l8 4.5v-9zM17 6l-7 4 7 4 7-4zm3 9.5v9l8-4.5v-8z"/></svg>ONY-LABS</div><div class="knoepfe"><span class="geld armee" id="marmee" hidden><svg><use href="#k-armee"/></svg><b id="armee1">0</b></span><span class="geld"><svg><use href="#samen"/></svg><b id="geld1">0</b></span><button class="rund" id="mton" aria-label="Ton"><svg><use href="#ton"/></svg></button><button class="rund" id="mopt" aria-label="Einstellungen"><svg><use href="#regler"/></svg></button><button class="rund" id="mvoll" aria-label="Vollbild"><svg><use href="#voll"/></svg></button></div></header>
+ <header>
+  <div class="marke"><svg viewBox="0 0 34 32"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M17 0 33 9v14l-16 9L1 23V9zM6 12v8l8 4.5v-9zM17 6l-7 4 7 4 7-4zm3 9.500v9l8-4.500v-8z"/></svg>ONY-LABS</div>
+  <div class="knoepfe">
+   <span class="konto"><span class="geld armee" id="marmee" hidden><svg><use href="#k-armee"/></svg><b id="armee1">0</b></span><span class="geld"><svg><use href="#samen"/></svg><b id="geld1">0</b></span></span>
+   <button class="puck" id="mton" aria-label="Ton"><svg><use href="#ton"/></svg></button>
+   <button class="puck" id="mopt" aria-label="Einstellungen"><svg><use href="#regler"/></svg></button>
+   <button class="puck" id="mvoll" aria-label="Vollbild"><svg><use href="#voll"/></svg></button>
+  </div>
+ </header>
  <main>
   <h1 aria-label="LAST BITE"><span>LAST</span><span>BITE</span><b></b></h1>
-  <p id="spruch">Füttere sie, bis sie platzen.<br>Aus jedem Platzer springt ein Soldat.</p>
   <section id="wahl" aria-label="Figur wählen"></section>
-  <div class="reihe"><button class="haupt" id="spielen"><svg><use href="#los"/></svg><span id="spielentext">Spielen</span></button><button class="neben" id="mmiss"><svg><use href="#karte"/></svg>Missionen</button><button class="neben" id="mwerk"><svg><use href="#k-helm"/></svg>Werkstatt</button><button class="neben" id="mgarten"><svg><use href="#blatt"/></svg>Garten</button><button class="neben" id="mhilfe"><svg><use href="#hilfe"/></svg>Hilfe</button></div>
+  <div class="reihe">
+   <button class="haupt" id="spielen"><svg><use href="#los"/></svg><span id="spielentext">Spielen</span></button>
+   <nav>
+    <button class="neben" id="mmiss"><svg><use href="#karte"/></svg>Missionen</button>
+    <button class="neben" id="mwerk"><svg><use href="#k-helm"/></svg>Kaserne</button>
+    <button class="neben" id="mgarten"><svg><use href="#blatt"/></svg>Garten</button>
+    <button class="neben" id="mhilfe"><svg><use href="#hilfe"/></svg>Hilfe</button>
+   </nav>
+  </div>
  </main>
 </div>
-<div id="hud" hidden>
- <div id="freigabe" role="status"></div>
- <div id="oben">
-  <div id="leben"><span id="kopfr"><img id="kopf" alt=""></span><div><div id="bisse"><i><u></u></i><i><u></u></i><i><u></u></i><i><u></u></i></div><div id="spez"><u></u></div></div></div>
-  <div id="armee" hidden><svg><use href="#k-armee"/></svg><b id="armee2">0</b></div>
-  <div id="kumpel"></div>
-  <div id="bonus" hidden><svg><use href="#stern"/></svg><b></b><span></span><u></u></div>
-  <div id="auftrag"><span id="azone"></span><b id="atext"></b><em id="astand"></em></div>
- </div>
- <div id="rechts"><span class="geld"><svg><use href="#samen"/></svg><b id="geld2">0</b></span><button class="rund" id="pause" aria-label="Pause"><svg><use href="#pausez"/></svg></button></div>
- <div id="boss" hidden><p><b id="bname"></b><span id="bmaul">Maul offen!</span></p><div><u></u><i style="left:33%"></i><i style="left:66%"></i></div></div>
- <div id="kette" hidden><b></b><span></span><u></u></div>
- <div id="fokus" hidden><svg><use href="#k-horn"/></svg></div>
- <div id="kampf">
-  <div id="fuellung" hidden><u></u></div>
-  <div id="konter" hidden>Konter +50 %<u></u></div>
-  <div id="gefahr" hidden></div>
- </div>
- <div id="kreuz"><i></i><i></i><i></i><i></i><s></s><em></em></div>
- <div id="wo"><span></span><b></b></div>
- <div id="von"></div>
- <div id="ansage"><b></b><span></span></div>
- <div id="tipp"></div>
- <div id="waffen"></div>
- <div id="touch"><div id="stick"><i></i></div><button class="takt" id="bfeuer" aria-label="Schiessen"><svg><use href="#ziel"/></svg></button><button class="takt" id="barmee" aria-label="Attacke" hidden><svg class="uhr" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/></svg><svg><use href="#k-horn"/></svg></button><button class="takt" id="brolle" aria-label="Rolle"><svg class="uhr" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/></svg><svg><use href="#rolle"/></svg></button><button class="takt" id="bspez" aria-label="Spezial"><svg class="uhr" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/></svg><img alt=""></button></div>
- <div id="tasten"><span><kbd>WASD</kbd> Laufen</span><span><kbd>Maus</kbd> Zielen und schiessen</span><span><kbd>Leer</kbd> Rolle</span><span><kbd>E</kbd> Spezial</span><span><kbd>F</kbd> Horn / Fokus</span><span><kbd>1–5</kbd> Waffe</span></div>
-</div>
+
 <div id="texte"></div>
+<div id="hud" hidden>
+ <div id="von"></div>
+ <div id="gefahr"><i></i><i></i><i></i></div>
+ <div id="fokus" hidden><svg><use href="#k-horn"/></svg></div>
+ <div id="wo" hidden><span></span><b></b></div>
+ <div id="kampf"><div id="fuellung" hidden><u></u></div><div id="konter" hidden>Konter<u></u></div><div id="dingwort" class="platte" hidden><svg><use href="#k-horn"/></svg><b></b><kbd>F</kbd><u></u></div></div>
+ <div id="kreuz"><i></i><i></i><i></i><i></i><s></s><svg class="tz"><use href="#t-koerper"/></svg></div>
+
+ <div id="status">
+  <div id="portraet"><svg class="uhr" viewBox="0 0 40 40"><circle class="bahn" cx="20" cy="20" r="18"/><circle class="lauf" cx="20" cy="20" r="18"/></svg><img id="kopf" alt=""></div>
+  <div id="werte">
+   <div id="bisse" role="img" aria-label="Leben"><i><u></u></i><i><u></u></i><i><u></u></i><i><u></u></i></div>
+   <button id="armee" aria-label="Aufstellung zeigen" hidden><svg><use href="#k-armee"/></svg><b id="armee2">0</b><small id="staerke"><i>Stärke </i><span></span></small><span id="form"></span></button>
+  </div>
+  <div id="kumpel" role="img" aria-label="Kumpel"></div>
+ </div>
+ <div id="not"></div>
+ <div id="aufstellung" class="platte" hidden></div>
+ <div id="bonus" class="platte" hidden><svg><use href="#stern"/></svg><b></b><span></span><u></u></div>
+
+ <div id="mitte">
+  <div id="auftrag" class="platte"><svg><use id="azeichen" href="#z-raeumen"/></svg><b id="atext"></b><em id="astand"></em><u hidden></u></div>
+  <div id="boss" class="platte" hidden><p><b id="bname"></b><span id="bmaul"></span></p><div class="rinne"><u></u><i style="left:33.300%"></i><i style="left:66.600%"></i></div><div id="bteile"></div></div>
+  <div id="meldung" class="platte" role="status"></div>
+  <div id="lektion" class="platte" hidden><i></i><b></b><button aria-label="Einführung überspringen"><svg><use href="#zu"/></svg></button></div>
+ </div>
+
+ <div id="rechts"><span id="samen-plus" class="geld platte" hidden><svg><use href="#samen"/></svg><b id="geld2">0</b></span><button class="puck" id="pause" aria-label="Pause"><svg><use href="#pausez"/></svg></button></div>
+ <div id="zettel" hidden><b>Menü</b><ol></ol><strong></strong><u></u><s></s></div>
+
+ <div id="waffen"></div>
+ <div id="touch">
+  <div id="stick"><i></i></div>
+  <button class="puck takt" id="bfeuer" aria-label="Schiessen"><svg><use href="#ziel"/></svg></button>
+  <button class="puck takt" id="bsprung" aria-label="Sprung" hidden><svg><use href="#sprung"/></svg></button>
+  <button class="puck takt" id="brolle" aria-label="Rolle"><svg class="uhr" viewBox="0 0 40 40"><circle class="bahn" cx="20" cy="20" r="18"/><circle class="lauf" cx="20" cy="20" r="18"/></svg><svg><use href="#rolle"/></svg></button>
+  <button class="puck takt" id="barmee" aria-label="Horn" hidden><svg class="uhr" viewBox="0 0 40 40"><circle class="bahn" cx="20" cy="20" r="18"/><circle class="lauf" cx="20" cy="20" r="18"/></svg><svg><use href="#k-horn"/></svg><kbd>F</kbd></button>
+  <button class="puck takt" id="bspez" aria-label="Spezial"><svg class="uhr" viewBox="0 0 40 40"><circle class="bahn" cx="20" cy="20" r="18"/><circle class="lauf" cx="20" cy="20" r="18"/></svg><img alt=""><kbd>E</kbd></button>
+  <button class="puck takt" id="brausch" aria-label="Fressrausch" hidden><svg><use href="#k-rausch"/></svg><span>Fressrausch</span><kbd>R</kbd></button>
+ </div>
+ <div id="rad" hidden><div id="radfelder"></div></div>
+ <div id="radwort" class="platte" hidden><b></b><span></span></div>
+ <div id="tasten" class="platte"></div>
+ <div id="flug"></div>
+</div>
 <div id="film" hidden><p></p><button class="neben" id="weiter">Überspringen</button></div>
-<div id="fenster" hidden><section id="tafel" role="dialog" aria-modal="true"><button class="rund" id="tzu" aria-label="Schliessen"><svg><use href="#zu"/></svg></button><div id="tmarke"></div><h2 id="ttitel"></h2><div id="tinhalt"></div><div id="tknoepfe"></div></section></div>
-<script defer src="./game.js?v=202612281201"></script>
+<div id="fenster" hidden><section id="tafel" role="dialog" aria-modal="true" aria-labelledby="ttitel"><header><h2 id="ttitel"></h2><small id="tmarke"></small></header><button class="puck" id="tzu" aria-label="Schliessen"><svg><use href="#zu"/></svg></button><div id="tinhalt"></div><div id="tknoepfe"></div></section></div>
+<script defer src="./game.js?v=202612291734"></script>
 </body></html>
