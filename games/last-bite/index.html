@@ -28,8 +28,8 @@
 <title>LAST BITE</title><meta name="theme-color" content="#2a1631">
 <meta name="description" content="LAST BITE: Das letzte Gemüse der Welt schiesst zurück. 3D-Shooter mit fünf Missionen und fünf Bossen, direkt im Browser.">
 <link rel="preload" href="./anton400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css?v=202612292334"></head>
-<body data-modus="laden" data-stand="202612292334">
+<link rel="stylesheet" href="./style.css?v=202612310103"></head>
+<body data-modus="laden" data-stand="202612310103">
 <canvas id="bild" aria-label="LAST BITE Spielwelt"></canvas>
 <div id="blende"></div>
 <div id="cover"><div id="cbild"></div><div class="marke"><svg viewBox="0 0 34 32"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M17 0 33 9v14l-16 9L1 23V9zM6 12v8l8 4.5v-9zM17 6l-7 4 7 4 7-4zm3 9.500v9l8-4.500v-8z"/></svg>ONY-LABS</div>
@@ -65,9 +65,12 @@
 <div id="hud" hidden>
  <div id="von"></div>
  <div id="gefahr"><i></i><i></i><i></i></div>
+ <div id="bossmarken"></div>
+ <div id="schutzmarken"></div>
+ <div id="visier"><svg id="spur"><path/></svg></div>
  <div id="fokus" hidden><svg><use href="#k-horn"/></svg></div>
  <div id="wo" hidden><span></span><b></b></div>
- <div id="kampf"><div id="fuellung" hidden><u></u></div><div id="konter" hidden>Konter<u></u></div><div id="dingwort" class="platte" hidden><svg><use href="#k-horn"/></svg><b></b><kbd>F</kbd><u></u></div></div>
+ <div id="kampf"><div id="fuellung" hidden><u></u></div><div id="konter" hidden>Konter<u></u></div><div id="dingwort" class="platte" hidden><svg><use href="#k-horn"/></svg><b></b><em></em><kbd>F</kbd><u></u></div><div id="tat" class="platte" hidden><i></i><b></b></div></div>
  <div id="kreuz"><i></i><i></i><i></i><i></i><s></s><svg class="tz"><use href="#t-koerper"/></svg></div>
 
  <div id="status">
@@ -98,7 +101,7 @@
   <button class="puck takt" id="bfeuer" aria-label="Schiessen"><svg><use href="#ziel"/></svg></button>
   <button class="puck takt" id="bsprung" aria-label="Sprung" hidden><svg><use href="#sprung"/></svg></button>
   <button class="puck takt" id="brolle" aria-label="Rolle"><svg class="uhr" viewBox="0 0 40 40"><circle class="bahn" cx="20" cy="20" r="18"/><circle class="lauf" cx="20" cy="20" r="18"/></svg><svg><use href="#rolle"/></svg></button>
-  <button class="puck takt" id="barmee" aria-label="Horn" hidden><svg class="uhr" viewBox="0 0 40 40"><circle class="bahn" cx="20" cy="20" r="18"/><circle class="lauf" cx="20" cy="20" r="18"/></svg><svg><use href="#k-horn"/></svg><kbd>F</kbd></button>
+  <button class="puck takt" id="barmee" aria-label="Horn" hidden><svg class="uhr" viewBox="0 0 40 40"><circle class="bahn" cx="20" cy="20" r="18"/><circle class="lauf" cx="20" cy="20" r="18"/></svg><svg><use href="#k-horn"/></svg><kbd>F</kbd><span id="wirkt" hidden></span><i id="rat" hidden></i></button>
   <button class="puck takt" id="bspez" aria-label="Spezial"><svg class="uhr" viewBox="0 0 40 40"><circle class="bahn" cx="20" cy="20" r="18"/><circle class="lauf" cx="20" cy="20" r="18"/></svg><img alt=""><kbd>E</kbd></button>
   <button class="puck takt" id="brausch" aria-label="Fressrausch" hidden><svg><use href="#k-rausch"/></svg><span>Fressrausch</span><kbd>R</kbd></button>
  </div>
@@ -109,5 +112,6 @@
 </div>
 <div id="film" hidden><p></p><button class="neben" id="weiter">Überspringen</button></div>
 <div id="fenster" hidden><section id="tafel" role="dialog" aria-modal="true" aria-labelledby="ttitel"><header><h2 id="ttitel"></h2><small id="tmarke"></small></header><button class="puck" id="tzu" aria-label="Schliessen"><svg><use href="#zu"/></svg></button><div id="tinhalt"></div><div id="tknoepfe"></div></section></div>
-<script defer src="./game.js?v=202612292334"></script>
+<button id="speicherhinweis" class="platte" role="alert" hidden></button>
+<script defer src="./game.js?v=202612310103"></script>
 </body></html>
